@@ -47,6 +47,7 @@ import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.Speed
 import io.github.jacobpeterson.tuneschool.ui.stage.BellStage
+import io.github.jacobpeterson.tuneschool.ui.stage.BellToggles
 import kotlin.math.roundToInt
 
 /** The song with its controls, as shown on the phone. */
@@ -58,13 +59,17 @@ internal fun LessonScreen(
 ) {
     var showsSettings by rememberSaveable { mutableStateOf(false) }
     val settings by lesson.settings.collectAsStateWithLifecycle()
+    val hiddenBells by lesson.hiddenBells.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.pause() }
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Header(state.song.title, onBack = lesson::close)
             if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
-            BellStage(state, settings.noteShare, Modifier.weight(1f).fillMaxWidth())
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                BellStage(state, settings.noteShare, hiddenBells, Modifier.fillMaxSize())
+                BellToggles(hiddenBells, onToggle = lesson::toggleBell, Modifier.align(Alignment.BottomCenter))
+            }
             Controls(
                 isPlaying = state.isPlaying,
                 showsSettings = showsSettings,

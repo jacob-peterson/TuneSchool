@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -39,6 +40,11 @@ internal class LessonViewModel : ViewModel() {
     private val mutablePopularTitles = MutableStateFlow(emptyList<String>())
     val popularTitles: StateFlow<List<String>> = mutablePopularTitles.asStateFlow()
     val settings: StateFlow<LessonSettings> = savedSettings.current
+
+    private val mutableHiddenBells = MutableStateFlow(emptySet<Bell>())
+
+    /** Bells whose notes do not fall in the open song. They still sound, so the tune stays whole. */
+    val hiddenBells: StateFlow<Set<Bell>> = mutableHiddenBells.asStateFlow()
 
     /** The open song, or null while choosing one. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -57,6 +63,7 @@ internal class LessonViewModel : ViewModel() {
     fun open(song: Song) {
         close()
         savedSongs.addRecent(song)
+        mutableHiddenBells.value = emptySet()
         val opened =
             SongPlayer(
                 song,
@@ -95,6 +102,9 @@ internal class LessonViewModel : ViewModel() {
     fun restart() {
         player.value?.restart()
     }
+
+    fun toggleBell(bell: Bell) =
+        mutableHiddenBells.update { hidden -> if (bell in hidden) hidden - bell else hidden + bell }
 
     /** Keeps [speed] for the songs opened after this one too. */
     fun setSpeed(speed: Speed) {

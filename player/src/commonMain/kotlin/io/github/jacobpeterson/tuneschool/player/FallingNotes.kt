@@ -1,7 +1,7 @@
 package io.github.jacobpeterson.tuneschool.player
 
 import io.github.jacobpeterson.tuneschool.model.Bell
-import io.github.jacobpeterson.tuneschool.model.Song
+import io.github.jacobpeterson.tuneschool.model.Note
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -19,16 +19,15 @@ val FallTime: Duration = 4.seconds
 val GlowTime: Duration = 350.milliseconds
 
 /** The notes in the air at [position], soonest first. */
-fun Song.fallingNotes(position: Duration): List<FallingNote> =
-    notes
-        .filter { it.start > position && it.start <= position + FallTime }
+fun List<Note>.fallingNotes(position: Duration): List<FallingNote> =
+    filter { it.start > position && it.start <= position + FallTime }
         .map { FallingNote(it.bell, progress = (1 - (it.start - position) / FallTime).toFloat()) }
 
 /** How brightly [bell] glows at [position], from 1 as it is struck down to 0. */
-fun Song.glow(
+fun List<Note>.glow(
     bell: Bell,
     position: Duration,
 ): Float {
-    val struck = notes.lastOrNull { it.bell == bell && it.start <= position } ?: return 0f
+    val struck = lastOrNull { it.bell == bell && it.start <= position } ?: return 0f
     return (1 - (position - struck.start) / GlowTime).toFloat().coerceAtLeast(0f)
 }

@@ -25,7 +25,7 @@ import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.fallingNotes
 import io.github.jacobpeterson.tuneschool.player.glow
-import io.github.jacobpeterson.tuneschool.player.keeping
+import io.github.jacobpeterson.tuneschool.player.notesToShow
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 import io.github.jacobpeterson.tuneschool.ui.theme.letterColor
 import kotlin.math.min
@@ -39,10 +39,11 @@ private val LetterStyles = 2 * Bell.entries.size
 internal fun BellStage(
     state: PlayerState,
     noteShare: NoteShare,
+    hiddenBells: Set<Bell>,
     modifier: Modifier = Modifier,
 ) {
     val position = playbackPosition(state)
-    val shown = remember(state.song, noteShare) { state.song.keeping(noteShare) }
+    val shown = remember(state.song, noteShare, hiddenBells) { state.song.notesToShow(noteShare, hiddenBells) }
     val letters = rememberTextMeasurer(cacheSize = LetterStyles)
     Canvas(
         modifier.clipToBounds().semantics { contentDescription = "Bells falling in time with ${state.song.title}" },
@@ -50,8 +51,14 @@ internal fun BellStage(
         val layout = StageLayout(size)
         // Read here, not in composition, so each frame only redraws.
         val now = position.value
-        Bell.entries.forEach { drawLane(it, layout) }
-        Bell.entries.forEach { drawTarget(it, layout, glow = shown.glow(it, now), letters) }
+        Bell.entries.forEach { drawLane(it, layout, isHidden = it in hiddenBells) }
+        Bell.entries.forEach { bell ->
+            if (bell in hiddenBells) {
+                drawHiddenTarget(bell, layout, letters)
+            } else {
+                drawTarget(bell, layout, glow = shown.glow(bell, now), letters)
+            }
+        }
         shown.fallingNotes(now).asReversed().forEach { note ->
             val center = Offset(layout.laneCenter(note.bell), layout.fallingY(note.progress))
             drawBell(center, layout.bellSize, note.bell.color)
@@ -86,8 +93,9 @@ private class StageLayout(
 private fun DrawScope.drawLane(
     bell: Bell,
     layout: StageLayout,
+    isHidden: Boolean,
 ) = drawLine(
-    color = bell.color.copy(alpha = 0.3f),
+    color = bell.color.copy(alpha = if (isHidden) 0.08f else 0.3f),
     start = Offset(layout.laneCenter(bell), 0f),
     end = Offset(layout.laneCenter(bell), layout.targetY - layout.bellSize / 2),
     strokeWidth = layout.laneWidth * 0.04f,
@@ -105,6 +113,16 @@ private fun DrawScope.drawTarget(
     }
     drawBell(center, layout.bellSize, lerp(bell.color.copy(alpha = 0.35f), bell.color, glow))
     drawLetter(bell, center, layout, letters, Color.White)
+}
+
+private fun DrawScope.drawHiddenTarget(
+    bell: Bell,
+    layout: StageLayout,
+    letters: TextMeasurer,
+) {
+    val center = Offset(layout.laneCenter(bell), layout.targetY)
+    drawBell(center, layout.bellSize, bell.color.copy(alpha = 0.1f))
+    drawLetter(bell, center, layout, letters, Color.White.copy(alpha = 0.3f))
 }
 
 private fun DrawScope.drawLetter(
