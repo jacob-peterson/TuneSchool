@@ -28,8 +28,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -187,19 +185,6 @@ private fun SongCard(
             BellRow(song.bells)
         }
     }
-}
-
-@Composable
-private fun FavoriteButton(
-    song: Song,
-    isFavorite: Boolean,
-    onToggle: () -> Unit,
-) = IconToggleButton(isFavorite, onCheckedChange = { onToggle() }) {
-    Icon(
-        if (isFavorite) Icons.FilledHeart else Icons.OutlinedHeart,
-        contentDescription = "Favorite ${song.title}",
-        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 /** The whole bell set in miniature, with the [needed] bells lit. */

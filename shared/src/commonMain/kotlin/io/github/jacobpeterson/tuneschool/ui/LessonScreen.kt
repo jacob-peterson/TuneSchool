@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.Speed
@@ -64,6 +65,7 @@ internal fun LessonScreen(
     var showsSettings by rememberSaveable { mutableStateOf(false) }
     val settings by lesson.settings.collectAsStateWithLifecycle()
     val hiddenBells by lesson.hiddenBells.collectAsStateWithLifecycle()
+    val saved by lesson.savedSongs.titles.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.pause() }
 
     val stage: @Composable (Modifier) -> Unit = { modifier ->
@@ -86,7 +88,12 @@ internal fun LessonScreen(
         BoxWithConstraints(Modifier.safeDrawingPadding()) {
             val isLandscape = maxWidth > maxHeight
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Header(state.song.title, onBack = lesson::close)
+                Header(
+                    state.song,
+                    isFavorite = state.song.title in saved.favorites,
+                    onBack = lesson::close,
+                    onToggleFavorite = { lesson.savedSongs.toggleFavorite(state.song) },
+                )
                 if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
                 if (isLandscape) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -120,16 +127,19 @@ internal fun LessonScreen(
 
 @Composable
 private fun Header(
-    title: String,
+    song: Song,
+    isFavorite: Boolean,
     onBack: () -> Unit,
+    onToggleFavorite: () -> Unit,
 ) = Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
     BackButton(destination = "all songs", onBack, Modifier.align(Alignment.CenterStart))
     Text(
-        title,
+        song.title,
         Modifier.padding(horizontal = 56.dp),
         style = MaterialTheme.typography.titleLarge,
         textAlign = TextAlign.Center,
     )
+    FavoriteButton(song, isFavorite, onToggleFavorite, Modifier.align(Alignment.CenterEnd))
 }
 
 /** The buttons alone, for a row or a column to arrange. */
