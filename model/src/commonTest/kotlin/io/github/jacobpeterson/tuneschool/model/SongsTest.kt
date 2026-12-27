@@ -33,11 +33,13 @@ class SongsTest {
     }
 
     @Test
-    fun classicalPiecesAndThenHymnsComeFirst() {
+    fun songsWithAGenreComeFirst() {
         val genres = Songs.all.map { it.genre }
 
-        assertEquals(List(11) { Genre.Classical } + List(16) { Genre.Hymn }, genres.takeWhile { it != null })
-        assertEquals(27, genres.count { it != null })
+        val expected = List(11) { Genre.Classical } + List(16) { Genre.Hymn } + List(5) { Genre.Christmas }
+
+        assertEquals(expected, genres.takeWhile { it != null })
+        assertEquals(expected.size, genres.count { it != null })
     }
 
     @Test

@@ -60,7 +60,7 @@ import kotlinx.coroutines.launch
 private const val MY_SONGS = "My Songs"
 
 /**
- * Recent, favorite, popular and custom songs, then classical pieces, hymns and every other song by scale. A [search]
+ * Recent, favorite, popular and custom songs, then songs by genre and every other song by scale. A [search]
  * or any [choices] show only the songs that match them.
  */
 @Composable
@@ -245,6 +245,7 @@ private val Genre.label: String
         when (this) {
             Genre.Classical -> "Classical"
             Genre.Hymn -> "Hymns"
+            Genre.Christmas -> "Christmas"
         }
 
 private val Scale.label: String

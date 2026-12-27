@@ -12,7 +12,7 @@ data class Note(
 }
 
 /** Songs that belong together whatever scale they are in. */
-enum class Genre { Classical, Hymn }
+enum class Genre { Classical, Hymn, Christmas }
 
 /**
  * A melody for the bells, with [backing] to play along behind it. Both are in the order they are played.

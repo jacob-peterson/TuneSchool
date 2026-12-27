@@ -11,9 +11,10 @@ and iOS.
 
 ## Status
 
-An early prototype. It has a home feed of 11 classical pieces, 16 hymns
-and 57 traditional songs grouped by scale, all searchable, and plays each at half to full speed with a small band
-behind the bells. The feed starts with recent and favorite songs.
+An early prototype. It has a home feed of 11 classical pieces, 16 hymns,
+5 Christmas songs and 64 traditional songs grouped by scale, all searchable, and
+plays each at half to full speed with a small band behind the bells. The feed
+starts with recent and favorite songs.
 An animal on each card shows how hard the song is: frog, elephant, chick, fox or
 dragon, from easiest to hardest.
 A button beside the search sorts and filters the songs.
@@ -94,6 +95,10 @@ few have one note moved by an octave to stay in reach.
 
 The hymns come from the public domain scores of the
 [Open Hymnal Project](http://openhymnal.org), all but Amazing Grace.
+
+Other famous tunes come from Wikipedia's scores, the
+[Open Hymnal Project](http://openhymnal.org) and the
+[tune collection of John Chambers](http://trillian.mit.edu/~jc/music/abc/).
 
 You're a Grand Old Flag comes from its
 [first printing in 1906](https://voices.pitt.edu/TeachersGuide/Unit%206/Song%20Page%20YoureAGrandOldFlag.htm).

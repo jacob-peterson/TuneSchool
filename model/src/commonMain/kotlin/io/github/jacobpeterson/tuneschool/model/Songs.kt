@@ -1,6 +1,8 @@
 package io.github.jacobpeterson.tuneschool.model
 
+import io.github.jacobpeterson.tuneschool.model.songs.christmasSongs
 import io.github.jacobpeterson.tuneschool.model.songs.classicalPieces
+import io.github.jacobpeterson.tuneschool.model.songs.famousTunes
 import io.github.jacobpeterson.tuneschool.model.songs.fingerPlays
 import io.github.jacobpeterson.tuneschool.model.songs.hymns
 import io.github.jacobpeterson.tuneschool.model.songs.littleSongsOfLongAgo
@@ -301,7 +303,6 @@ object Songs {
         listOf(
             hotCrossBuns,
             maryHadALittleLamb,
-            jingleBells,
             oldMacDonald,
             twinkleTwinkle,
             londonBridge,
@@ -310,7 +311,6 @@ object Songs {
             itsRaining,
             frereJacques,
             rowRowRowYourBoat,
-            joyToTheWorld,
             happyBirthday,
         )
 
@@ -322,17 +322,22 @@ object Songs {
             ) + classicalPieces
         ).map { it.copy(genre = Genre.Classical) }
     private val allHymns = (listOf(amazingGrace) + hymns).map { it.copy(genre = Genre.Hymn) }
+    private val christmas =
+        (listOf(jingleBells, joyToTheWorld) + christmasSongs).map { it.copy(genre = Genre.Christmas) }
 
     val all: List<Song> =
         (
-            classical + allHymns + favorites + ourOldNurseryRhymes + littleSongsOfLongAgo + theBabysOpera +
+            classical + allHymns + christmas + favorites + famousTunes + ourOldNurseryRhymes + littleSongsOfLongAgo +
+                theBabysOpera +
                 theBabysBouquet +
                 fingerPlays
         ).easiestFirst()
 }
 
 /**
- * Puts classical pieces first and then hymns, then groups songs by scale. Those that need fewest bells lead each group.
+ * Puts classical pieces first, then hymns and Christmas songs, then groups songs by scale.
+ *
+ * Those that need fewest bells lead each group.
  */
 fun List<Song>.easiestFirst(): List<Song> =
     sortedWith(
