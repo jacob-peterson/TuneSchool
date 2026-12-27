@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,20 +22,12 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,10 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -111,28 +103,38 @@ internal fun HomeScreen(
             modifier,
         )
     }
-    Surface(Modifier.fillMaxSize()) {
+    val titleHeight = titleRowHeight()
+    val titlePixels = with(LocalDensity.current) { titleHeight.roundToPx() }
+    val songsLayer = rememberGraphicsLayer()
+    val collapsedBy = {
+        if (listState.firstVisibleItemIndex > 0) titlePixels else listState.firstVisibleItemScrollOffset
+    }
+    Scaffold(
+        topBar = {
+            HomeToolbar(
+                search,
+                hasChoices = !choices.isDefault,
+                onChoose = { isChoosing = true },
+                onCreateSong,
+                songsLayer,
+                collapsedBy,
+            )
+        },
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
+    ) { padding ->
         LazyColumn(
-            Modifier.windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-            ),
+            Modifier
+                .fillMaxSize()
+                .shownBehindToolbar(songsLayer)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
             state = listState,
-            contentPadding = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues(),
+            contentPadding =
+                PaddingValues(
+                    top = padding.calculateTopPadding() - titleHeight,
+                    bottom = padding.calculateBottomPadding(),
+                ),
         ) {
-            item {
-                Row(
-                    Modifier.padding(start = 16.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "TuneSchool",
-                        Modifier.weight(1f).semantics { heading() },
-                        style = MaterialTheme.typography.headlineLarge,
-                    )
-                    FilledIconButton(onCreateSong) { Icon(Icons.Add, contentDescription = "Create a song") }
-                }
-            }
-            stickyHeader { SearchBar(search, hasChoices = !choices.isDefault, onChoose = { isChoosing = true }) }
+            item { Spacer(Modifier.height(titleHeight)) }
             if (isBrowsing) {
                 shelf("Recents", saved.recents.mapNotNull(songsByTitle::get), card)
                 shelf("Favorites", saved.favorites.mapNotNull(songsByTitle::get), card)
@@ -175,47 +177,6 @@ private fun LazyListScope.shelf(
             items(songs, key = { it.title }) { song -> card(song, Modifier.width(320.dp)) }
         }
     }
-}
-
-@Composable
-private fun SearchBar(
-    search: TextFieldState,
-    hasChoices: Boolean,
-    onChoose: () -> Unit,
-) = Surface {
-    Row(
-        Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SearchField(search, Modifier.weight(1f))
-        HeaderButton(
-            HeaderAction.Filter,
-            if (hasChoices) "Sort and filter, on" else "Sort and filter",
-            onChoose,
-            isHighlighted = hasChoices,
-        )
-    }
-}
-
-@Composable
-private fun SearchField(
-    search: TextFieldState,
-    modifier: Modifier,
-) {
-    val focus = LocalFocusManager.current
-    OutlinedTextField(
-        search,
-        modifier,
-        placeholder = { Text("Search songs") },
-        trailingIcon = {
-            if (search.text.isNotEmpty()) TextButton(onClick = search::clearText) { Text("Clear") }
-        },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-        onKeyboardAction = { focus.clearFocus() },
-        shape = CircleShape,
-    )
 }
 
 @Composable

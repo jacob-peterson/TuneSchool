@@ -37,6 +37,7 @@ internal actual fun HeaderButton(
     onClick: () -> Unit,
     modifier: Modifier,
     isHighlighted: Boolean,
+    opacity: Float,
 ) {
     val currentOnClick by rememberUpdatedState(onClick)
     val color = if (isHighlighted) MaterialTheme.colorScheme.primary.toUIColor() else UIColor.whiteColor
@@ -45,6 +46,7 @@ internal actual fun HeaderButton(
         update = {
             it.configuration = glassStyle(action.symbol, color)
             it.accessibilityLabel = label
+            it.alpha = opacity.toDouble()
         },
         modifier = modifier.size(44.dp),
         properties = UIKitInteropProperties(isNativeAccessibilityEnabled = true, placedAsOverlay = true),
@@ -59,6 +61,7 @@ private val HeaderAction.symbol: String
             HeaderAction.Delete -> "trash"
             HeaderAction.Done -> "checkmark"
             HeaderAction.Filter -> "line.3.horizontal.decrease"
+            HeaderAction.Add -> "plus"
         }
 
 private fun UIButton.onTap(action: () -> Unit) {
