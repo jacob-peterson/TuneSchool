@@ -31,6 +31,9 @@ import io.github.jacobpeterson.tuneschool.ui.theme.letterColor
 import kotlin.math.min
 import kotlin.time.Duration
 
+/** Every bell's letter, both falling and waiting at the bottom. */
+private val LetterStyles = 2 * Bell.entries.size
+
 /** Bells fall down one lane each and are due when they land on the row of bells at the bottom. */
 @Composable
 internal fun BellStage(
@@ -40,7 +43,7 @@ internal fun BellStage(
 ) {
     val position = playbackPosition(state)
     val shown = remember(state.song, noteShare) { state.song.keeping(noteShare) }
-    val letters = rememberTextMeasurer()
+    val letters = rememberTextMeasurer(cacheSize = LetterStyles)
     Canvas(
         modifier.clipToBounds().semantics { contentDescription = "Bells falling in time with ${state.song.title}" },
     ) {
