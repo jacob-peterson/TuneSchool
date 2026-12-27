@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,9 +22,14 @@ internal fun TvScreen(lesson: LessonViewModel) {
     val state by lesson.state.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize()) {
         // TVs can crop the edge of the picture, so nothing sits right against it.
-        Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(state.song.title, style = MaterialTheme.typography.headlineMedium)
-            BellStage(state, Modifier.weight(1f).fillMaxWidth())
+        Column(
+            Modifier.padding(32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val playing = state
+            Text(playing?.song?.title ?: "Pick a song on your phone", style = MaterialTheme.typography.headlineMedium)
+            if (playing != null) BellStage(playing, Modifier.weight(1f).fillMaxWidth())
         }
     }
 }

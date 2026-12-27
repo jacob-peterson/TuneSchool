@@ -13,4 +13,12 @@ class SongsTest {
         assertEquals(36.seconds, song.duration)
         assertEquals(song.notes.take(14).map { it.bell }, song.notes.takeLast(14).map { it.bell })
     }
+
+    @Test
+    fun songsAreGroupedByTheSmallestScaleTheyFit() {
+        assertEquals(Scale.entries, Songs.byScale.keys.toList())
+        assertEquals(Scale.CFiveNote, Songs.odeToJoy.scale)
+        assertEquals(Scale.FPentatonic, Songs.oldMacDonald.scale)
+        assertEquals(Scale.CMajor, Songs.twinkleTwinkle.scale)
+    }
 }

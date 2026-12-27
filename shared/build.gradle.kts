@@ -23,6 +23,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.androidx.navigationevent.compose)
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)

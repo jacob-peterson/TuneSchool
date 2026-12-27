@@ -14,15 +14,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.Speed
 import io.github.jacobpeterson.tuneschool.ui.stage.BellStage
@@ -30,17 +32,19 @@ import io.github.jacobpeterson.tuneschool.ui.stage.BellStage
 /** The song with its controls, as shown on the phone. */
 @Composable
 internal fun LessonScreen(
+    state: PlayerState,
     lesson: LessonViewModel,
     isOnTv: Boolean,
 ) {
-    val state by lesson.state.collectAsStateWithLifecycle()
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = lesson::close)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.pause() }
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+            TextButton(lesson::close, Modifier.align(Alignment.Start).heightIn(min = 48.dp)) { Text("All songs") }
             Text(
                 state.song.title,
-                Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )

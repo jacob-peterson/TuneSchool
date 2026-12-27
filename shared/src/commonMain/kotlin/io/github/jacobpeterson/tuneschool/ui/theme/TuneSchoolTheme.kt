@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val Night = Color(0xFF14172E)
+private val Dusk = Color(0xFF252A4D)
 private val Moonlight = Color(0xFFF4F1E6)
 private val Lamplight = Color(0xFFFFD166)
 
@@ -18,6 +19,7 @@ private val Colors =
         onBackground = Moonlight,
         surface = Night,
         onSurface = Moonlight,
+        surfaceContainerHighest = Dusk,
         onSurfaceVariant = Moonlight,
     )
 

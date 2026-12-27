@@ -3,7 +3,7 @@ package io.github.jacobpeterson.tuneschool
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.ComposeUIViewController
-import io.github.jacobpeterson.tuneschool.ui.LessonScreen
+import io.github.jacobpeterson.tuneschool.ui.App
 import io.github.jacobpeterson.tuneschool.ui.LessonViewModel
 import io.github.jacobpeterson.tuneschool.ui.TvScreen
 import io.github.jacobpeterson.tuneschool.ui.theme.TuneSchoolTheme
@@ -19,7 +19,7 @@ private val isOnTv = MutableStateFlow(false)
 fun MainViewController(): UIViewController =
     ComposeUIViewController {
         val onTv by isOnTv.collectAsState()
-        TuneSchoolTheme { LessonScreen(lesson, onTv) }
+        App(lesson, onTv)
     }
 
 /** The TV's screen, for as long as one is connected. */

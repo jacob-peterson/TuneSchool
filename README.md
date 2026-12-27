@@ -11,11 +11,11 @@ and iOS.
 
 ## Status
 
-An early prototype. It plays one song, *Twinkle, Twinkle, Little Star*, in
-C major, at three speeds.
+An early prototype. It has a home feed of eleven traditional songs, grouped by
+scale, and plays each at three speeds.
 
-Planned next: a home feed of songs, and turning any song you search for into
-bells.
+Planned next: many more songs, all bundled so the app works offline, and a way to
+search them.
 
 ## Modules
 

@@ -1,11 +1,25 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jacobpeterson.tuneschool.ui.theme.TuneSchoolTheme
 
 @Composable
-fun App() {
-    val lesson = viewModel { LessonViewModel() }
-    TuneSchoolTheme { LessonScreen(lesson, isOnTv = false) }
+fun App() = App(lesson = viewModel { LessonViewModel() }, isOnTv = false)
+
+/** The song list, or the song picked from it. */
+@Composable
+internal fun App(
+    lesson: LessonViewModel,
+    isOnTv: Boolean,
+) = TuneSchoolTheme {
+    val state by lesson.state.collectAsStateWithLifecycle()
+    val songListState = rememberLazyListState()
+    when (val playing = state) {
+        null -> HomeScreen(onPickSong = lesson::open, songListState)
+        else -> LessonScreen(playing, lesson, isOnTv)
+    }
 }
