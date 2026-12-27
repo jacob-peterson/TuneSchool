@@ -25,6 +25,7 @@ private const val DELETE =
 private const val MORE =
     "M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z M12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z " +
         "M12 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+private const val FILTER = "M10 18h4v-2h-4v2z M3 6v2h18V6H3z M6 13h12v-2H6v2z"
 private const val SETTINGS =
     "M19.14 12.94c.04-.3 .06-.61 .06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14 .23-.41 .12-.61l-1.92-3.32" +
         "c-.12-.22-.37-.29-.59-.22l-2.39 .96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84" +
@@ -50,6 +51,7 @@ internal object Icons {
     val Check = icon(CHECK)
     val Delete = icon(DELETE)
     val More = icon(MORE)
+    val Filter = icon(FILTER)
     val Settings = icon(SETTINGS)
 }
 

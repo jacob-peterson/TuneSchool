@@ -16,6 +16,7 @@ and 57 traditional songs grouped by scale, all searchable, and plays each at hal
 behind the bells. The feed starts with recent and favorite songs.
 An animal on each card shows how hard the song is: frog, elephant, chick, fox or
 dragon, from easiest to hardest.
+A button beside the search sorts and filters the songs.
 The plus button opens a screen to tap the bells, record a tune and save it
 under My Songs, with a backing made to fit. Beginners can start
 with a quarter, half or three quarters of the notes. Every song is bundled, so

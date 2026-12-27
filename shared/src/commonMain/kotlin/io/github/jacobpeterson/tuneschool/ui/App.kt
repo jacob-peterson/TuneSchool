@@ -29,6 +29,7 @@ internal fun App(
     val popularTitles by lesson.popularTitles.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
+    var choices by remember { mutableStateOf(SongChoices()) }
     var isLeavingRecording by rememberSaveable { mutableStateOf(false) }
     val goBack = {
         lesson.stopRecording()
@@ -46,6 +47,8 @@ internal fun App(
                 onPickSong = lesson::open,
                 onCreateSong = lesson::createSong,
                 search,
+                choices,
+                onChoicesChange = { choices = it },
                 songListState,
             )
         },

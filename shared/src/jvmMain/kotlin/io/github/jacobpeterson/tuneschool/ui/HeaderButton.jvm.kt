@@ -9,4 +9,5 @@ internal actual fun HeaderButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier,
-) = PlainHeaderButton(action, label, onClick, modifier)
+    isHighlighted: Boolean,
+) = PlainHeaderButton(action, label, onClick, modifier, isHighlighted)

@@ -38,7 +38,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -59,12 +63,13 @@ import io.github.jacobpeterson.tuneschool.model.scale
 import io.github.jacobpeterson.tuneschool.model.search
 import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
 import io.github.jacobpeterson.tuneschool.ui.theme.color
+import kotlinx.coroutines.launch
 
 private const val MY_SONGS = "My Songs"
 
 /**
  * Recent, favorite, popular and custom songs, then classical pieces, hymns and every other song by scale. A [search]
- * shows only the songs that match it.
+ * or any [choices] show only the songs that match them.
  */
 @Composable
 internal fun HomeScreen(
@@ -74,14 +79,28 @@ internal fun HomeScreen(
     onPickSong: (Song) -> Unit,
     onCreateSong: () -> Unit,
     search: TextFieldState,
+    choices: SongChoices,
+    onChoicesChange: (SongChoices) -> Unit,
     listState: LazyListState,
 ) {
-    val isSearching = search.text.isNotBlank()
-    val found =
-        remember(songs, search.text) {
-            songs.search(search.text.toString()).filter { isSearching || !it.isCustom }.groupBy { it.section }
-        }
     val saved by savedSongs.titles.collectAsStateWithLifecycle()
+    val kinds = remember(saved.favorites, popularTitles) { SongKinds(saved.favorites, popularTitles) }
+    val isBrowsing = search.text.isBlank() && choices.isDefault
+    val found =
+        remember(songs, search.text, choices, kinds) { choices.choose(songs.search(search.text.toString()), kinds) }
+    val sections =
+        if (choices.order == SongOrder.Grouped) {
+            found.filterNot { isBrowsing && it.isCustom }.groupBy { it.section }
+        } else {
+            mapOf(choices.order.label to found).filterValues { it.isNotEmpty() }
+        }
+    var isChoosing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val changeChoices = { changed: SongChoices ->
+        onChoicesChange(changed)
+        scope.launch { listState.scrollToItem(0) }
+        Unit
+    }
     val songsByTitle = remember(songs) { songs.associateBy { it.title } }
     val card: @Composable (Song, Modifier) -> Unit = { song, modifier ->
         SongCard(
@@ -113,21 +132,30 @@ internal fun HomeScreen(
                     FilledIconButton(onCreateSong) { Icon(Icons.Add, contentDescription = "Create a song") }
                 }
             }
-            stickyHeader { SearchField(search) }
-            if (!isSearching) {
+            stickyHeader { SearchBar(search, hasChoices = !choices.isDefault, onChoose = { isChoosing = true }) }
+            if (isBrowsing) {
                 shelf("Recents", saved.recents.mapNotNull(songsByTitle::get), card)
                 shelf("Favorites", saved.favorites.mapNotNull(songsByTitle::get), card)
                 shelf("Popular", popularTitles.mapNotNull(songsByTitle::get), card)
                 shelf(MY_SONGS, songs.filter { it.isCustom }, card)
             }
-            if (found.isEmpty()) item { NothingFound() }
-            found.forEach { (section, matches) ->
+            if (sections.isEmpty()) item { NothingFound() }
+            sections.forEach { (section, matches) ->
                 item { SectionHeading(section) }
                 items(matches, key = { it.title }) { song ->
                     card(song, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp))
                 }
             }
         }
+    }
+    if (isChoosing) {
+        SongChoicesPanel(
+            choices,
+            kinds = remember(songs, kinds) { songs.flatMap(kinds::of).distinct().sorted() },
+            songCount = found.size,
+            onChange = changeChoices,
+            onClose = { isChoosing = false },
+        )
     }
 }
 
@@ -150,26 +178,48 @@ private fun LazyListScope.shelf(
 }
 
 @Composable
-private fun SearchField(search: TextFieldState) {
-    val focus = LocalFocusManager.current
-    Surface {
-        OutlinedTextField(
-            search,
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("Search songs") },
-            trailingIcon = {
-                if (search.text.isNotEmpty()) TextButton(onClick = search::clearText) { Text("Clear") }
-            },
-            lineLimits = TextFieldLineLimits.SingleLine,
-            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-            onKeyboardAction = { focus.clearFocus() },
-            shape = CircleShape,
+private fun SearchBar(
+    search: TextFieldState,
+    hasChoices: Boolean,
+    onChoose: () -> Unit,
+) = Surface {
+    Row(
+        Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SearchField(search, Modifier.weight(1f))
+        HeaderButton(
+            HeaderAction.Filter,
+            if (hasChoices) "Sort and filter, on" else "Sort and filter",
+            onChoose,
+            isHighlighted = hasChoices,
         )
     }
 }
 
 @Composable
-private fun NothingFound() = Text("No songs with that name", Modifier.padding(horizontal = 16.dp, vertical = 20.dp))
+private fun SearchField(
+    search: TextFieldState,
+    modifier: Modifier,
+) {
+    val focus = LocalFocusManager.current
+    OutlinedTextField(
+        search,
+        modifier,
+        placeholder = { Text("Search songs") },
+        trailingIcon = {
+            if (search.text.isNotEmpty()) TextButton(onClick = search::clearText) { Text("Clear") }
+        },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        onKeyboardAction = { focus.clearFocus() },
+        shape = CircleShape,
+    )
+}
+
+@Composable
+private fun NothingFound() = Text("No songs match", Modifier.padding(horizontal = 16.dp, vertical = 20.dp))
 
 @Composable
 private fun SectionHeading(name: String) =

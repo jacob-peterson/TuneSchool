@@ -25,11 +25,11 @@ private val shortestGap = 120.milliseconds
 /** Songs with less effort than each limit get the matching difficulty, and songs above them all are very hard. */
 private val limits = listOf(5.0, 6.0, 7.0, 8.0)
 
-/** Harder with faster strikes, longer reaches and more bells. The hardest quarter of the song counts extra. */
 val Song.difficulty: Difficulty
     get() = Difficulty.entries[limits.count { effort >= it }]
 
-private val Song.effort: Double
+/** Grows with faster strikes, longer reaches and more bells. The hardest quarter of the song counts extra. */
+val Song.effort: Double
     get() {
         val strikes = notes.zipWithNext(::effortBetween).sortedDescending()
         val hardestPart = strikes.take((strikes.size / SHARE_IN_HARDEST_PART).coerceAtLeast(1))
