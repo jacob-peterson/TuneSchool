@@ -191,7 +191,7 @@ private fun FavoriteButton(
     onToggle: () -> Unit,
 ) = IconToggleButton(isFavorite, onCheckedChange = { onToggle() }) {
     Icon(
-        if (isFavorite) FilledHeart else OutlinedHeart,
+        if (isFavorite) Icons.FilledHeart else Icons.OutlinedHeart,
         contentDescription = "Favorite ${song.title}",
         tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
     )

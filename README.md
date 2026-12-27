@@ -13,9 +13,9 @@ and iOS.
 
 An early prototype. It has a home feed of 55 traditional songs, grouped by
 scale and searchable, and plays each at three speeds with a small band behind
-the bells. The feed starts with recent and
-favorite songs. Beginners can start with a quarter, half or three quarters of the notes. Every song is bundled, so the
-app works offline.
+the bells. The feed starts with recent and favorite songs. Beginners can start
+with a quarter, half or three quarters of the notes. Every song is bundled, so
+the app works offline.
 
 Planned next: more songs.
 

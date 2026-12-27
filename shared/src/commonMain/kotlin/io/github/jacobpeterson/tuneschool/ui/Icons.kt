@@ -1,0 +1,47 @@
+package io.github.jacobpeterson.tuneschool.ui
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+
+private const val HEART =
+    "M12 20.5 C5.5 14.8 3 12 3 8.6 C3 6 5 4 7.6 4 C9.4 4 11 5 12 6.5 C13 5 14.6 4 16.4 4 " +
+        "C19 4 21 6 21 8.6 C21 12 18.5 14.8 12 20.5 Z"
+
+// The paths below are from Google's Material Icons, under the Apache License 2.0.
+private const val PLAY = "M8 5v14l11-7z"
+private const val PAUSE = "M6 19h4V5H6v14z M14 5v14h4V5h-4z"
+private const val START_OVER =
+    "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"
+private const val SETTINGS =
+    "M19.14 12.94c.04-.3 .06-.61 .06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14 .23-.41 .12-.61l-1.92-3.32" +
+        "c-.12-.22-.37-.29-.59-.22l-2.39 .96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84" +
+        "c-.24 0-.43 .17-.47 .41l-.36 2.54c-.59 .24-1.13 .57-1.62 .94l-2.39-.96c-.22-.08-.47 0-.59 .22L2.74 8.87" +
+        "c-.12 .21-.08 .47 .12 .61l2.03 1.58c-.05 .3-.09 .63-.09 .94s.02 .64 .07 .94l-2.03 1.58" +
+        "c-.18 .14-.23 .41-.12 .61l1.92 3.32c.12 .22 .37 .29 .59 .22l2.39-.96c.5 .38 1.03 .7 1.62 .94l.36 2.54" +
+        "c.05 .24 .24 .41 .48 .41h3.84c.24 0 .44-.17 .47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39 .96" +
+        "c.22 .08 .47 0 .59-.22l1.92-3.32c.12-.22 .07-.47-.12-.61l-2.01-1.58z" +
+        "M12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"
+
+private val Ink = SolidColor(Color.Black)
+
+internal object Icons {
+    val FilledHeart = icon(HEART, stroke = Ink)
+    val OutlinedHeart = icon(HEART, fill = null, stroke = Ink)
+    val Play = icon(PLAY)
+    val Pause = icon(PAUSE)
+    val StartOver = icon(START_OVER)
+    val Settings = icon(SETTINGS)
+}
+
+private fun icon(
+    path: String,
+    fill: SolidColor? = Ink,
+    stroke: SolidColor? = null,
+): ImageVector =
+    ImageVector
+        .Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        .addPath(addPathNodes(path), fill = fill, stroke = stroke, strokeLineWidth = 2f)
+        .build()
