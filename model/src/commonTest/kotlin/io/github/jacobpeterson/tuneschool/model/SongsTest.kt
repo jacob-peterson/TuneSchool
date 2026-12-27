@@ -23,7 +23,21 @@ class SongsTest {
 
     @Test
     fun everyScaleHasSongs() {
-        assertEquals(Scale.entries, Songs.all.map { it.scale }.distinct())
+        assertEquals(
+            Scale.entries,
+            Songs.all
+                .filterNot { it.isClassical }
+                .map { it.scale }
+                .distinct(),
+        )
+    }
+
+    @Test
+    fun classicalPiecesComeTogetherAtTheStart() {
+        val classical = Songs.all.takeWhile { it.isClassical }
+
+        assertEquals(10, classical.size)
+        assertEquals(classical, Songs.all.filter { it.isClassical })
     }
 
     @Test

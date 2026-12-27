@@ -11,8 +11,8 @@ and iOS.
 
 ## Status
 
-An early prototype. It has a home feed of 55 traditional songs, grouped by
-scale and searchable, and plays each at half to full speed with a small band
+An early prototype. It has a home feed of 10 classical pieces and 55
+traditional songs grouped by scale, all searchable, and plays each at half to full speed with a small band
 behind the bells. The feed starts with recent and favorite songs. Beginners can start
 with a quarter, half or three quarters of the notes. Every song is bundled, so
 the app works offline.

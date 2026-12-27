@@ -21,6 +21,7 @@ data class Song(
     val notes: List<Note>,
     val backing: List<BackingHit> = emptyList(),
     val recording: String? = null,
+    val isClassical: Boolean = false,
 ) {
     init {
         require(notes.isNotEmpty()) { "$title has no notes" }

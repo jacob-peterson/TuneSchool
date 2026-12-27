@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.model
 
+import io.github.jacobpeterson.tuneschool.model.songs.classicalPieces
 import io.github.jacobpeterson.tuneschool.model.songs.fingerPlays
 import io.github.jacobpeterson.tuneschool.model.songs.littleSongsOfLongAgo
 import io.github.jacobpeterson.tuneschool.model.songs.ourOldNurseryRhymes
@@ -227,7 +228,6 @@ object Songs {
         listOf(
             hotCrossBuns,
             maryHadALittleLamb,
-            odeToJoy,
             jingleBells,
             oldMacDonald,
             amazingGrace,
@@ -237,13 +237,17 @@ object Songs {
             rowRowRowYourBoat,
             joyToTheWorld,
             happyBirthday,
-            nutcrackerMarch,
         )
 
+    private val classical = (listOf(odeToJoy, nutcrackerMarch) + classicalPieces).map { it.copy(isClassical = true) }
+
     val all: List<Song> =
-        (favorites + ourOldNurseryRhymes + littleSongsOfLongAgo + theBabysOpera + theBabysBouquet + fingerPlays)
-            .easiestFirst()
+        (
+            classical + favorites + ourOldNurseryRhymes + littleSongsOfLongAgo + theBabysOpera + theBabysBouquet +
+                fingerPlays
+        ).easiestFirst()
 }
 
-/** Groups songs by scale, with the ones that need fewest bells first. */
-fun List<Song>.easiestFirst(): List<Song> = sortedWith(compareBy({ it.scale }, { it.bells.size }, { it.notes.size }))
+/** Puts classical pieces first, then groups songs by scale. Those that need fewest bells lead each group. */
+fun List<Song>.easiestFirst(): List<Song> =
+    sortedWith(compareBy({ !it.isClassical }, { it.scale }, { it.bells.size }, { it.notes.size }))

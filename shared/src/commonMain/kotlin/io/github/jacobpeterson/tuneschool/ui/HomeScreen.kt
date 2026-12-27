@@ -57,7 +57,10 @@ import io.github.jacobpeterson.tuneschool.model.search
 import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 
-/** Recent, favorite and popular songs, then every song by scale. A [search] shows only the songs that match it. */
+/**
+ * Recent, favorite and popular songs, then classical pieces and every other song by scale. A [search] shows only the
+ * songs that match it.
+ */
 @Composable
 internal fun HomeScreen(
     songs: List<Song>,
@@ -67,7 +70,7 @@ internal fun HomeScreen(
     search: TextFieldState,
     listState: LazyListState,
 ) {
-    val found = remember(songs, search.text) { songs.search(search.text.toString()).groupBy { it.scale } }
+    val found = remember(songs, search.text) { songs.search(search.text.toString()).groupBy { it.section } }
     val saved by savedSongs.titles.collectAsStateWithLifecycle()
     val songsByTitle = remember(songs) { songs.associateBy { it.title } }
     val card: @Composable (Song, Modifier) -> Unit = { song, modifier ->
@@ -101,8 +104,8 @@ internal fun HomeScreen(
                 shelf("Popular", popularTitles.mapNotNull(songsByTitle::get), card)
             }
             if (found.isEmpty()) item { NothingFound() }
-            found.forEach { (scale, matches) ->
-                item { SectionHeading(scale.label) }
+            found.forEach { (section, matches) ->
+                item { SectionHeading(section) }
                 items(matches, key = { it.title }) { song ->
                     card(song, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp))
                 }
@@ -210,6 +213,9 @@ private fun BellRow(needed: Set<Bell>) {
         }
     }
 }
+
+private val Song.section: String
+    get() = if (isClassical) "Classical" else scale.label
 
 private val Scale.label: String
     get() =
