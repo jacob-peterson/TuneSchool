@@ -6,8 +6,6 @@ import kotlin.time.Duration.Companion.seconds
 /** How long the first bells fall before a song begins. A backing track plays from the start of it. */
 val LeadIn: Duration = 4.seconds
 
-private const val HALF_BEAT = 0.5
-
 enum class Drum { Kick, Brush }
 
 /** Strings and a drum that always sound together. The [pitches] are MIDI numbers, in the order they are strummed. */
@@ -92,20 +90,25 @@ private fun Beat.hit(
     timeOf: (beats: Double) -> Duration,
 ) = BackingHit(soundOf(chord), timeOf(measureStart + at), volume)
 
-/** Repeats the pattern of [meter] up to the [first] measure. An early strum fills in when its first beat is far off. */
+/**
+ * Repeats the pattern of [meter] up to the [first] measure.
+ *
+ * It never opens on a beat that hurries into the next, as that sounds like a stumble before the pattern is known.
+ */
 private fun introTo(
     first: Measure,
     meter: Meter,
     timeOf: (beats: Double) -> Duration,
 ): List<BackingHit> {
     val chord = first.chords.first()
+    val longestGap = (meter.pattern.map { it.at } + meter.measure).zipWithNext { a, b -> b - a }.max()
     val beats =
         generateSequence(first.start - meter.measure) { it - meter.measure }
             .flatMap { start -> meter.pattern.reversed().map { start to it } }
             .takeWhile { (start, beat) -> timeOf(start + beat.at) >= -LeadIn }
             .toList()
             .asReversed()
-    val opening = beats.firstOrNull()?.let { (start, beat) -> start + beat.at - HALF_BEAT }
-    val early = opening?.takeIf { timeOf(it) >= -LeadIn }?.let { strum(0.0).hit(chord, it, timeOf) }
-    return listOfNotNull(early) + beats.map { (start, beat) -> beat.hit(chord, start, timeOf) }
+    val places = beats.map { (start, beat) -> start + beat.at } + first.start
+    val hurried = places.zipWithNext().takeWhile { (place, next) -> next - place < longestGap }.size
+    return beats.drop(hurried).map { (start, beat) -> beat.hit(chord, start, timeOf) }
 }

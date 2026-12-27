@@ -6,7 +6,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 class BackingTest {
@@ -49,10 +48,18 @@ class BackingTest {
     }
 
     @Test
-    fun startsHalfABeatEarlyWhenTheFirstBeatIsFarOff() {
-        val song = parseSong("Test", beatsPerMinute = 70, "C4", Meter.FourFour, chords = "C")
+    fun theIntroNeverOpensOnABeatThatHurriesIntoTheNext() {
+        for (song in Songs.all) {
+            val (first, second, third) = song.backing.map { it.start }
+            assertTrue(second - first >= third - second - 1.milliseconds, song.title)
+        }
+    }
 
-        assertEquals(listOf(-4.5, -4.0, -3.0).map { 1.minutes * it / 70 }, song.backing.take(3).map { it.start })
+    @Test
+    fun aVerySlowSongHasNoRoomForAnIntro() {
+        val song = parseSong("Test", beatsPerMinute = 10, "C4", Meter.FourFour, chords = "C")
+
+        assertEquals(Duration.ZERO, song.backing.first().start)
     }
 
     @Test
@@ -73,7 +80,7 @@ class BackingTest {
     @Test
     fun everySongHasABackingTrackFromTheLeadInToItsFinalMeasure() {
         for (song in Songs.all) {
-            assertTrue(song.backing.first().start in -LeadIn..-LeadIn + 500.milliseconds, song.title)
+            assertTrue(song.backing.first().start in -LeadIn..-LeadIn + 1.seconds, song.title)
             assertTrue(song.backing.last().start >= song.duration - 4.seconds, song.title)
         }
     }
