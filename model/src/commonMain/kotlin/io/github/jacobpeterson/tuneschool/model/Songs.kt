@@ -180,6 +180,23 @@ object Songs {
             chords = "C C C.G7 C F G7 C C C C C C C G7 G7 C.F C C.G7 C",
         )
 
+    /** The last line starts on high C, in place of the B flat that the bells do not have. */
+    val happyBirthday: Song =
+        parseSong(
+            title = "Happy Birthday",
+            beatsPerMinute = 100,
+            melody =
+                """
+                C0.5 C0.5 D C F E2
+                C0.5 C0.5 D C G F2
+                C0.5 C0.5 c A F E D
+                c0.5 c0.5 A F G F3
+                """,
+            meter = Meter.ThreeFour,
+            pickup = 1.0,
+            chords = "F C7 C7 F F Bb.C7 F.C7 F",
+        )
+
     private val favorites =
         listOf(
             hotCrossBuns,
@@ -193,6 +210,7 @@ object Songs {
             frereJacques,
             rowRowRowYourBoat,
             joyToTheWorld,
+            happyBirthday,
         )
 
     val all: List<Song> =
