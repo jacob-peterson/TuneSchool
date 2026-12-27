@@ -26,8 +26,16 @@ internal class CustomSongs(
         )
     val songs: StateFlow<List<Song>> = mutableSongs.asStateFlow()
 
-    fun add(song: Song) {
-        val all = listOf(song) + songs.value
+    fun add(song: Song) = save(listOf(song) + songs.value)
+
+    fun replace(
+        song: Song,
+        replacement: Song,
+    ) = save(songs.value.map { if (it == song) replacement else it })
+
+    fun delete(song: Song) = save(songs.value - song)
+
+    private fun save(all: List<Song>) {
         storage[CUSTOM_SONGS] = all.joinToString(SEPARATOR) { it.toCustomText() }
         mutableSongs.value = all
     }

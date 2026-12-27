@@ -35,6 +35,20 @@ internal class SavedSongs(
         mutableTitles.value = titles.value.copy(favorites = favorites)
     }
 
+    fun rename(
+        title: String,
+        newTitle: String,
+    ) = changeEverywhere { titles -> titles.map { if (it == title) newTitle else it } }
+
+    fun forget(song: Song) = changeEverywhere { it - song.title }
+
+    private fun changeEverywhere(change: (List<String>) -> List<String>) {
+        val changed = SavedTitles(change(titles.value.recents), change(titles.value.favorites))
+        write("recents", changed.recents)
+        write("favorites", changed.favorites)
+        mutableTitles.value = changed
+    }
+
     private fun read(key: String): List<String> = storage.getString(key, "").lines().filter { it.isNotEmpty() }
 
     private fun write(

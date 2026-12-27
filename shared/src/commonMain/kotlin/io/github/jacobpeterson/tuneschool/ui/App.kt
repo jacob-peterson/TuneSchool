@@ -52,7 +52,7 @@ internal fun App(
 
 /** The latest [state] that was not null, so a closed screen stays on screen while it slides away. */
 @Composable
-private fun <T : Any> lastOf(state: T?): T? {
+internal fun <T : Any> lastOf(state: T?): T? {
     val last = remember { mutableStateOf(state) }
     if (state != null) last.value = state
     return last.value

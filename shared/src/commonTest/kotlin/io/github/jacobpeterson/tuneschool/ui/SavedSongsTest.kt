@@ -44,4 +44,17 @@ class SavedSongsTest {
 
         assertEquals(saved.titles.value, SavedSongs(storage).titles.value)
     }
+
+    @Test
+    fun renamesAndForgetsASongEverywhere() {
+        listOf(Songs.odeToJoy, Songs.jingleBells).forEach(saved::addRecent)
+        saved.toggleFavorite(Songs.jingleBells)
+
+        saved.rename("Jingle Bells", "Sleigh Song")
+        assertEquals(SavedTitles(listOf("Sleigh Song", "Ode to Joy"), listOf("Sleigh Song")), saved.titles.value)
+
+        saved.forget(Songs.jingleBells.copy(title = "Sleigh Song"))
+        assertEquals(SavedTitles(listOf("Ode to Joy"), emptyList()), saved.titles.value)
+        assertEquals(saved.titles.value, SavedSongs(storage).titles.value)
+    }
 }

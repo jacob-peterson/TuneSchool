@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -87,12 +86,17 @@ internal fun LessonScreen(
         BoxWithConstraints(Modifier.safeDrawingPadding()) {
             val isLandscape = maxWidth > maxHeight
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ScreenHeader(state.song.title, onBack = lesson::close) {
+                ScreenHeader(
+                    state.song.title,
+                    onBack = lesson::close,
+                    actionCount = if (state.song.isCustom) 2 else 1,
+                ) {
                     FavoriteButton(
                         state.song,
                         isFavorite = state.song.title in saved.favorites,
                         onToggle = { lesson.savedSongs.toggleFavorite(state.song) },
                     )
+                    if (state.song.isCustom) CustomSongMenu(state.song, lesson)
                 }
                 if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
                 if (isLandscape) {
@@ -137,13 +141,7 @@ private fun Controls(
     OutlinedIconButton(onRestart, Modifier.size(56.dp)) {
         Icon(Icons.StartOver, contentDescription = "Start over", Modifier.size(28.dp))
     }
-    FilledIconButton(onTogglePlaying, Modifier.size(72.dp)) {
-        Icon(
-            if (isPlaying) Icons.Pause else Icons.Play,
-            contentDescription = if (isPlaying) "Pause" else "Play",
-            Modifier.size(40.dp),
-        )
-    }
+    PlayButton(isPlaying, onTogglePlaying)
     OutlinedIconToggleButton(
         checked = showsSettings,
         onCheckedChange = { onToggleSettings() },

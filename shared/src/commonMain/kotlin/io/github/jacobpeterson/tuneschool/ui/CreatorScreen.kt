@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -10,57 +11,73 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.SongRecorder
+import io.github.jacobpeterson.tuneschool.ui.stage.BellStage
 import io.github.jacobpeterson.tuneschool.ui.stage.BellStrikers
 import io.github.jacobpeterson.tuneschool.ui.stage.StrikeStage
 
 private val RecordRed = Color(0xFFE53935)
 
-/** All eight bells to tap, and a button that records them as a new song. */
+/** All eight bells to tap, and a button that records them. A finished recording can be played before it is saved. */
 @Composable
 internal fun CreatorScreen(
     recorder: SongRecorder,
     lesson: LessonViewModel,
 ) {
     val state by recorder.state.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { recorder.stop() }
+    val playing by lesson.state.collectAsStateWithLifecycle()
+    val preview = lastOf(playing)?.takeIf { state.hasFinishedTake }
+    var isNaming by rememberSaveable { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        lesson.stopRecording()
+        lesson.pause()
+    }
 
     val stage: @Composable (Modifier) -> Unit = { modifier ->
-        Box(modifier) {
-            StrikeStage(state.recent, recorder::now, Modifier.fillMaxSize())
-            BellStrikers(onStrike = lesson::tapBell, Modifier.fillMaxSize())
+        if (preview == null) {
+            Box(modifier) {
+                StrikeStage(state.recent, recorder::now, Modifier.fillMaxSize())
+                BellStrikers(onStrike = lesson::tapBell, Modifier.fillMaxSize())
+            }
+        } else {
+            BellStage(preview, NoteShare.All, hiddenBells = emptySet(), modifier)
         }
     }
-    val recordButton: @Composable () -> Unit = {
-        RecordButton(state.isRecording, onClick = { if (state.isRecording) recorder.stop() else recorder.record() })
+    val controls: @Composable () -> Unit = {
+        if (preview == null) {
+            RecordButton(state.isRecording, if (state.isRecording) lesson::stopRecording else recorder::record)
+        } else {
+            PreviewControls(
+                isPlaying = preview.isPlaying,
+                onDiscard = lesson::discardRecording,
+                onTogglePlaying = lesson::togglePlaying,
+                onSave = {
+                    lesson.pause()
+                    isNaming = true
+                },
+            )
+        }
     }
 
     Surface(Modifier.fillMaxSize()) {
@@ -69,7 +86,11 @@ internal fun CreatorScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 ScreenHeader("New song", onBack = lesson::close)
                 Text(
-                    if (state.isRecording) "Recording. Tap the bells!" else "Tap the bells. Record to save a song.",
+                    when {
+                        preview != null -> "Play it back, then save it or throw it away."
+                        state.isRecording -> "Recording. Tap the bells!"
+                        else -> "Tap the bells. Record to save a song."
+                    },
                     Modifier.padding(horizontal = 16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
@@ -77,17 +98,34 @@ internal fun CreatorScreen(
                 if (isLandscape) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         stage(Modifier.weight(1f).fillMaxHeight())
-                        Box(Modifier.padding(horizontal = 16.dp)) { recordButton() }
+                        Column(
+                            Modifier.padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) { controls() }
                     }
                 } else {
                     stage(Modifier.weight(1f).fillMaxWidth())
-                    Box(Modifier.padding(16.dp)) { recordButton() }
+                    Row(
+                        Modifier.padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) { controls() }
                 }
             }
         }
     }
-    if (state.hasFinishedTake) {
-        SaveDialog(lesson::isTitleTaken, onSave = lesson::saveRecording, onDiscard = recorder::discard)
+    if (isNaming) {
+        NameDialog(
+            heading = "Save your song",
+            currentName = "",
+            lesson::isTitleTaken,
+            onSave = {
+                isNaming = false
+                lesson.saveRecording(it)
+            },
+            onCancel = { isNaming = false },
+        )
     }
 }
 
@@ -107,36 +145,19 @@ private fun RecordButton(
     )
 }
 
-/** Asks for a name. Only its buttons close it, so that a stray tap cannot lose the recording. */
+/** The buttons alone, for a row or a column to arrange. */
 @Composable
-private fun SaveDialog(
-    isTitleTaken: (String) -> Boolean,
-    onSave: (String) -> Unit,
+private fun PreviewControls(
+    isPlaying: Boolean,
     onDiscard: () -> Unit,
+    onTogglePlaying: () -> Unit,
+    onSave: () -> Unit,
 ) {
-    val name = rememberTextFieldState()
-    val title = name.text.trim().toString()
-    val isTaken = isTitleTaken(title)
-    val canSave = title.isNotEmpty() && !isTaken
-    val focus = remember { FocusRequester() }
-    AlertDialog(
-        onDismissRequest = {},
-        title = { Text("Save your song") },
-        text = {
-            LaunchedEffect(Unit) { focus.requestFocus() }
-            OutlinedTextField(
-                name,
-                Modifier.focusRequester(focus),
-                label = { Text("Name") },
-                supportingText = { if (isTaken) Text("There is already a song with this name") },
-                isError = isTaken,
-                lineLimits = TextFieldLineLimits.SingleLine,
-                keyboardOptions =
-                    KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-                onKeyboardAction = { if (canSave) onSave(title) },
-            )
-        },
-        confirmButton = { TextButton(onClick = { onSave(title) }, enabled = canSave) { Text("Save") } },
-        dismissButton = { TextButton(onDiscard) { Text("Discard") } },
-    )
+    OutlinedIconButton(onDiscard, Modifier.size(56.dp)) {
+        Icon(Icons.Delete, contentDescription = "Discard", Modifier.size(28.dp))
+    }
+    PlayButton(isPlaying, onTogglePlaying)
+    OutlinedIconButton(onSave, Modifier.size(56.dp)) {
+        Icon(Icons.Check, contentDescription = "Save", Modifier.size(28.dp))
+    }
 }

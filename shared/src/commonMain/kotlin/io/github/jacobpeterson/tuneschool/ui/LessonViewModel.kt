@@ -78,17 +78,13 @@ internal class LessonViewModel : ViewModel() {
         close()
         savedSongs.addRecent(song)
         mutableHiddenBells.value = emptySet()
-        val opened =
-            SongPlayer(
-                song,
-                viewModelScope,
-                onBacking = ::playBacking,
-                onStrike = ::strike,
-            )
+        val opened = playerOf(song)
         opened.setSpeed(settings.value.speed)
         player.value = opened
         recording = viewModelScope.launch { playRecording(song, opened) }
     }
+
+    private fun playerOf(song: Song) = SongPlayer(song, viewModelScope, onBacking = ::playBacking, onStrike = ::strike)
 
     private suspend fun playRecording(
         song: Song,
@@ -116,18 +112,46 @@ internal class LessonViewModel : ViewModel() {
         recorder.value?.strike(bell)
     }
 
-    fun isTitleTaken(title: String): Boolean = songs.value.any { it.title.equals(title, ignoreCase = true) }
+    /** Stops recording and gets what was recorded ready to play. */
+    fun stopRecording() {
+        val recorder = recorder.value ?: return
+        if (!recorder.state.value.isRecording) return
+        recorder.stop()
+        val take = recorder.state.value.take
+        if (take.isNotEmpty()) player.value = playerOf(customSong("New song", take))
+    }
+
+    fun discardRecording() {
+        pause()
+        player.value = null
+        recorder.value?.discard()
+    }
 
     /** Saves what was recorded and goes back to the song list. */
     fun saveRecording(title: String) {
-        val strikes =
-            recorder.value
-                ?.state
-                ?.value
-                ?.take
-                .orEmpty()
-        customSongs.add(customSong(title, strikes))
+        val recorded = recorder.value?.state?.value ?: return
         close()
+        customSongs.add(customSong(title, recorded.take))
+    }
+
+    fun isTitleTaken(title: String): Boolean = songs.value.any { it.title.equals(title, ignoreCase = true) }
+
+    /** Gives a custom [song] a new title and opens it again under that. */
+    fun rename(
+        song: Song,
+        title: String,
+    ) {
+        val renamed = song.copy(title = title)
+        customSongs.replace(song, renamed)
+        savedSongs.rename(song.title, title)
+        open(renamed)
+    }
+
+    /** Deletes a custom [song] for good and goes back to the song list. */
+    fun delete(song: Song) {
+        close()
+        customSongs.delete(song)
+        savedSongs.forget(song)
     }
 
     fun togglePlaying() {
