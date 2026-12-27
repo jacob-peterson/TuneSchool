@@ -82,7 +82,7 @@ internal fun LessonScreen(
                 onRestart = lesson::restart,
                 onToggleSettings = { showsSettings = !showsSettings },
             )
-            AnimatedVisibility(showsSettings) { SettingSliders(state.speed, settings, lesson) }
+            AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson) }
         }
     }
 }
@@ -121,11 +121,10 @@ private fun Controls(
 
 @Composable
 private fun SettingSliders(
-    speed: Speed,
     settings: LessonSettings,
     lesson: LessonViewModel,
 ) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    SpeedSlider(speed, onChange = lesson::setSpeed)
+    SpeedSlider(settings.speed, onChange = lesson::setSpeed)
     NoteShareSlider(settings.noteShare, onChange = lesson::setNoteShare)
     VolumeSlider("Bell volume", settings.bellVolume, onChange = lesson::setBellVolume)
     VolumeSlider("Backing volume", settings.backingVolume, onChange = lesson::setBackingVolume)

@@ -24,20 +24,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal class LessonViewModel : ViewModel() {
-    val savedSongs = SavedSongs(Settings())
+    private val storage = Settings()
+    private val savedSettings = SavedSettings(storage)
+    val savedSongs = SavedSongs(storage)
     private var sounds: SongSounds? = null
     private val player = MutableStateFlow<SongPlayer?>(null)
     private var recording: Job? = null
-    private var speed = Speed.Full
-    private val mutableSettings = MutableStateFlow(LessonSettings())
     private val mutableSongs = MutableStateFlow(Songs.all)
     val songs: StateFlow<List<Song>> = mutableSongs.asStateFlow()
-    val settings: StateFlow<LessonSettings> = mutableSettings.asStateFlow()
+    val settings: StateFlow<LessonSettings> = savedSettings.current
 
     /** The open song, or null while choosing one. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,7 +61,7 @@ internal class LessonViewModel : ViewModel() {
                 onBacking = ::playBacking,
                 onStrike = ::strike,
             )
-        opened.setSpeed(speed)
+        opened.setSpeed(settings.value.speed)
         player.value = opened
         recording = viewModelScope.launch { playRecording(song, opened) }
     }
@@ -96,15 +95,15 @@ internal class LessonViewModel : ViewModel() {
 
     /** Keeps [speed] for the songs opened after this one too. */
     fun setSpeed(speed: Speed) {
-        this.speed = speed
+        savedSettings.update { it.copy(speed = speed) }
         player.value?.setSpeed(speed)
     }
 
-    fun setNoteShare(noteShare: NoteShare) = mutableSettings.update { it.copy(noteShare = noteShare) }
+    fun setNoteShare(noteShare: NoteShare) = savedSettings.update { it.copy(noteShare = noteShare) }
 
-    fun setBellVolume(volume: Float) = mutableSettings.update { it.copy(bellVolume = volume) }
+    fun setBellVolume(volume: Float) = savedSettings.update { it.copy(bellVolume = volume) }
 
-    fun setBackingVolume(volume: Float) = mutableSettings.update { it.copy(backingVolume = volume) }
+    fun setBackingVolume(volume: Float) = savedSettings.update { it.copy(backingVolume = volume) }
 
     private fun strike(bell: Bell) {
         val volume = settings.value.bellVolume
