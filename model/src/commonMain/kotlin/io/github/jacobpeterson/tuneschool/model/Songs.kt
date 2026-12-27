@@ -184,6 +184,27 @@ object Songs {
                 """,
         )
 
+    val itsRaining: Song =
+        parseSong(
+            title = "It's Raining, It's Pouring",
+            beatsPerMinute = 104,
+            melody =
+                """
+                G
+                G2 E F G2 E F
+                G2 E A G2 E E
+                F F D D F F D D
+                G F E D E2 C G
+                G2 E F G2 E F
+                G2 E A G2 E E
+                F F D D F F D D
+                G F E D E2 C2
+                """,
+            meter = Meter.FourFour,
+            pickup = 1.0,
+            chords = "C C C C G7 G7 G7 C C C C C G7 G7 G7 C",
+        )
+
     val frereJacques: Song =
         parseSong(
             title = "Frère Jacques",
@@ -286,6 +307,7 @@ object Songs {
             londonBridge,
             wheelsOnTheBus,
             grandOldFlag,
+            itsRaining,
             frereJacques,
             rowRowRowYourBoat,
             joyToTheWorld,
