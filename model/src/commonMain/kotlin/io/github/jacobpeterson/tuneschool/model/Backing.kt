@@ -41,14 +41,11 @@ private fun fifth(at: Double) = Beat(at, volume = 0.85f) { BackingSound(listOf(i
 
 private fun strum(at: Double) = Beat(at, volume = 1f) { BackingSound(it.tones, Drum.Brush) }
 
-private const val HOLD = '+'
-private const val HOLD_BEATS = 0.5
-
 /**
  * Plays [chords] in the pattern of [meter], with the first measure starting after [pickup] beats.
  *
- * There is one chord for each measure, or two joined by a dot for a chord in each half, such as `C F.C G7`. Each
- * plus sign after a measure, as in `C7+`, holds it for half a beat more before the next.
+ * There is one chord for each measure, or two joined by a dot for a chord in each half, such as `C F.C G7`. A
+ * measure followed by a plus sign and a number of beats, such as `C7+0.5`, is held that much longer before the next.
  */
 internal fun backingFor(
     chords: String,
@@ -59,8 +56,8 @@ internal fun backingFor(
     var measureStart = pickup
     return chords.trim().split(WHITESPACE).flatMap { measure ->
         val start = measureStart
-        val names = measure.trimEnd(HOLD)
-        measureStart += meter.measure + (measure.length - names.length) * HOLD_BEATS
+        val names = measure.substringBefore('+')
+        measureStart += meter.measure + measure.substringAfter('+', "0").toDouble()
         val halves = names.split('.').map(Chord::named)
         meter.pattern.map { beat ->
             val chord = halves[(beat.at / meter.measure * halves.size).toInt()]

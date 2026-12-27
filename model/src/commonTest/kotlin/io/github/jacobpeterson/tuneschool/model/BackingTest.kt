@@ -43,15 +43,15 @@ class BackingTest {
     }
 
     @Test
-    fun eachPlusSignHoldsAMeasureForHalfABeat() {
-        val song = song("C8", Meter.TwoFour, "C+ G7++ C")
+    fun aPlusSignHoldsAMeasureForExtraBeats() {
+        val song = song("C8", Meter.TwoFour, "C+0.5 G7+1 C")
 
         assertEquals(listOf(0.0, 1.0, 2.5, 3.5, 5.5, 6.5).map { it.seconds }, song.backing.map { it.start })
     }
 
     @Test
     fun rejectsChordsItCannotRead() {
-        for (chords in listOf("H", "Cx", "C..G", "")) {
+        for (chords in listOf("H", "Cx", "C..G", "C+", "")) {
             assertFailsWith<IllegalArgumentException>("\"$chords\"") { song("C", Meter.TwoFour, chords) }
         }
     }
