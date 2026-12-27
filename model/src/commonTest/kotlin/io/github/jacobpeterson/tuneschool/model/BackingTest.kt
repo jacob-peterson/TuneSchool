@@ -43,10 +43,10 @@ class BackingTest {
     }
 
     @Test
-    fun aPlusSignHoldsAMeasureForOneMoreBeat() {
-        val song = song("C5", Meter.TwoFour, "C+ G7")
+    fun eachPlusSignHoldsAMeasureForHalfABeat() {
+        val song = song("C8", Meter.TwoFour, "C+ G7++ C")
 
-        assertEquals(listOf(0, 1, 3, 4).map { it.seconds }, song.backing.map { it.start })
+        assertEquals(listOf(0.0, 1.0, 2.5, 3.5, 5.5, 6.5).map { it.seconds }, song.backing.map { it.start })
     }
 
     @Test

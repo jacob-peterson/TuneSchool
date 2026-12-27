@@ -12,7 +12,8 @@ internal val WHITESPACE = Regex("\\s+")
  * `-` is a rest.
  *
  * [chords] has one chord for each measure of [meter], after [pickup] beats that come before the first full measure. Two
- * chords joined by a dot share a measure, as in `C F.C G7`. A plus sign holds a measure for one more beat, as in `C7+`.
+ * chords joined by a dot share a measure, as in `C F.C G7`. Each plus sign holds a measure for half a
+ * beat more, as in `C7+`.
  */
 fun parseSong(
     title: String,
