@@ -57,9 +57,7 @@ internal fun App(
         },
     )
     if (isLeavingRecording) {
-        DeleteDialog(
-            heading = "Delete this recording?",
-            warning = "You haven't saved it.",
+        DeleteRecordingDialog(
             onDelete = {
                 isLeavingRecording = false
                 lesson.close()

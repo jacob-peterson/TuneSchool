@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
@@ -52,6 +53,7 @@ internal fun CreatorScreen(
     val playing by lesson.state.collectAsStateWithLifecycle()
     val preview = lastOf(playing)?.takeIf { state.hasFinishedTake }
     var isNaming by rememberSaveable { mutableStateOf(false) }
+    var isDiscarding by rememberSaveable { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         lesson.stopRecording()
         lesson.pause()
@@ -75,16 +77,10 @@ internal fun CreatorScreen(
         if (preview == null) {
             RecordButton(state.isRecording, if (state.isRecording) lesson::stopRecording else recorder::record)
         } else {
-            PreviewControls(
-                isPlaying = preview.isPlaying,
-                onDiscard = lesson::discardRecording,
-                onRestart = lesson::restart,
-                onTogglePlaying = lesson::togglePlaying,
-                onSave = {
-                    lesson.pause()
-                    isNaming = true
-                },
-            )
+            OutlinedIconButton(lesson::restart, Modifier.size(56.dp)) {
+                Icon(Icons.StartOver, contentDescription = "Start over", Modifier.size(28.dp))
+            }
+            PlayButton(preview.isPlaying, lesson::togglePlaying)
         }
     }
 
@@ -92,7 +88,22 @@ internal fun CreatorScreen(
         BoxWithConstraints(Modifier.safeDrawingPadding()) {
             val isLandscape = maxWidth > maxHeight
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ScreenHeader(NEW_SONG, onBack)
+                ScreenHeader(NEW_SONG, onBack, actionCount = 2) {
+                    if (preview != null) {
+                        IconButton(
+                            onClick = {
+                                lesson.pause()
+                                isDiscarding = true
+                            },
+                        ) { Icon(Icons.Delete, contentDescription = "Delete") }
+                        IconButton(
+                            onClick = {
+                                lesson.pause()
+                                isNaming = true
+                            },
+                        ) { Icon(Icons.Check, contentDescription = "Done") }
+                    }
+                }
                 Text(
                     when {
                         preview?.isPlaying == true -> "Tap to add bells. Tap falling ones to remove."
@@ -109,7 +120,7 @@ internal fun CreatorScreen(
                         stage(Modifier.weight(1f).fillMaxHeight())
                         Column(
                             Modifier.padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) { controls() }
                     }
@@ -117,12 +128,21 @@ internal fun CreatorScreen(
                     stage(Modifier.weight(1f).fillMaxWidth())
                     Row(
                         Modifier.padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) { controls() }
                 }
             }
         }
+    }
+    if (isDiscarding) {
+        DeleteRecordingDialog(
+            onDelete = {
+                isDiscarding = false
+                lesson.discardRecording()
+            },
+            onCancel = { isDiscarding = false },
+        )
     }
     if (isNaming) {
         NameDialog(
@@ -154,23 +174,8 @@ private fun RecordButton(
     )
 }
 
-/** The buttons alone, for a row or a column to arrange. */
 @Composable
-private fun PreviewControls(
-    isPlaying: Boolean,
-    onDiscard: () -> Unit,
-    onRestart: () -> Unit,
-    onTogglePlaying: () -> Unit,
-    onSave: () -> Unit,
-) {
-    OutlinedIconButton(onDiscard, Modifier.size(56.dp)) {
-        Icon(Icons.Delete, contentDescription = "Discard", Modifier.size(28.dp))
-    }
-    OutlinedIconButton(onRestart, Modifier.size(56.dp)) {
-        Icon(Icons.StartOver, contentDescription = "Start over", Modifier.size(28.dp))
-    }
-    PlayButton(isPlaying, onTogglePlaying)
-    OutlinedIconButton(onSave, Modifier.size(56.dp)) {
-        Icon(Icons.Check, contentDescription = "Save", Modifier.size(28.dp))
-    }
-}
+internal fun DeleteRecordingDialog(
+    onDelete: () -> Unit,
+    onCancel: () -> Unit,
+) = DeleteDialog(heading = "Delete this recording?", warning = "You haven't saved it.", onDelete, onCancel)
