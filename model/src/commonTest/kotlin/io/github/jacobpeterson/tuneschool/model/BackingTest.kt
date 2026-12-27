@@ -43,6 +43,13 @@ class BackingTest {
     }
 
     @Test
+    fun aPlusSignHoldsAMeasureForOneMoreBeat() {
+        val song = song("C5", Meter.TwoFour, "C+ G7")
+
+        assertEquals(listOf(0, 1, 3, 4).map { it.seconds }, song.backing.map { it.start })
+    }
+
+    @Test
     fun rejectsChordsItCannotRead() {
         for (chords in listOf("H", "Cx", "C..G", "")) {
             assertFailsWith<IllegalArgumentException>("\"$chords\"") { song("C", Meter.TwoFour, chords) }

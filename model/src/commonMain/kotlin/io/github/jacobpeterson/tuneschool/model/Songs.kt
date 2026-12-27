@@ -187,14 +187,14 @@ object Songs {
             beatsPerMinute = 100,
             melody =
                 """
-                C0.5 C0.5 D C F E5
-                C0.5 C0.5 D C G F5
-                C0.5 C0.5 c A F E D4
+                C0.5 C0.5 D C F E3
+                C0.5 C0.5 D C G F3
+                C0.5 C0.5 c A F E D2
                 c0.5 c0.5 A F G F3
                 """,
             meter = Meter.ThreeFour,
             pickup = 1.0,
-            chords = "F C7 C7 C7 F F F Bb Bb.C7 F.C7 F",
+            chords = "F C7+ C7 F+ F Bb.C7+ F.C7 F",
         )
 
     private val favorites =
