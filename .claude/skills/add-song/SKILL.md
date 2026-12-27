@@ -115,7 +115,8 @@ Keep the original recording in the git-ignored `private/` folder at the root of 
    3.021 E  3.255 E  3.490 G
    ```
 
-5. **List it.** Add `my-song.song` to `songs.txt`. For the Popular row, also add its exact title to `popular.txt`.
+5. **List it.** Add `my-song.song` to `songs.txt` and its exact title to `popular.txt`. Every private song goes in the
+   Popular row.
 
 ## 4. Check it
 
