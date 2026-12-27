@@ -18,10 +18,11 @@ internal fun App(
     isOnTv: Boolean,
 ) = TuneSchoolTheme {
     val state by lesson.state.collectAsStateWithLifecycle()
+    val songs by lesson.songs.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
     when (val playing = state) {
-        null -> HomeScreen(onPickSong = lesson::open, search, songListState)
+        null -> HomeScreen(songs, onPickSong = lesson::open, search, songListState)
         else -> LessonScreen(playing, lesson, isOnTv)
     }
 }

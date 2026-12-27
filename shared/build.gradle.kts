@@ -5,6 +5,10 @@ plugins {
 }
 
 kotlin {
+    android {
+        androidResources.enable = true
+    }
+
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "Shared"
@@ -20,6 +24,7 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
             implementation(libs.compose.material3)
+            implementation(libs.compose.components.resources)
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)
@@ -30,6 +35,11 @@ kotlin {
             implementation(libs.kotlinx.coroutines.swing)
         }
     }
+}
+
+compose.resources {
+    packageOfResClass = "io.github.jacobpeterson.tuneschool.shared.resources"
+    generateResClass = always
 }
 
 compose.desktop {

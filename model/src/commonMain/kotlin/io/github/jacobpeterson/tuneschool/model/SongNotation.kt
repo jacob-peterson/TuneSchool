@@ -3,7 +3,7 @@ package io.github.jacobpeterson.tuneschool.model
 import kotlin.time.Duration.Companion.minutes
 
 private const val REST = '-'
-private val WHITESPACE = Regex("\\s+")
+internal val WHITESPACE = Regex("\\s+")
 
 /**
  * Reads a melody written as notes separated by spaces, such as `C G A2 -1 c0.5`.
@@ -49,7 +49,7 @@ private fun beatsIn(token: String): Double {
     return beats
 }
 
-private fun bellFor(token: String): Bell =
+internal fun bellFor(token: String): Bell =
     when (token.first()) {
         'C' -> Bell.LowC
         'D' -> Bell.D

@@ -64,6 +64,13 @@ The bells fill the TV and the controls stay on the phone.
 
 To try it without a TV, choose I/O > External Displays in the iOS Simulator.
 
+## Adding songs of your own
+
+Songs you may use but not share go in `shared/src/commonMain/composeResources/files/private`,
+which git ignores. List each song file on its own line in `songs.txt`, next to
+its WAV recording. `RecordedSong.kt` describes the format. They appear only in
+apps you build yourself.
+
 ## Where the songs come from
 
 Many melodies come from song books that are in the public domain in the United

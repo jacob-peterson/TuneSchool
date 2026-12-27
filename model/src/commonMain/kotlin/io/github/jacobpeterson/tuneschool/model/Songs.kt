@@ -195,8 +195,10 @@ object Songs {
             joyToTheWorld,
         )
 
-    /** Every song, grouped by scale and with the ones that need fewest bells first. */
     val all: List<Song> =
         (favorites + ourOldNurseryRhymes + littleSongsOfLongAgo + theBabysOpera + theBabysBouquet + fingerPlays)
-            .sortedWith(compareBy({ it.scale }, { it.bells.size }, { it.notes.size }))
+            .easiestFirst()
 }
+
+/** Groups songs by scale, with the ones that need fewest bells first. */
+fun List<Song>.easiestFirst(): List<Song> = sortedWith(compareBy({ it.scale }, { it.bells.size }, { it.notes.size }))

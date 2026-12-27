@@ -11,11 +11,16 @@ data class Note(
     val end: Duration get() = start + length
 }
 
-/** A melody for the bells, with [backing] to play along behind it. Both are in the order they are played. */
+/**
+ * A melody for the bells, with [backing] to play along behind it. Both are in the order they are played.
+ *
+ * A song can have the file name of a [recording] to play behind it instead.
+ */
 data class Song(
     val title: String,
     val notes: List<Note>,
     val backing: List<BackingHit> = emptyList(),
+    val recording: String? = null,
 ) {
     init {
         require(notes.isNotEmpty()) { "$title has no notes" }

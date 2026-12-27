@@ -40,20 +40,20 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Scale
 import io.github.jacobpeterson.tuneschool.model.Song
-import io.github.jacobpeterson.tuneschool.model.Songs
 import io.github.jacobpeterson.tuneschool.model.scale
 import io.github.jacobpeterson.tuneschool.model.search
 import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 
-/** Every song that matches the [search], grouped by scale. */
+/** The [songs] that match the [search], grouped by scale. */
 @Composable
 internal fun HomeScreen(
+    songs: List<Song>,
     onPickSong: (Song) -> Unit,
     search: TextFieldState,
     listState: LazyListState,
 ) {
-    val found = remember(search.text) { Songs.all.search(search.text.toString()).groupBy { it.scale } }
+    val found = remember(songs, search.text) { songs.search(search.text.toString()).groupBy { it.scale } }
     Surface(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.windowInsetsPadding(
@@ -71,9 +71,9 @@ internal fun HomeScreen(
             }
             stickyHeader { SearchField(search) }
             if (found.isEmpty()) item { NothingFound() }
-            found.forEach { (scale, songs) ->
+            found.forEach { (scale, matches) ->
                 item { ScaleHeading(scale) }
-                items(songs, key = { it.title }) { song -> SongCard(song, onClick = { onPickSong(song) }) }
+                items(matches, key = { it.title }) { song -> SongCard(song, onClick = { onPickSong(song) }) }
             }
         }
     }

@@ -24,7 +24,7 @@ private class DesktopSample(
     override fun close() = clip.close()
 }
 
-private fun clipOf(wav: ByteArray): Clip {
+internal fun clipOf(wav: ByteArray): Clip {
     val clip = AudioSystem.getClip()
     AudioSystem.getAudioInputStream(wav.inputStream()).use { clip.open(it) }
     return clip

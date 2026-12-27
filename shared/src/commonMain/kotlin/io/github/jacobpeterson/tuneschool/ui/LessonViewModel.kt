@@ -3,15 +3,18 @@ package io.github.jacobpeterson.tuneschool.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.jacobpeterson.tuneschool.audio.SongSounds
+import io.github.jacobpeterson.tuneschool.audio.recordingOf
 import io.github.jacobpeterson.tuneschool.model.BackingHit
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.Songs
+import io.github.jacobpeterson.tuneschool.model.easiestFirst
 import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.SongPlayer
 import io.github.jacobpeterson.tuneschool.player.Speed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,8 +29,11 @@ import kotlinx.coroutines.withContext
 internal class LessonViewModel : ViewModel() {
     private var sounds: SongSounds? = null
     private val player = MutableStateFlow<SongPlayer?>(null)
+    private var recording: Job? = null
     private var speed = Speed.Full
     private val mutableSettings = MutableStateFlow(LessonSettings())
+    private val mutableSongs = MutableStateFlow(Songs.all)
+    val songs: StateFlow<List<Song>> = mutableSongs.asStateFlow()
     val settings: StateFlow<LessonSettings> = mutableSettings.asStateFlow()
 
     /** The open song, or null while choosing one. */
@@ -40,21 +46,34 @@ internal class LessonViewModel : ViewModel() {
     init {
         val backing = Songs.all.flatMap { song -> song.backing.map { it.sound } }.toSet()
         viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(backing) } }
+        viewModelScope.launch { mutableSongs.value = (Songs.all + PrivateSongs.load()).easiestFirst() }
     }
 
     fun open(song: Song) {
-        pause()
-        player.value =
+        close()
+        val opened =
             SongPlayer(
                 song,
                 viewModelScope,
                 onBacking = ::playBacking,
                 onStrike = { sounds?.strike(it) },
-            ).also { it.setSpeed(speed) }
+            )
+        opened.setSpeed(speed)
+        player.value = opened
+        recording = viewModelScope.launch { playRecording(song, opened) }
+    }
+
+    private suspend fun playRecording(
+        song: Song,
+        player: SongPlayer,
+    ) {
+        val file = PrivateSongs.recordingFile(song) ?: return
+        withContext(Dispatchers.Default) { recordingOf(file) }.use { it.playAlongWith(player, settings) }
     }
 
     fun close() {
         pause()
+        recording?.cancel()
         player.value = null
     }
 

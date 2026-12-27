@@ -28,3 +28,6 @@ iosApp/Pods/
 # OS
 .DS_Store
 Thumbs.db
+
+# Songs for personal use only. Never commit these.
+private/
