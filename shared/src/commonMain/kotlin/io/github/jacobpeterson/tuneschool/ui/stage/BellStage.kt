@@ -51,10 +51,11 @@ internal fun BellStage(
     noteShare: NoteShare,
     hiddenBells: Set<Bell>,
     modifier: Modifier = Modifier,
+    bells: List<Bell> = state.song.bells,
 ) {
     val position = playbackPosition(state)
     val shown = remember(state.song, noteShare, hiddenBells) { state.song.notesToShow(noteShare, hiddenBells) }
-    Stage(state.song.bells, hiddenBells, "Bells falling in time with ${state.song.title}", modifier) { fallTime ->
+    Stage(bells, hiddenBells, "Bells falling in time with ${state.song.title}", modifier) { fallTime ->
         val now = position.value
         Scene(shown.fallingNotes(now, fallTime), glow = { shown.glow(it, now) })
     }

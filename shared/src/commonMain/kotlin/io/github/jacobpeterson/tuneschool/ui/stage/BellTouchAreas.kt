@@ -21,7 +21,10 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.toSize
 import io.github.jacobpeterson.tuneschool.model.Bell
+import io.github.jacobpeterson.tuneschool.model.Note
+import io.github.jacobpeterson.tuneschool.player.PlayerState
 
 /** Touch areas over the bells at the bottom of a [BellStage] of the same size, which show or hide each bell's notes. */
 @Composable
@@ -41,7 +44,7 @@ internal fun BellToggles(
         ).semantics { contentDescription = "${bell.spokenName} notes" }
 }
 
-/** Touch areas over the bells at the bottom of a [StrikeStage] of the same size. Several can be struck at once. */
+/** Touch areas over the bells at the bottom of a stage of the same size with every bell. Several can ring at once. */
 @Composable
 internal fun BellStrikers(
     onStrike: (Bell) -> Unit,
@@ -65,6 +68,27 @@ internal fun BellStrikers(
                 }
             }
     }
+}
+
+/** Touch area over the falling bells of a [BellStage] of the same size with every bell. */
+@Composable
+internal fun FallingBellTouchArea(
+    state: PlayerState,
+    onTouch: (Note) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val currentState by rememberUpdatedState(state)
+    val currentOnTouch by rememberUpdatedState(onTouch)
+    Box(
+        modifier.pointerInput(Unit) {
+            awaitEachGesture {
+                val touch = awaitFirstDown().position
+                StageLayout(size.toSize(), Bell.entries)
+                    .fallingNoteAt(touch, currentState.song.notes, currentState.position())
+                    ?.let(currentOnTouch)
+            }
+        },
+    )
 }
 
 @Composable

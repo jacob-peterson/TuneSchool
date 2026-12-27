@@ -23,9 +23,19 @@ val GlowTime: Duration = 350.milliseconds
 fun List<Note>.fallingNotes(
     position: Duration,
     fallTime: Duration = FallTime,
-): List<FallingNote> =
-    filter { it.start > position && it.start <= position + fallTime }
-        .map { FallingNote(it.bell, progress = (1 - (it.start - position) / fallTime).toFloat()) }
+): List<FallingNote> = inTheAir(position, fallTime).map { FallingNote(it.bell, it.progressAt(position, fallTime)) }
+
+/** The notes that are falling at [position] when each takes [fallTime] to fall. */
+fun List<Note>.inTheAir(
+    position: Duration,
+    fallTime: Duration,
+): List<Note> = filter { it.start > position && it.start <= position + fallTime }
+
+/** How far this note has fallen at [position], as in [FallingNote.progress]. */
+fun Note.progressAt(
+    position: Duration,
+    fallTime: Duration,
+): Float = (1 - (start - position) / fallTime).toFloat()
 
 /** The bells struck by hand that are still in the air at [position]. Each sets off as it is struck. */
 fun List<Strike>.droppedBells(

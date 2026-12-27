@@ -31,19 +31,22 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.SongRecorder
 import io.github.jacobpeterson.tuneschool.ui.stage.BellStage
 import io.github.jacobpeterson.tuneschool.ui.stage.BellStrikers
+import io.github.jacobpeterson.tuneschool.ui.stage.FallingBellTouchArea
 import io.github.jacobpeterson.tuneschool.ui.stage.StrikeStage
 
 private val RecordRed = Color(0xFFE53935)
 
-/** All eight bells to tap, and a button that records them. A finished recording can be played before it is saved. */
+/** All eight bells to tap, and a button that records them. A finished recording can be played and changed. */
 @Composable
 internal fun CreatorScreen(
     recorder: SongRecorder,
     lesson: LessonViewModel,
+    onBack: () -> Unit,
 ) {
     val state by recorder.state.collectAsStateWithLifecycle()
     val playing by lesson.state.collectAsStateWithLifecycle()
@@ -61,7 +64,11 @@ internal fun CreatorScreen(
                 BellStrikers(onStrike = lesson::tapBell, Modifier.fillMaxSize())
             }
         } else {
-            BellStage(preview, NoteShare.All, hiddenBells = emptySet(), modifier)
+            Box(modifier) {
+                BellStage(preview, NoteShare.All, hiddenBells = emptySet(), Modifier.fillMaxSize(), Bell.entries)
+                FallingBellTouchArea(preview, onTouch = lesson::removeNote, Modifier.fillMaxSize())
+                BellStrikers(onStrike = lesson::addNote, Modifier.fillMaxSize())
+            }
         }
     }
     val controls: @Composable () -> Unit = {
@@ -84,10 +91,11 @@ internal fun CreatorScreen(
         BoxWithConstraints(Modifier.safeDrawingPadding()) {
             val isLandscape = maxWidth > maxHeight
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ScreenHeader("New song", onBack = lesson::close)
+                ScreenHeader(NEW_SONG, onBack)
                 Text(
                     when {
-                        preview != null -> "Play it back, then save it or throw it away."
+                        preview?.isPlaying == true -> "Tap to add bells. Tap falling ones to remove."
+                        preview != null -> "Play it back to hear it or change it."
                         state.isRecording -> "Recording. Tap the bells!"
                         else -> "Tap the bells. Record to save a song."
                     },

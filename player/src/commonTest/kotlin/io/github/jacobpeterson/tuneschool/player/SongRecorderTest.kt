@@ -55,6 +55,20 @@ class SongRecorderTest {
     }
 
     @Test
+    fun aFinishedTakeCanBeChanged() {
+        recorder.record()
+        recorder.strike(Bell.E)
+        time += 2.seconds
+        recorder.strike(Bell.G)
+        recorder.stop()
+
+        recorder.add(Strike(Bell.F, 1.seconds))
+        recorder.remove(Strike(Bell.E, 0.seconds))
+
+        assertEquals(listOf(Strike(Bell.F, 1.seconds), Strike(Bell.G, 2.seconds)), recorder.state.value.take)
+    }
+
+    @Test
     fun aStruckBellFallsFromTheTopAndThenIsGone() {
         recorder.strike(Bell.D)
         val strikes = recorder.state.value.recent

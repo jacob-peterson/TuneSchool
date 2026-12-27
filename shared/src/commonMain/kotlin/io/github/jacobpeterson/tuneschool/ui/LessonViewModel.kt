@@ -7,8 +7,10 @@ import io.github.jacobpeterson.tuneschool.audio.SongSounds
 import io.github.jacobpeterson.tuneschool.audio.recordingOf
 import io.github.jacobpeterson.tuneschool.model.BackingHit
 import io.github.jacobpeterson.tuneschool.model.Bell
+import io.github.jacobpeterson.tuneschool.model.Note
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.Songs
+import io.github.jacobpeterson.tuneschool.model.Strike
 import io.github.jacobpeterson.tuneschool.model.customBackingSounds
 import io.github.jacobpeterson.tuneschool.model.customSong
 import io.github.jacobpeterson.tuneschool.model.easiestFirst
@@ -31,6 +33,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration
+
+internal const val NEW_SONG = "New song"
+
+private val SongRecorder.startOfTake: Duration
+    get() =
+        state.value.take
+            .first()
+            .at
 
 internal class LessonViewModel : ViewModel() {
     private val storage = Settings()
@@ -118,7 +129,30 @@ internal class LessonViewModel : ViewModel() {
         if (!recorder.state.value.isRecording) return
         recorder.stop()
         val take = recorder.state.value.take
-        if (take.isNotEmpty()) player.value = playerOf(customSong("New song", take))
+        if (take.isNotEmpty()) player.value = playerOf(customSong(NEW_SONG, take))
+    }
+
+    /** Strikes [bell] by hand and, while the recording plays, adds it there. */
+    fun addNote(bell: Bell) {
+        sounds?.strike(bell, volume = 1f)
+        val playing = state.value?.takeIf { it.isPlaying } ?: return
+        val position = playing.position()
+        editRecording { start -> add(Strike(bell, start + position)) }
+    }
+
+    fun removeNote(note: Note) = editRecording { start -> remove(Strike(note.bell, start + note.start)) }
+
+    /** Makes an [edit], given the time the recording starts at, and carries on playing the result. */
+    private fun editRecording(edit: SongRecorder.(start: Duration) -> Unit) {
+        val recorder = recorder.value?.takeIf { it.state.value.hasFinishedTake } ?: return
+        val start = recorder.startOfTake
+        recorder.edit(start)
+        if (recorder.state.value.hasFinishedTake) {
+            val changed = customSong(NEW_SONG, recorder.state.value.take)
+            player.value?.change(changed, startsLater = recorder.startOfTake - start)
+        } else {
+            discardRecording()
+        }
     }
 
     fun discardRecording() {

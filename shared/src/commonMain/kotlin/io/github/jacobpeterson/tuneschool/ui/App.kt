@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jacobpeterson.tuneschool.player.PlayerState
@@ -27,9 +29,15 @@ internal fun App(
     val popularTitles by lesson.popularTitles.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
+    var isLeavingRecording by rememberSaveable { mutableStateOf(false) }
+    val goBack = {
+        lesson.stopRecording()
+        lesson.pause()
+        if (recorder?.state?.value?.hasFinishedTake == true) isLeavingRecording = true else lesson.close()
+    }
     SlidingScreens(
         isDetailOpen = state != null || recorder != null,
-        onCloseDetail = lesson::close,
+        onCloseDetail = goBack,
         list = {
             HomeScreen(
                 songs,
@@ -43,11 +51,22 @@ internal fun App(
         },
         detail = {
             when (val shown = lastOf(recorder ?: state)) {
-                is SongRecorder -> CreatorScreen(shown, lesson)
+                is SongRecorder -> CreatorScreen(shown, lesson, goBack)
                 is PlayerState -> LessonScreen(shown, lesson, isOnTv)
             }
         },
     )
+    if (isLeavingRecording) {
+        DeleteDialog(
+            heading = "Delete this recording?",
+            warning = "You haven't saved it.",
+            onDelete = {
+                isLeavingRecording = false
+                lesson.close()
+            },
+            onCancel = { isLeavingRecording = false },
+        )
+    }
 }
 
 /** The latest [state] that was not null, so a closed screen stays on screen while it slides away. */

@@ -47,6 +47,16 @@ class SongRecorder(
         mutableState.value = state.value.copy(isRecording = false)
     }
 
+    /** Adds [strike] to the finished take. */
+    fun add(strike: Strike) {
+        mutableState.value = state.value.copy(take = (state.value.take + strike).sortedBy { it.at })
+    }
+
+    /** Takes [strike] out of the finished take. */
+    fun remove(strike: Strike) {
+        mutableState.value = state.value.copy(take = state.value.take - strike)
+    }
+
     fun discard() {
         mutableState.value = state.value.copy(take = emptyList())
     }

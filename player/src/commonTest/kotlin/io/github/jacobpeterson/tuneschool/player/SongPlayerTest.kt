@@ -2,6 +2,7 @@ package io.github.jacobpeterson.tuneschool.player
 
 import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Meter
+import io.github.jacobpeterson.tuneschool.model.Note
 import io.github.jacobpeterson.tuneschool.model.parseRecordedSong
 import io.github.jacobpeterson.tuneschool.model.parseSong
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -152,5 +153,50 @@ class SongPlayerTest {
             assertFalse(player.state.value.isPlaying)
             assertEquals(-FallTime, player.state.value.position())
             assertEquals(Speed(70), player.state.value.speed)
+        }
+
+    @Test
+    fun carriesOnWithAChangedSongWithoutRepeatingWhatIsDue() =
+        runTest {
+            val player = player()
+            player.play()
+            pass(FallTime + 500.milliseconds)
+
+            val withB =
+                song.copy(
+                    notes = (song.notes + Note(Bell.B, 500.milliseconds, 1.seconds)).sortedBy { it.start },
+                )
+            player.change(withB, startsLater = Duration.ZERO)
+            assertEquals(500.milliseconds, player.state.value.position())
+            pass(1500.milliseconds)
+
+            assertEquals(listOf(Bell.LowC, Bell.D, Bell.E), struck)
+        }
+
+    @Test
+    fun keepsItsPlaceWhenTheFirstNoteIsRemoved() =
+        runTest {
+            val player = player()
+            player.play()
+            pass(FallTime - 1.seconds)
+
+            val withoutC = song.copy(notes = song.notes.drop(1).map { it.copy(start = it.start - 1.seconds) })
+            player.change(withoutC, startsLater = 1.seconds)
+            assertEquals((-2).seconds, player.state.value.position())
+            pass(2.seconds)
+
+            assertEquals(listOf(Bell.D), struck)
+        }
+
+    @Test
+    fun staysPausedWhenChanged() =
+        runTest {
+            val player = player()
+
+            player.change(song.copy(notes = song.notes.dropLast(1)), startsLater = Duration.ZERO)
+            pass(10.seconds)
+
+            assertFalse(player.state.value.isPlaying)
+            assertTrue(struck.isEmpty())
         }
 }

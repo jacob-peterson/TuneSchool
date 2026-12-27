@@ -1,13 +1,11 @@
 package io.github.jacobpeterson.tuneschool.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,7 +50,8 @@ internal fun CustomSongMenu(
 
         Step.Deleting -> {
             DeleteDialog(
-                song,
+                heading = "Delete ${song.title}?",
+                warning = "You can't get it back.",
                 onDelete = {
                     close()
                     lesson.delete(song)
@@ -64,16 +63,3 @@ internal fun CustomSongMenu(
         Step.Closed, Step.Choosing -> {}
     }
 }
-
-@Composable
-private fun DeleteDialog(
-    song: Song,
-    onDelete: () -> Unit,
-    onCancel: () -> Unit,
-) = AlertDialog(
-    onDismissRequest = onCancel,
-    title = { Text("Delete ${song.title}?") },
-    text = { Text("You can't get it back.") },
-    confirmButton = { TextButton(onDelete) { Text("Delete") } },
-    dismissButton = { TextButton(onCancel) { Text("Cancel") } },
-)
