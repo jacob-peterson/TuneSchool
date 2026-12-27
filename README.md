@@ -14,6 +14,8 @@ and iOS.
 An early prototype. It has a home feed of 11 classical pieces, 16 hymns
 and 57 traditional songs grouped by scale, all searchable, and plays each at half to full speed with a small band
 behind the bells. The feed starts with recent and favorite songs.
+An animal on each card shows how hard the song is: frog, elephant, chick, fox or
+dragon, from easiest to hardest.
 The plus button opens a screen to tap the bells, record a tune and save it
 under My Songs, with a backing made to fit. Beginners can start
 with a quarter, half or three quarters of the notes. Every song is bundled, so

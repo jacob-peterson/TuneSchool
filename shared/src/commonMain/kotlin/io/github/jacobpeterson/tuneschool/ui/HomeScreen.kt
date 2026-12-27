@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -53,6 +54,7 @@ import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Genre
 import io.github.jacobpeterson.tuneschool.model.Scale
 import io.github.jacobpeterson.tuneschool.model.Song
+import io.github.jacobpeterson.tuneschool.model.difficulty
 import io.github.jacobpeterson.tuneschool.model.scale
 import io.github.jacobpeterson.tuneschool.model.search
 import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
@@ -142,7 +144,7 @@ private fun LazyListScope.shelf(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(songs, key = { it.title }) { song -> card(song, Modifier.width(264.dp)) }
+            items(songs, key = { it.title }) { song -> card(song, Modifier.width(320.dp)) }
         }
     }
 }
@@ -186,20 +188,24 @@ private fun SongCard(
     onToggleFavorite: () -> Unit,
     modifier: Modifier,
 ) {
+    val difficulty = remember(song) { song.difficulty }
     Card(onClick, modifier) {
-        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    song.title,
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 22.sp),
-                )
-                FavoriteButton(song, isFavorite, onToggleFavorite)
+        Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            DifficultyIcon(difficulty, Modifier.size(56.dp))
+            Column(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        song.title,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 22.sp),
+                    )
+                    FavoriteButton(song, isFavorite, onToggleFavorite)
+                }
+                BellRow(song.bells)
             }
-            BellRow(song.bells)
         }
     }
 }
