@@ -1,0 +1,68 @@
+# TuneSchool
+
+A falling-bells tutorial for children with a set of eight colored desk bells.
+
+Bells fall down the screen in the colors of the bells on the table. When one
+lands on the bottom row, it is time to ring it. Put it on the TV with AirPlay
+and the phone becomes the remote.
+
+It is a Kotlin Multiplatform app with one Compose Multiplatform UI for Android
+and iOS.
+
+## Status
+
+An early prototype. It plays one song, *Twinkle, Twinkle, Little Star*, in
+C major, at three speeds.
+
+Planned next: a home feed of songs, and turning any song you search for into
+bells.
+
+## Modules
+
+| Module | What it holds |
+| --- | --- |
+| `model` | The bells, notes and songs, and the notation songs are written in. Pure Kotlin. |
+| `player` | Playback: the song clock, when each bell is due, and where falling notes are. Pure Kotlin, no UI. |
+| `audio` | Makes the bell sounds and rings them on each platform. |
+| `shared` | The Compose Multiplatform UI for phone and TV, and its ViewModel. |
+| `androidApp`, `iosApp` | Thin platform shells that host the shared UI. |
+| `build-logic` | The Gradle convention plugin every Kotlin Multiplatform module applies. |
+
+`player` and `audio` know nothing about each other. `shared` connects them.
+
+## Building
+
+You need JDK 17 or newer.
+
+Run every module's tests on the JVM:
+
+```sh
+./gradlew jvmTest
+```
+
+Open the UI in a desktop window:
+
+```sh
+./gradlew :shared:run
+```
+
+Install the Android app on a connected phone or emulator:
+
+```sh
+./gradlew :androidApp:installDebug
+```
+
+Build and run the iOS app on a Mac with Xcode. Open `iosApp/iosApp.xcodeproj`
+and run the `iosApp` scheme. To run on an iPhone, put your team ID in
+`iosApp/Configuration/Config.xcconfig`.
+
+## Showing it on a TV
+
+On an iPhone or iPad, open Control Center, tap Screen Mirroring and pick the TV.
+The bells fill the TV and the controls stay on the phone.
+
+To try it without a TV, choose I/O > External Displays in the iOS Simulator.
+
+## License
+
+Copyright (c) 2026 Jacob Peterson. All rights reserved. See [LICENSE](LICENSE).

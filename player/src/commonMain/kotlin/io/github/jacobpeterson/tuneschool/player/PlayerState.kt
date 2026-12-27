@@ -1,0 +1,23 @@
+package io.github.jacobpeterson.tuneschool.player
+
+import io.github.jacobpeterson.tuneschool.model.Song
+import kotlin.time.Duration
+
+enum class Speed(
+    val factor: Double,
+) {
+    Slow(0.5),
+    Medium(0.75),
+    Full(1.0),
+}
+
+class PlayerState internal constructor(
+    val song: Song,
+    val speed: Speed,
+    internal val clock: PlaybackClock,
+) {
+    val isPlaying: Boolean get() = clock.isRunning
+
+    /** How far into the song playback is right now. Negative during the count-in, before the first note. */
+    fun position(): Duration = clock.position()
+}

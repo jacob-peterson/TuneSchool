@@ -1,0 +1,25 @@
+package io.github.jacobpeterson.tuneschool.model
+
+import kotlin.time.Duration
+
+/** One strike of a [bell], [start] after the song begins. */
+data class Note(
+    val bell: Bell,
+    val start: Duration,
+    val length: Duration,
+) {
+    val end: Duration get() = start + length
+}
+
+/** A melody for the bells. Its [notes] are in the order they are played. */
+data class Song(
+    val title: String,
+    val notes: List<Note>,
+) {
+    init {
+        require(notes.isNotEmpty()) { "$title has no notes" }
+        require(notes.zipWithNext().all { (a, b) -> a.start <= b.start }) { "$title has notes out of order" }
+    }
+
+    val duration: Duration = notes.maxOf { it.end }
+}

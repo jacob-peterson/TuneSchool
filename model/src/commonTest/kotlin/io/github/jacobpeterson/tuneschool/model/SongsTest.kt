@@ -1,0 +1,16 @@
+package io.github.jacobpeterson.tuneschool.model
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+
+class SongsTest {
+    @Test
+    fun twinkleTwinkleHasSixLinesOfSevenNotes() {
+        val song = Songs.twinkleTwinkle
+
+        assertEquals(6 * 7, song.notes.size)
+        assertEquals(36.seconds, song.duration)
+        assertEquals(song.notes.take(14).map { it.bell }, song.notes.takeLast(14).map { it.bell })
+    }
+}
