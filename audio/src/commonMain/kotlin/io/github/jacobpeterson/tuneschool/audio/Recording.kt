@@ -16,5 +16,5 @@ interface Recording : AutoCloseable {
     fun pause()
 }
 
-/** Opens the bytes of a WAV [file]. It takes long enough to notice, so call it in the background. */
+/** Opens the bytes of a WAV or M4A [file]. It takes long enough to notice, so call it in the background. */
 expect fun recordingOf(file: ByteArray): Recording

@@ -1,9 +1,29 @@
 package io.github.jacobpeterson.tuneschool.audio
 
+import javax.sound.sampled.UnsupportedAudioFileException
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
-actual fun recordingOf(file: ByteArray): Recording = DesktopRecording(file)
+/** Java reads WAV files but not M4A ones, so those stay silent. */
+actual fun recordingOf(file: ByteArray): Recording =
+    try {
+        DesktopRecording(file)
+    } catch (_: UnsupportedAudioFileException) {
+        SilentRecording()
+    }
+
+private class SilentRecording : Recording {
+    override var volume = 1f
+
+    override fun play(
+        from: Duration,
+        speed: Double,
+    ) = Unit
+
+    override fun pause() = Unit
+
+    override fun close() = Unit
+}
 
 private class DesktopRecording(
     file: ByteArray,

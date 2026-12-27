@@ -28,7 +28,6 @@ internal fun Clip.setVolume(volume: Float) {
 }
 
 internal fun clipOf(wav: ByteArray): Clip {
-    val clip = AudioSystem.getClip()
-    AudioSystem.getAudioInputStream(wav.inputStream()).use { clip.open(it) }
-    return clip
+    val sound = AudioSystem.getAudioInputStream(wav.inputStream())
+    return AudioSystem.getClip().apply { sound.use(::open) }
 }
