@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
@@ -90,18 +89,22 @@ internal fun CreatorScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 ScreenHeader(NEW_SONG, onBack, actionCount = 2) {
                     if (preview != null) {
-                        IconButton(
+                        HeaderButton(
+                            HeaderAction.Delete,
+                            "Delete",
                             onClick = {
                                 lesson.pause()
                                 isDiscarding = true
                             },
-                        ) { Icon(Icons.Delete, contentDescription = "Delete") }
-                        IconButton(
+                        )
+                        HeaderButton(
+                            HeaderAction.Done,
+                            "Done",
                             onClick = {
                                 lesson.pause()
                                 isNaming = true
                             },
-                        ) { Icon(Icons.Check, contentDescription = "Done") }
+                        )
                     }
                 }
                 Text(

@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,12 +27,12 @@ internal fun ScreenHeader(
     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = ActionSize),
     contentAlignment = Alignment.Center,
 ) {
-    BackButton(destination = "all songs", onBack, Modifier.align(Alignment.CenterStart))
+    HeaderButton(HeaderAction.Back, "Back to all songs", onBack, Modifier.align(Alignment.CenterStart))
     Text(
         title,
         Modifier.padding(horizontal = 8.dp + ActionSize * actionCount),
         style = MaterialTheme.typography.titleLarge,
         textAlign = TextAlign.Center,
     )
-    Row(Modifier.align(Alignment.CenterEnd)) { actions() }
+    Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
 }

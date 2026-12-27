@@ -4,8 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-internal actual fun BackButton(
-    destination: String,
+internal actual fun HeaderButton(
+    action: HeaderAction,
+    label: String,
     onClick: () -> Unit,
     modifier: Modifier,
-) = ArrowBackButton(destination, onClick, modifier)
+) = PlainHeaderButton(action, label, onClick, modifier)

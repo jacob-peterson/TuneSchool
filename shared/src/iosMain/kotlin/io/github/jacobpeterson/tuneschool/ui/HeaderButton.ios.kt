@@ -26,21 +26,32 @@ private const val FIRST_IOS_WITH_GLASS = 26L
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal actual fun BackButton(
-    destination: String,
+internal actual fun HeaderButton(
+    action: HeaderAction,
+    label: String,
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
     val currentOnClick by rememberUpdatedState(onClick)
     UIKitView(
-        factory = { glassBackButton(destination) { currentOnClick() } },
+        factory = { glassButton(action.symbol, label) { currentOnClick() } },
         modifier = modifier.size(44.dp),
         properties = UIKitInteropProperties(isNativeAccessibilityEnabled = true, placedAsOverlay = true),
     )
 }
 
-private fun glassBackButton(
-    destination: String,
+/** The name of Apple's own icon for this action. */
+private val HeaderAction.symbol: String
+    get() =
+        when (this) {
+            HeaderAction.Back -> "chevron.backward"
+            HeaderAction.Delete -> "trash"
+            HeaderAction.Done -> "checkmark"
+        }
+
+private fun glassButton(
+    symbol: String,
+    label: String,
     onClick: () -> Unit,
 ): UIButton {
     val style =
@@ -50,12 +61,12 @@ private fun glassBackButton(
             UIButtonConfiguration
                 .grayButtonConfiguration()
         }
-    style.image = UIImage.systemImageNamed("chevron.backward")
+    style.image = UIImage.systemImageNamed(symbol)
     style.baseForegroundColor = UIColor.whiteColor
     style.cornerStyle = UIButtonConfigurationCornerStyleCapsule
     return UIButton.buttonWithConfiguration(style, primaryAction = UIAction.actionWithHandler { onClick() }).apply {
         overrideUserInterfaceStyle = UIUserInterfaceStyle.UIUserInterfaceStyleDark
-        accessibilityLabel = "Back to $destination"
+        accessibilityLabel = label
     }
 }
 
