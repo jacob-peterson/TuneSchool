@@ -3,21 +3,20 @@ package io.github.jacobpeterson.tuneschool.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
@@ -25,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -72,7 +70,7 @@ internal fun LessonScreen(
                 onSpeedChange = lesson::setSpeed,
             )
             NoteShareSlider(settings.noteShare, onChange = lesson::setNoteShare)
-            BackingTrackSwitch(settings.hasBackingTrack, onChange = lesson::setBackingTrack)
+            BackingVolumeSlider(settings.backingVolume, onChange = lesson::setBackingVolume)
         }
     }
 }
@@ -110,47 +108,55 @@ private fun Controls(
 private fun NoteShareSlider(
     noteShare: NoteShare,
     onChange: (NoteShare) -> Unit,
-) = SettingRow(Modifier) {
-    val label = "${noteShare.percent}%"
+) {
     val lastStop = NoteShare.entries.lastIndex
-    val slider = rememberSliderState(noteShare.ordinal.toFloat(), steps = lastStop - 1, 0f..lastStop.toFloat())
-    Text("Notes")
-    Slider(
-        slider,
-        onValueChange = {
-            slider.value = it
-            onChange(NoteShare.entries[it.roundToInt()])
-        },
-        Modifier.weight(1f).padding(horizontal = 16.dp).semantics {
-            contentDescription = "Notes shown"
-            stateDescription = label
-        },
+    SettingSlider(
+        name = "Notes",
+        valueLabel = "${noteShare.percent}%",
+        state = rememberSliderState(noteShare.ordinal.toFloat(), steps = lastStop - 1, 0f..lastStop.toFloat()),
+        onChange = { onChange(NoteShare.entries[it.roundToInt()]) },
     )
-    Text(label, Modifier.widthIn(min = 44.dp), textAlign = TextAlign.End)
 }
 
 @Composable
-private fun BackingTrackSwitch(
-    isOn: Boolean,
-    onChange: (Boolean) -> Unit,
-) = SettingRow(Modifier.toggleable(isOn, role = Role.Switch, onValueChange = onChange)) {
-    Text("Backing track", Modifier.weight(1f))
-    Switch(isOn, onCheckedChange = null)
-}
+private fun BackingVolumeSlider(
+    volume: Float,
+    onChange: (Float) -> Unit,
+) = SettingSlider(
+    name = "Backing",
+    valueLabel = if (volume == 0f) "Off" else "${(volume * 100).roundToInt()}%",
+    state = rememberSliderState(volume, steps = 9),
+    onChange = onChange,
+)
 
 @Composable
-private fun SettingRow(
-    modifier: Modifier,
-    content: @Composable RowScope.() -> Unit,
+private fun SettingSlider(
+    name: String,
+    valueLabel: String,
+    state: SliderState,
+    onChange: (Float) -> Unit,
 ) = Row(
-    modifier
+    Modifier
         .widthIn(max = 480.dp)
         .fillMaxWidth()
         .heightIn(min = 48.dp)
         .padding(horizontal = 24.dp),
     verticalAlignment = Alignment.CenterVertically,
-    content = content,
-)
+) {
+    Text(name, Modifier.width(64.dp))
+    Slider(
+        state,
+        onValueChange = {
+            state.value = it
+            onChange(it)
+        },
+        Modifier.weight(1f).padding(horizontal = 16.dp).semantics {
+            contentDescription = name
+            stateDescription = valueLabel
+        },
+    )
+    Text(valueLabel, Modifier.width(48.dp), textAlign = TextAlign.End)
+}
 
 private val Speed.label: String
     get() =

@@ -12,16 +12,19 @@ internal actual fun sampleOf(samples: ShortArray): Sample = DesktopSample(clipOf
 private class DesktopSample(
     private val clip: Clip,
 ) : Sample {
-    private val gain = clip.getControl(FloatControl.Type.MASTER_GAIN) as FloatControl
-
     override fun play(volume: Float) {
         clip.stop()
-        gain.value = DECIBELS_PER_TENFOLD * log10(volume)
+        clip.setVolume(volume)
         clip.framePosition = 0
         clip.start()
     }
 
     override fun close() = clip.close()
+}
+
+internal fun Clip.setVolume(volume: Float) {
+    val gain = getControl(FloatControl.Type.MASTER_GAIN) as FloatControl
+    gain.value = (DECIBELS_PER_TENFOLD * log10(volume)).coerceAtLeast(gain.minimum)
 }
 
 internal fun clipOf(wav: ByteArray): Clip {

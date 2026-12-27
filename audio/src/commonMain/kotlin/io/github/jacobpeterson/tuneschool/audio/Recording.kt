@@ -4,7 +4,8 @@ import kotlin.time.Duration
 
 /** A whole recorded song, which can start from anywhere in it. */
 interface Recording : AutoCloseable {
-    var isMuted: Boolean
+    /** From 0, which is silent, to 1. */
+    var volume: Float
 
     /** Plays at [speed] times the usual tempo without changing the pitch. */
     fun play(

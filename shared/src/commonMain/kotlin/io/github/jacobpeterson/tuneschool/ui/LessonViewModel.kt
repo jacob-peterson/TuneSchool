@@ -98,10 +98,11 @@ internal class LessonViewModel : ViewModel() {
 
     fun setNoteShare(noteShare: NoteShare) = mutableSettings.update { it.copy(noteShare = noteShare) }
 
-    fun setBackingTrack(isOn: Boolean) = mutableSettings.update { it.copy(hasBackingTrack = isOn) }
+    fun setBackingVolume(volume: Float) = mutableSettings.update { it.copy(backingVolume = volume) }
 
     private fun playBacking(hit: BackingHit) {
-        if (settings.value.hasBackingTrack) sounds?.play(hit)
+        val volume = hit.volume * settings.value.backingVolume
+        if (volume > 0) sounds?.play(hit.sound, volume)
     }
 
     override fun onCleared() {

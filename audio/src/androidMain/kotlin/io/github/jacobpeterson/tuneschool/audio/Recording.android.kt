@@ -16,11 +16,10 @@ private class AndroidRecording(
             prepare()
         }
 
-    override var isMuted = false
+    override var volume = 1f
         set(value) {
             field = value
-            val volume = if (value) 0f else 1f
-            player.setVolume(volume, volume)
+            player.setVolume(value, value)
         }
 
     override fun play(

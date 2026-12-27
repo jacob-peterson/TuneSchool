@@ -1,6 +1,5 @@
 package io.github.jacobpeterson.tuneschool.audio
 
-import javax.sound.sampled.BooleanControl
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
@@ -10,9 +9,12 @@ private class DesktopRecording(
     file: ByteArray,
 ) : Recording {
     private val clip = clipOf(file)
-    private val mute = clip.getControl(BooleanControl.Type.MUTE) as BooleanControl
 
-    override var isMuted by mute::value
+    override var volume = 1f
+        set(value) {
+            field = value
+            clip.setVolume(value)
+        }
 
     /** Java cannot stretch a sound without changing its pitch, so slower speeds stay silent. */
     override fun play(

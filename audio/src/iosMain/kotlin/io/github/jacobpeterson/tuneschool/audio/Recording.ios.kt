@@ -18,10 +18,10 @@ private class IosRecording(
         player.prepareToPlay()
     }
 
-    override var isMuted = false
+    override var volume = 1f
         set(value) {
             field = value
-            player.volume = if (value) 0f else 1f
+            player.volume = value
         }
 
     override fun play(

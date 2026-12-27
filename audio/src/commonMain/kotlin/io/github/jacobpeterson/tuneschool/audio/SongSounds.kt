@@ -1,6 +1,5 @@
 package io.github.jacobpeterson.tuneschool.audio
 
-import io.github.jacobpeterson.tuneschool.model.BackingHit
 import io.github.jacobpeterson.tuneschool.model.BackingSound
 import io.github.jacobpeterson.tuneschool.model.Bell
 
@@ -17,7 +16,10 @@ class SongSounds(
 
     fun strike(bell: Bell) = bells.getValue(bell).play()
 
-    fun play(hit: BackingHit) = backing.getValue(hit.sound).play(hit.volume)
+    fun play(
+        sound: BackingSound,
+        volume: Float,
+    ) = backing.getValue(sound).play(volume)
 
     override fun close() = (bells.values + backing.values).forEach { it.close() }
 }
