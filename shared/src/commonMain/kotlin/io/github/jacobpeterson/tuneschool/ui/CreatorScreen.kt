@@ -78,6 +78,7 @@ internal fun CreatorScreen(
             PreviewControls(
                 isPlaying = preview.isPlaying,
                 onDiscard = lesson::discardRecording,
+                onRestart = lesson::restart,
                 onTogglePlaying = lesson::togglePlaying,
                 onSave = {
                     lesson.pause()
@@ -108,7 +109,7 @@ internal fun CreatorScreen(
                         stage(Modifier.weight(1f).fillMaxHeight())
                         Column(
                             Modifier.padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) { controls() }
                     }
@@ -116,7 +117,7 @@ internal fun CreatorScreen(
                     stage(Modifier.weight(1f).fillMaxWidth())
                     Row(
                         Modifier.padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) { controls() }
                 }
@@ -158,11 +159,15 @@ private fun RecordButton(
 private fun PreviewControls(
     isPlaying: Boolean,
     onDiscard: () -> Unit,
+    onRestart: () -> Unit,
     onTogglePlaying: () -> Unit,
     onSave: () -> Unit,
 ) {
     OutlinedIconButton(onDiscard, Modifier.size(56.dp)) {
         Icon(Icons.Delete, contentDescription = "Discard", Modifier.size(28.dp))
+    }
+    OutlinedIconButton(onRestart, Modifier.size(56.dp)) {
+        Icon(Icons.StartOver, contentDescription = "Start over", Modifier.size(28.dp))
     }
     PlayButton(isPlaying, onTogglePlaying)
     OutlinedIconButton(onSave, Modifier.size(56.dp)) {
