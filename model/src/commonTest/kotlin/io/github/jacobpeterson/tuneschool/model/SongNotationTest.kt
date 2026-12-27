@@ -30,6 +30,13 @@ class SongNotationTest {
     }
 
     @Test
+    fun listsEachBellOnceFromLowToHigh() {
+        val song = parseSong("Test", beatsPerMinute = 60, melody = "c G C G")
+
+        assertEquals(listOf(Bell.LowC, Bell.G, Bell.HighC), song.bells)
+    }
+
+    @Test
     fun rejectsMelodiesItCannotRead() {
         for (melody in listOf("", "H", "Cx", "C0", "C-1", "-4")) {
             assertFailsWith<IllegalArgumentException>("\"$melody\"") { parseSong("Test", 60, melody) }

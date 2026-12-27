@@ -68,7 +68,12 @@ internal fun LessonScreen(
             if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 BellStage(state, settings.noteShare, hiddenBells, Modifier.fillMaxSize())
-                BellToggles(hiddenBells, onToggle = lesson::toggleBell, Modifier.align(Alignment.BottomCenter))
+                BellToggles(
+                    state.song.bells,
+                    hiddenBells,
+                    onToggle = lesson::toggleBell,
+                    Modifier.align(Alignment.BottomCenter),
+                )
             }
             Controls(
                 isPlaying = state.isPlaying,

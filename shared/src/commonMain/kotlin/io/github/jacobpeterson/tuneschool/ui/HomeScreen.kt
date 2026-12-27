@@ -204,7 +204,7 @@ private fun FavoriteButton(
 
 /** The whole bell set in miniature, with the [needed] bells lit. */
 @Composable
-private fun BellRow(needed: Set<Bell>) {
+private fun BellRow(needed: List<Bell>) {
     Canvas(Modifier.width(224.dp).height(24.dp)) {
         val lane = size.width / Bell.entries.size
         Bell.entries.forEach { bell ->

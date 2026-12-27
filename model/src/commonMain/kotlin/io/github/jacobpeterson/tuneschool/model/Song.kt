@@ -30,6 +30,6 @@ data class Song(
 
     val duration: Duration = notes.maxOf { it.end }
 
-    /** The bells to put on the table for this song. */
-    val bells: Set<Bell> = notes.mapTo(mutableSetOf()) { it.bell }
+    /** The bells to put on the table for this song, low to high. */
+    val bells: List<Bell> = notes.map { it.bell }.distinct().sorted()
 }

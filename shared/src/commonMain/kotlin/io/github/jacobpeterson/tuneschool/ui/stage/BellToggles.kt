@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,11 +17,12 @@ import io.github.jacobpeterson.tuneschool.model.Bell
 /** Touch areas over the bells at the bottom of a [BellStage], which show or hide each bell's notes. */
 @Composable
 internal fun BellToggles(
+    bells: List<Bell>,
     hiddenBells: Set<Bell>,
     onToggle: (Bell) -> Unit,
     modifier: Modifier = Modifier,
-) = Row(modifier.fillMaxWidth().height(64.dp)) {
-    Bell.entries.forEach { bell ->
+) = Row(modifier.fillMaxWidth().heightIn(min = 64.dp).fillMaxHeight(0.2f)) {
+    bells.forEach { bell ->
         Box(
             Modifier
                 .weight(1f)

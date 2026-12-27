@@ -34,7 +34,7 @@ import kotlin.time.Duration
 /** Every bell's letter, both falling and waiting at the bottom. */
 private val LetterStyles = 2 * Bell.entries.size
 
-/** Bells fall down one lane each and are due when they land on the row of bells at the bottom. */
+/** The song's bells fall down one lane each and are due when they land on the row of bells at the bottom. */
 @Composable
 internal fun BellStage(
     state: PlayerState,
@@ -48,11 +48,11 @@ internal fun BellStage(
     Canvas(
         modifier.clipToBounds().semantics { contentDescription = "Bells falling in time with ${state.song.title}" },
     ) {
-        val layout = StageLayout(size)
+        val layout = StageLayout(size, state.song.bells)
         // Read here, not in composition, so each frame only redraws.
         val now = position.value
-        Bell.entries.forEach { drawLane(it, layout, isHidden = it in hiddenBells) }
-        Bell.entries.forEach { bell ->
+        state.song.bells.forEach { drawLane(it, layout, isHidden = it in hiddenBells) }
+        state.song.bells.forEach { bell ->
             if (bell in hiddenBells) {
                 drawHiddenTarget(bell, layout, letters)
             } else {
@@ -76,15 +76,16 @@ private fun playbackPosition(state: PlayerState): State<Duration> =
         }
     }
 
-/** Where things go on a stage of the given [size], in pixels. */
+/** Where things go on a stage of the given [size], in pixels, with a lane for each of [bells]. */
 private class StageLayout(
     private val size: Size,
+    private val bells: List<Bell>,
 ) {
-    val laneWidth = size.width / Bell.entries.size
+    val laneWidth = size.width / bells.size
     val bellSize = min(laneWidth * 0.86f, size.height * 0.15f)
     val targetY = size.height - bellSize * 0.75f
 
-    fun laneCenter(bell: Bell): Float = laneWidth * (bell.ordinal + 0.5f)
+    fun laneCenter(bell: Bell): Float = laneWidth * (bells.indexOf(bell) + 0.5f)
 
     /** Notes start just out of sight above the stage. */
     fun fallingY(progress: Float): Float = -bellSize / 2 + (targetY + bellSize / 2) * progress
