@@ -2,6 +2,7 @@ package io.github.jacobpeterson.tuneschool.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.russhwolf.settings.Settings
 import io.github.jacobpeterson.tuneschool.audio.SongSounds
 import io.github.jacobpeterson.tuneschool.audio.recordingOf
 import io.github.jacobpeterson.tuneschool.model.BackingHit
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal class LessonViewModel : ViewModel() {
+    val savedSongs = SavedSongs(Settings())
     private var sounds: SongSounds? = null
     private val player = MutableStateFlow<SongPlayer?>(null)
     private var recording: Job? = null
@@ -51,6 +53,7 @@ internal class LessonViewModel : ViewModel() {
 
     fun open(song: Song) {
         close()
+        savedSongs.addRecent(song)
         val opened =
             SongPlayer(
                 song,

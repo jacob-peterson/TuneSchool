@@ -22,7 +22,7 @@ internal fun App(
     val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
     when (val playing = state) {
-        null -> HomeScreen(songs, onPickSong = lesson::open, search, songListState)
+        null -> HomeScreen(songs, lesson.savedSongs, onPickSong = lesson::open, search, songListState)
         else -> LessonScreen(playing, lesson, isOnTv)
     }
 }
