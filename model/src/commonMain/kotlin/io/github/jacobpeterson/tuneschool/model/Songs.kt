@@ -133,6 +133,30 @@ object Songs {
             chords = "C C G7 C C C G7 C",
         )
 
+    val wheelsOnTheBus: Song =
+        parseSong(
+            title = "The Wheels on the Bus",
+            beatsPerMinute = 100,
+            melody =
+                """
+                C F F0.5 F0.5 F A c A F2
+                G G G2 E D C
+                C F F0.5 F0.5 F A c A F2
+                G2 C2 F3
+                C F F0.5 F0.5 F A c A F2
+                G G G2 E D C
+                C F F0.5 F0.5 F A c A F2
+                G2 C2 F3
+                """,
+            meter = Meter.TwoFour,
+            pickup = 1.0,
+            chords =
+                """
+                F F F F C7 C7 C7 C7 F F F F C7 C7 F F
+                F F F F C7 C7 C7 C7 F F F F C7 C7 F F
+                """,
+        )
+
     val frereJacques: Song =
         parseSong(
             title = "Frère Jacques",
@@ -233,6 +257,7 @@ object Songs {
             amazingGrace,
             twinkleTwinkle,
             londonBridge,
+            wheelsOnTheBus,
             frereJacques,
             rowRowRowYourBoat,
             joyToTheWorld,
