@@ -11,7 +11,7 @@ and iOS.
 
 ## Status
 
-An early prototype. It has a home feed of 10 classical pieces and 56
+An early prototype. It has a home feed of 10 classical pieces and 57
 traditional songs grouped by scale, all searchable, and plays each at half to full speed with a small band
 behind the bells. The feed starts with recent and favorite songs. Beginners can start
 with a quarter, half or three quarters of the notes. Every song is bundled, so
@@ -86,6 +86,9 @@ States, read from the MusicXML scores in their Project Gutenberg editions:
 
 The backing chords for these come from the books' piano parts. Each song is moved to a key the eight bells can play, and quick ones are slowed down. A
 few have one note moved by an octave to stay in reach.
+
+You're a Grand Old Flag comes from its
+[first printing in 1906](https://voices.pitt.edu/TeachersGuide/Unit%206/Song%20Page%20YoureAGrandOldFlag.htm).
 
 ## License
 

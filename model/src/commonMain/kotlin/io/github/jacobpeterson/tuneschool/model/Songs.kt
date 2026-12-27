@@ -157,6 +157,33 @@ object Songs {
                 """,
         )
 
+    val grandOldFlag: Song =
+        parseSong(
+            title = "You're a Grand Old Flag",
+            beatsPerMinute = 100,
+            melody =
+                """
+                c0.5 A0.5
+                F F F D0.5 C0.5 F0.5 G E0.5 F D0.5 C0.5
+                F D0.5 C0.5 F D0.5 C0.5 E2.5 -0.5 C0.5 D0.5
+                E F G1.5 C0.5 F G A1.5 F0.5
+                G0.5 A F0.5 G0.5 A F0.5 G2.5 -0.5 c0.5 A0.5
+                F F F D0.5 C0.5 F0.5 G E0.5 F E0.5 E0.5
+                D F0.5 A0.5 D A G2.5 -0.5 C0.5 C0.5
+                F1.5 E0.5 F A G1.5 F0.5 G E0.5 C0.5
+                D0.5 F D0.5 F E F3.5
+                """,
+            meter = Meter.TwoFour,
+            pickup = 1.0,
+            chords =
+                """
+                F F F.C7 F F F C7 C7
+                C7 C7 F.C7 F G7 G7 C C7
+                F F F.C7 F Dm Dm Gm Gm.C7
+                F F C7 C7 G7 Gm.C7 F F
+                """,
+        )
+
     val frereJacques: Song =
         parseSong(
             title = "Frère Jacques",
@@ -258,6 +285,7 @@ object Songs {
             twinkleTwinkle,
             londonBridge,
             wheelsOnTheBus,
+            grandOldFlag,
             frereJacques,
             rowRowRowYourBoat,
             joyToTheWorld,
