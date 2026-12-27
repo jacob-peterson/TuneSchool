@@ -43,9 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.Speed
@@ -59,7 +56,6 @@ internal fun LessonScreen(
     lesson: LessonViewModel,
     isOnTv: Boolean,
 ) {
-    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = lesson::close)
     var showsSettings by rememberSaveable { mutableStateOf(false) }
     val settings by lesson.settings.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.pause() }
