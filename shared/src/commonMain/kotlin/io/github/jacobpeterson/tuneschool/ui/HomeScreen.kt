@@ -28,6 +28,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -55,9 +57,11 @@ import io.github.jacobpeterson.tuneschool.model.search
 import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 
+private const val MY_SONGS = "My Songs"
+
 /**
- * Recent, favorite and popular songs, then classical pieces and every other song by scale. A [search] shows only the
- * songs that match it.
+ * Recent, favorite, popular and custom songs, then classical pieces and every other song by scale. A [search] shows
+ * only the songs that match it.
  */
 @Composable
 internal fun HomeScreen(
@@ -65,10 +69,15 @@ internal fun HomeScreen(
     popularTitles: List<String>,
     savedSongs: SavedSongs,
     onPickSong: (Song) -> Unit,
+    onCreateSong: () -> Unit,
     search: TextFieldState,
     listState: LazyListState,
 ) {
-    val found = remember(songs, search.text) { songs.search(search.text.toString()).groupBy { it.section } }
+    val isSearching = search.text.isNotBlank()
+    val found =
+        remember(songs, search.text) {
+            songs.search(search.text.toString()).filter { isSearching || !it.isCustom }.groupBy { it.section }
+        }
     val saved by savedSongs.titles.collectAsStateWithLifecycle()
     val songsByTitle = remember(songs) { songs.associateBy { it.title } }
     val card: @Composable (Song, Modifier) -> Unit = { song, modifier ->
@@ -89,17 +98,24 @@ internal fun HomeScreen(
             contentPadding = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues(),
         ) {
             item {
-                Text(
-                    "TuneSchool",
-                    Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineLarge,
-                )
+                Row(
+                    Modifier.padding(start = 16.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "TuneSchool",
+                        Modifier.weight(1f).semantics { heading() },
+                        style = MaterialTheme.typography.headlineLarge,
+                    )
+                    FilledIconButton(onCreateSong) { Icon(Icons.Add, contentDescription = "Create a song") }
+                }
             }
             stickyHeader { SearchField(search) }
-            if (search.text.isBlank()) {
+            if (!isSearching) {
                 shelf("Recents", saved.recents.mapNotNull(songsByTitle::get), card)
                 shelf("Favorites", saved.favorites.mapNotNull(songsByTitle::get), card)
                 shelf("Popular", popularTitles.mapNotNull(songsByTitle::get), card)
+                shelf(MY_SONGS, songs.filter { it.isCustom }, card)
             }
             if (found.isEmpty()) item { NothingFound() }
             found.forEach { (section, matches) ->
@@ -200,7 +216,12 @@ private fun BellRow(needed: List<Bell>) {
 }
 
 private val Song.section: String
-    get() = if (isClassical) "Classical" else scale.label
+    get() =
+        when {
+            isCustom -> MY_SONGS
+            isClassical -> "Classical"
+            else -> scale.label
+        }
 
 private val Scale.label: String
     get() =

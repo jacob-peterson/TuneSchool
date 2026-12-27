@@ -50,15 +50,11 @@ private fun beatsIn(token: String): Double {
     return beats
 }
 
+/** The letter for this bell in a melody. The high C is lowercase. */
+internal val Bell.notation: Char
+    get() = if (this == Bell.HighC) 'c' else letter.first()
+
 internal fun bellFor(token: String): Bell =
-    when (token.first()) {
-        'C' -> Bell.LowC
-        'D' -> Bell.D
-        'E' -> Bell.E
-        'F' -> Bell.F
-        'G' -> Bell.G
-        'A' -> Bell.A
-        'B' -> Bell.B
-        'c' -> Bell.HighC
-        else -> throw IllegalArgumentException("\"$token\" does not start with a bell letter")
+    requireNotNull(Bell.entries.find { it.notation == token.first() }) {
+        "\"$token\" does not start with a bell letter"
     }

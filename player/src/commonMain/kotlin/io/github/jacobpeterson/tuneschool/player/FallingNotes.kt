@@ -2,6 +2,7 @@ package io.github.jacobpeterson.tuneschool.player
 
 import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Note
+import io.github.jacobpeterson.tuneschool.model.Strike
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -26,11 +27,27 @@ fun List<Note>.fallingNotes(
     filter { it.start > position && it.start <= position + fallTime }
         .map { FallingNote(it.bell, progress = (1 - (it.start - position) / fallTime).toFloat()) }
 
+/** The bells struck by hand that are still in the air at [position]. Each sets off as it is struck. */
+fun List<Strike>.droppedBells(
+    position: Duration,
+    fallTime: Duration = FallTime,
+): List<FallingNote> =
+    filter { it.at <= position && position < it.at + fallTime }
+        .map { FallingNote(it.bell, progress = ((position - it.at) / fallTime).toFloat()) }
+
 /** How brightly [bell] glows at [position], from 1 as it is struck down to 0. */
 fun List<Note>.glow(
     bell: Bell,
     position: Duration,
-): Float {
-    val struck = lastOrNull { it.bell == bell && it.start <= position } ?: return 0f
-    return (1 - (position - struck.start) / GlowTime).toFloat().coerceAtLeast(0f)
-}
+): Float = glowAfter(lastOrNull { it.bell == bell && it.start <= position }?.start, position)
+
+/** How brightly [bell] glows at [position] after being struck by hand, from 1 as it is struck down to 0. */
+fun List<Strike>.strikeGlow(
+    bell: Bell,
+    position: Duration,
+): Float = glowAfter(lastOrNull { it.bell == bell && it.at <= position }?.at, position)
+
+private fun glowAfter(
+    struck: Duration?,
+    position: Duration,
+): Float = if (struck == null) 0f else (1 - (position - struck) / GlowTime).toFloat().coerceAtLeast(0f)

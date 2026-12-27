@@ -16,6 +16,9 @@ private const val PLAY = "M8 5v14l11-7z"
 private const val PAUSE = "M6 19h4V5H6v14z M14 5v14h4V5h-4z"
 private const val START_OVER =
     "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"
+private const val ADD = "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"
+private const val RECORD = "M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14z"
+private const val STOP = "M6 6h12v12H6z"
 private const val SETTINGS =
     "M19.14 12.94c.04-.3 .06-.61 .06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14 .23-.41 .12-.61l-1.92-3.32" +
         "c-.12-.22-.37-.29-.59-.22l-2.39 .96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84" +
@@ -35,6 +38,9 @@ internal object Icons {
     val Play = icon(PLAY)
     val Pause = icon(PAUSE)
     val StartOver = icon(START_OVER)
+    val Add = icon(ADD)
+    val Record = icon(RECORD)
+    val Stop = icon(STOP)
     val Settings = icon(SETTINGS)
 }
 
