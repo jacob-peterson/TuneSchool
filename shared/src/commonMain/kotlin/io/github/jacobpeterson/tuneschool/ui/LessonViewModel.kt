@@ -101,7 +101,7 @@ internal class LessonViewModel : ViewModel() {
     fun setBackingVolume(volume: Float) = mutableSettings.update { it.copy(backingVolume = volume) }
 
     private fun playBacking(hit: BackingHit) {
-        val volume = hit.volume * settings.value.backingVolume
+        val volume = hit.volume * settings.value.backingGain
         if (volume > 0) sounds?.play(hit.sound, volume)
     }
 

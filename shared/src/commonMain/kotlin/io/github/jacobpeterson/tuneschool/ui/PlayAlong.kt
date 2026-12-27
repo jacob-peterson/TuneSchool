@@ -14,7 +14,7 @@ internal suspend fun Recording.playAlongWith(
     settings: Flow<LessonSettings>,
 ): Nothing =
     coroutineScope {
-        launch { settings.collect { volume = it.backingVolume } }
+        launch { settings.collect { volume = it.backingGain } }
         player.state.collectLatest { state ->
             if (state.isPlaying) {
                 delay(-state.position() / state.speed.factor)
