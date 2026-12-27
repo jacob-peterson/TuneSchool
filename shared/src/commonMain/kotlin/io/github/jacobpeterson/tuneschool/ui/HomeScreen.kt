@@ -17,29 +17,43 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Scale
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.Songs
+import io.github.jacobpeterson.tuneschool.model.scale
+import io.github.jacobpeterson.tuneschool.model.search
 import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 
-/** Every song, grouped by scale. */
+/** Every song that matches the [search], grouped by scale. */
 @Composable
 internal fun HomeScreen(
     onPickSong: (Song) -> Unit,
+    search: TextFieldState,
     listState: LazyListState,
 ) {
+    val found = remember(search.text) { Songs.all.search(search.text.toString()).groupBy { it.scale } }
     Surface(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.windowInsetsPadding(
@@ -55,13 +69,37 @@ internal fun HomeScreen(
                     style = MaterialTheme.typography.headlineLarge,
                 )
             }
-            Songs.byScale.forEach { (scale, songs) ->
+            stickyHeader { SearchField(search) }
+            if (found.isEmpty()) item { NothingFound() }
+            found.forEach { (scale, songs) ->
                 item { ScaleHeading(scale) }
-                items(songs) { song -> SongCard(song, onClick = { onPickSong(song) }) }
+                items(songs, key = { it.title }) { song -> SongCard(song, onClick = { onPickSong(song) }) }
             }
         }
     }
 }
+
+@Composable
+private fun SearchField(search: TextFieldState) {
+    val focus = LocalFocusManager.current
+    Surface {
+        OutlinedTextField(
+            search,
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            placeholder = { Text("Search songs") },
+            trailingIcon = {
+                if (search.text.isNotEmpty()) TextButton(onClick = search::clearText) { Text("Clear") }
+            },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+            onKeyboardAction = { focus.clearFocus() },
+            shape = CircleShape,
+        )
+    }
+}
+
+@Composable
+private fun NothingFound() = Text("No songs with that name", Modifier.padding(horizontal = 16.dp, vertical = 20.dp))
 
 @Composable
 private fun ScaleHeading(scale: Scale) =
@@ -101,6 +139,7 @@ private val Scale.label: String
     get() =
         when (this) {
             Scale.CFiveNote -> "First five notes of C"
-            Scale.FPentatonic -> "F pentatonic"
             Scale.CMajor -> "C major"
+            Scale.FPentatonic -> "F pentatonic"
+            Scale.FMajor -> "F major"
         }

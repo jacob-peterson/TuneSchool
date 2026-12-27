@@ -1,5 +1,11 @@
 package io.github.jacobpeterson.tuneschool.model
 
+import io.github.jacobpeterson.tuneschool.model.songs.fingerPlays
+import io.github.jacobpeterson.tuneschool.model.songs.littleSongsOfLongAgo
+import io.github.jacobpeterson.tuneschool.model.songs.ourOldNurseryRhymes
+import io.github.jacobpeterson.tuneschool.model.songs.theBabysBouquet
+import io.github.jacobpeterson.tuneschool.model.songs.theBabysOpera
+
 /** The songs that come with the app. */
 object Songs {
     val hotCrossBuns: Song =
@@ -151,8 +157,7 @@ object Songs {
                 """,
         )
 
-    /** Every song, easier ones first within a scale. */
-    val all: List<Song> =
+    private val favorites =
         listOf(
             hotCrossBuns,
             maryHadALittleLamb,
@@ -167,5 +172,8 @@ object Songs {
             joyToTheWorld,
         )
 
-    val byScale: Map<Scale, List<Song>> = all.groupBy { it.scale }
+    /** Every song, grouped by scale and with the ones that need fewest bells first. */
+    val all: List<Song> =
+        (favorites + ourOldNurseryRhymes + littleSongsOfLongAgo + theBabysOpera + theBabysBouquet + fingerPlays)
+            .sortedWith(compareBy({ it.scale }, { it.bells.size }, { it.notes.size }))
 }

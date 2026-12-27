@@ -15,10 +15,19 @@ class SongsTest {
     }
 
     @Test
-    fun songsAreGroupedByTheSmallestScaleTheyFit() {
-        assertEquals(Scale.entries, Songs.byScale.keys.toList())
+    fun songsBelongToTheSmallestScaleTheyFit() {
         assertEquals(Scale.CFiveNote, Songs.odeToJoy.scale)
-        assertEquals(Scale.FPentatonic, Songs.oldMacDonald.scale)
         assertEquals(Scale.CMajor, Songs.twinkleTwinkle.scale)
+        assertEquals(Scale.FPentatonic, Songs.oldMacDonald.scale)
+    }
+
+    @Test
+    fun everyScaleHasSongs() {
+        assertEquals(Scale.entries, Songs.all.map { it.scale }.distinct())
+    }
+
+    @Test
+    fun noTwoSongsShareATitle() {
+        assertEquals(Songs.all.size, Songs.all.distinctBy { it.title }.size)
     }
 }

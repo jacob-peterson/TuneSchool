@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.tuneschool.ui
 
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,9 +18,10 @@ internal fun App(
     isOnTv: Boolean,
 ) = TuneSchoolTheme {
     val state by lesson.state.collectAsStateWithLifecycle()
+    val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
     when (val playing = state) {
-        null -> HomeScreen(onPickSong = lesson::open, songListState)
+        null -> HomeScreen(onPickSong = lesson::open, search, songListState)
         else -> LessonScreen(playing, lesson, isOnTv)
     }
 }

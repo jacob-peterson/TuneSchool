@@ -11,11 +11,11 @@ and iOS.
 
 ## Status
 
-An early prototype. It has a home feed of eleven traditional songs, grouped by
-scale, and plays each at three speeds.
+An early prototype. It has a home feed of 55 traditional songs, grouped by
+scale and searchable, and plays each at three speeds. Every song is bundled, so the
+app works offline.
 
-Planned next: many more songs, all bundled so the app works offline, and a way to
-search them.
+Planned next: more songs.
 
 ## Modules
 
@@ -62,6 +62,20 @@ On an iPhone or iPad, open Control Center, tap Screen Mirroring and pick the TV.
 The bells fill the TV and the controls stay on the phone.
 
 To try it without a TV, choose I/O > External Displays in the iOS Simulator.
+
+## Where the songs come from
+
+Many melodies come from song books that are in the public domain in the United
+States, read from the MusicXML scores in their Project Gutenberg editions:
+
+- [The Baby's Opera](https://www.gutenberg.org/ebooks/25418)
+- [The Baby's Bouquet](https://www.gutenberg.org/ebooks/25432)
+- [Our Old Nursery Rhymes](https://www.gutenberg.org/ebooks/61009)
+- [Little Songs of Long Ago](https://www.gutenberg.org/ebooks/55107)
+- [Finger Plays for Nursery and Kindergarten](https://www.gutenberg.org/ebooks/24912)
+
+Each is moved to a key the eight bells can play, and quick ones are slowed down. A
+few have one note moved by an octave to stay in reach.
 
 ## License
 
