@@ -3,6 +3,7 @@ package io.github.jacobpeterson.tuneschool.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,7 +25,6 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -66,13 +66,7 @@ internal fun LessonScreen(
 
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-            TextButton(lesson::close, Modifier.align(Alignment.Start).heightIn(min = 48.dp)) { Text("All songs") }
-            Text(
-                state.song.title,
-                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center,
-            )
+            Header(state.song.title, onBack = lesson::close)
             if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
             BellStage(state, settings.noteShare, Modifier.weight(1f).fillMaxWidth())
             Controls(
@@ -85,6 +79,20 @@ internal fun LessonScreen(
             AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson) }
         }
     }
+}
+
+@Composable
+private fun Header(
+    title: String,
+    onBack: () -> Unit,
+) = Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+    BackButton(destination = "all songs", onBack, Modifier.align(Alignment.CenterStart))
+    Text(
+        title,
+        Modifier.padding(horizontal = 56.dp),
+        style = MaterialTheme.typography.titleLarge,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable
