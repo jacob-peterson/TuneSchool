@@ -117,7 +117,7 @@ class SongPlayerTest {
             player.play()
             pass(SongPlayer.CountIn)
 
-            player.setSpeed(Speed.Slow)
+            player.setSpeed(Speed(50))
             pass(1.seconds)
             assertEquals(500.milliseconds, player.state.value.position())
             assertEquals(listOf(Bell.LowC), struck)
@@ -129,7 +129,7 @@ class SongPlayerTest {
     fun restartingGoesBackToTheCountInAndKeepsTheSpeed() =
         runTest {
             val player = player()
-            player.setSpeed(Speed.Medium)
+            player.setSpeed(Speed(70))
             player.play()
             pass(8.seconds)
 
@@ -138,6 +138,6 @@ class SongPlayerTest {
 
             assertFalse(player.state.value.isPlaying)
             assertEquals(-SongPlayer.CountIn, player.state.value.position())
-            assertEquals(Speed.Medium, player.state.value.speed)
+            assertEquals(Speed(70), player.state.value.speed)
         }
 }

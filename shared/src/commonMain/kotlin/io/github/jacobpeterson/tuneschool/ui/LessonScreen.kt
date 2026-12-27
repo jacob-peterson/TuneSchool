@@ -137,9 +137,9 @@ private fun SpeedSlider(
     onChange: (Speed) -> Unit,
 ) = ChoiceSlider(
     name = "Speed",
-    choices = Speed.entries,
+    choices = Speed.choices,
     chosen = speed,
-    percent = { (it.factor * 100).roundToInt() },
+    percent = { it.percent },
     onChange = onChange,
 )
 

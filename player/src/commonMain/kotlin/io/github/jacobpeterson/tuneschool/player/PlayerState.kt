@@ -3,12 +3,18 @@ package io.github.jacobpeterson.tuneschool.player
 import io.github.jacobpeterson.tuneschool.model.Song
 import kotlin.time.Duration
 
-enum class Speed(
-    val factor: Double,
+/** How fast to play, as a [percent] of the song's own tempo. */
+data class Speed(
+    val percent: Int,
 ) {
-    Slow(0.5),
-    Medium(0.75),
-    Full(1.0),
+    val factor: Double get() = percent / 100.0
+
+    companion object {
+        val Full = Speed(100)
+
+        /** The speeds to choose from, slowest first. */
+        val choices = (50..100 step 10).map(::Speed)
+    }
 }
 
 class PlayerState internal constructor(
