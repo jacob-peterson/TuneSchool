@@ -22,12 +22,22 @@ internal fun App(
 ) = TuneSchoolTheme {
     val state by lesson.state.collectAsStateWithLifecycle()
     val songs by lesson.songs.collectAsStateWithLifecycle()
+    val popularTitles by lesson.popularTitles.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
     SlidingScreens(
         isDetailOpen = state != null,
         onCloseDetail = lesson::close,
-        list = { HomeScreen(songs, lesson.savedSongs, onPickSong = lesson::open, search, songListState) },
+        list = {
+            HomeScreen(
+                songs,
+                popularTitles,
+                lesson.savedSongs,
+                onPickSong = lesson::open,
+                search,
+                songListState,
+            )
+        },
         detail = { lastOf(state)?.let { LessonScreen(it, lesson, isOnTv) } },
     )
 }

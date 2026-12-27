@@ -69,8 +69,9 @@ To try it without a TV, choose I/O > External Displays in the iOS Simulator.
 
 Songs you may use but not share go in `shared/src/commonMain/composeResources/files/private`,
 which git ignores. List each song file on its own line in `songs.txt`, next to
-its WAV recording. `RecordedSong.kt` describes the format. They appear only in
-apps you build yourself.
+its WAV or M4A recording. `RecordedSong.kt` describes the format. Song titles
+listed in `popular.txt` get a Popular row near the top of the song list. All of
+this appears only in apps you build yourself.
 
 ## Where the songs come from
 

@@ -10,14 +10,15 @@ internal object PrivateSongs {
     private const val FOLDER = "files/private"
 
     suspend fun load(): List<Song> =
-        textOf("songs.txt")
-            .orEmpty()
-            .lines()
-            .filter { it.isNotBlank() }
+        linesOf("songs.txt")
             .mapNotNull { textOf(it) }
             .map(::parseRecordedSong)
 
+    suspend fun popularTitles(): List<String> = linesOf("popular.txt")
+
     suspend fun recordingFile(song: Song): ByteArray? = song.recording?.let { bytesOf(it) }
+
+    private suspend fun linesOf(name: String) = textOf(name).orEmpty().lines().filter { it.isNotBlank() }
 
     private suspend fun textOf(name: String) = bytesOf(name)?.decodeToString()
 

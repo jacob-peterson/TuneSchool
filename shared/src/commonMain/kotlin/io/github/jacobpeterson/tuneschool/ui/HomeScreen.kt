@@ -57,10 +57,11 @@ import io.github.jacobpeterson.tuneschool.model.search
 import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 
-/** Recent and favorite songs, then every song by scale. A [search] shows only the songs that match it. */
+/** Recent, favorite and popular songs, then every song by scale. A [search] shows only the songs that match it. */
 @Composable
 internal fun HomeScreen(
     songs: List<Song>,
+    popularTitles: List<String>,
     savedSongs: SavedSongs,
     onPickSong: (Song) -> Unit,
     search: TextFieldState,
@@ -97,6 +98,7 @@ internal fun HomeScreen(
             if (search.text.isBlank()) {
                 shelf("Recents", saved.recents.mapNotNull(songsByTitle::get), card)
                 shelf("Favorites", saved.favorites.mapNotNull(songsByTitle::get), card)
+                shelf("Popular", popularTitles.mapNotNull(songsByTitle::get), card)
             }
             if (found.isEmpty()) item { NothingFound() }
             found.forEach { (scale, matches) ->

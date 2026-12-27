@@ -36,6 +36,8 @@ internal class LessonViewModel : ViewModel() {
     private var recording: Job? = null
     private val mutableSongs = MutableStateFlow(Songs.all)
     val songs: StateFlow<List<Song>> = mutableSongs.asStateFlow()
+    private val mutablePopularTitles = MutableStateFlow(emptyList<String>())
+    val popularTitles: StateFlow<List<String>> = mutablePopularTitles.asStateFlow()
     val settings: StateFlow<LessonSettings> = savedSettings.current
 
     /** The open song, or null while choosing one. */
@@ -49,6 +51,7 @@ internal class LessonViewModel : ViewModel() {
         val backing = Songs.all.flatMap { song -> song.backing.map { it.sound } }.toSet()
         viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(backing) } }
         viewModelScope.launch { mutableSongs.value = (Songs.all + PrivateSongs.load()).easiestFirst() }
+        viewModelScope.launch { mutablePopularTitles.value = PrivateSongs.popularTitles() }
     }
 
     fun open(song: Song) {
