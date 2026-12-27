@@ -11,6 +11,9 @@ data class Note(
     val end: Duration get() = start + length
 }
 
+/** Songs that belong together whatever scale they are in. */
+enum class Genre { Classical, Hymn }
+
 /**
  * A melody for the bells, with [backing] to play along behind it. Both are in the order they are played.
  *
@@ -21,7 +24,7 @@ data class Song(
     val notes: List<Note>,
     val backing: List<BackingHit> = emptyList(),
     val recording: String? = null,
-    val isClassical: Boolean = false,
+    val genre: Genre? = null,
     val isCustom: Boolean = false,
 ) {
     init {

@@ -11,8 +11,8 @@ and iOS.
 
 ## Status
 
-An early prototype. It has a home feed of 11 classical pieces and 58
-traditional songs grouped by scale, all searchable, and plays each at half to full speed with a small band
+An early prototype. It has a home feed of 11 classical pieces, 11 hymns
+and 57 traditional songs grouped by scale, all searchable, and plays each at half to full speed with a small band
 behind the bells. The feed starts with recent and favorite songs.
 The plus button opens a screen to tap the bells, record a tune and save it
 under My Songs, with a backing made to fit. Beginners can start
@@ -88,6 +88,9 @@ States, read from the MusicXML scores in their Project Gutenberg editions:
 
 The backing chords for these come from the books' piano parts. Each song is moved to a key the eight bells can play, and quick ones are slowed down. A
 few have one note moved by an octave to stay in reach.
+
+The hymns come from the public domain scores of the
+[Open Hymnal Project](http://openhymnal.org), all but Amazing Grace.
 
 You're a Grand Old Flag comes from its
 [first printing in 1906](https://voices.pitt.edu/TeachersGuide/Unit%206/Song%20Page%20YoureAGrandOldFlag.htm).

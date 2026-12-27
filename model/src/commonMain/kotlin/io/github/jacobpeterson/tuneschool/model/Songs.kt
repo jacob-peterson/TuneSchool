@@ -2,6 +2,7 @@ package io.github.jacobpeterson.tuneschool.model
 
 import io.github.jacobpeterson.tuneschool.model.songs.classicalPieces
 import io.github.jacobpeterson.tuneschool.model.songs.fingerPlays
+import io.github.jacobpeterson.tuneschool.model.songs.hymns
 import io.github.jacobpeterson.tuneschool.model.songs.littleSongsOfLongAgo
 import io.github.jacobpeterson.tuneschool.model.songs.ourOldNurseryRhymes
 import io.github.jacobpeterson.tuneschool.model.songs.theBabysBouquet
@@ -302,7 +303,6 @@ object Songs {
             maryHadALittleLamb,
             jingleBells,
             oldMacDonald,
-            amazingGrace,
             twinkleTwinkle,
             londonBridge,
             wheelsOnTheBus,
@@ -314,15 +314,27 @@ object Songs {
             happyBirthday,
         )
 
-    private val classical = (listOf(odeToJoy, nutcrackerMarch) + classicalPieces).map { it.copy(isClassical = true) }
+    private val classical =
+        (
+            listOf(
+                odeToJoy,
+                nutcrackerMarch,
+            ) + classicalPieces
+        ).map { it.copy(genre = Genre.Classical) }
+    private val allHymns = (listOf(amazingGrace) + hymns).map { it.copy(genre = Genre.Hymn) }
 
     val all: List<Song> =
         (
-            classical + favorites + ourOldNurseryRhymes + littleSongsOfLongAgo + theBabysOpera + theBabysBouquet +
+            classical + allHymns + favorites + ourOldNurseryRhymes + littleSongsOfLongAgo + theBabysOpera +
+                theBabysBouquet +
                 fingerPlays
         ).easiestFirst()
 }
 
-/** Puts classical pieces first, then groups songs by scale. Those that need fewest bells lead each group. */
+/**
+ * Puts classical pieces first and then hymns, then groups songs by scale. Those that need fewest bells lead each group.
+ */
 fun List<Song>.easiestFirst(): List<Song> =
-    sortedWith(compareBy({ !it.isClassical }, { it.scale }, { it.bells.size }, { it.notes.size }))
+    sortedWith(
+        compareBy({ it.genre?.ordinal ?: Genre.entries.size }, { it.scale }, { it.bells.size }, { it.notes.size }),
+    )

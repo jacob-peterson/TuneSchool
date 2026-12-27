@@ -26,18 +26,18 @@ class SongsTest {
         assertEquals(
             Scale.entries,
             Songs.all
-                .filterNot { it.isClassical }
+                .filter { it.genre == null }
                 .map { it.scale }
                 .distinct(),
         )
     }
 
     @Test
-    fun classicalPiecesComeTogetherAtTheStart() {
-        val classical = Songs.all.takeWhile { it.isClassical }
+    fun classicalPiecesAndThenHymnsComeFirst() {
+        val genres = Songs.all.map { it.genre }
 
-        assertEquals(11, classical.size)
-        assertEquals(classical, Songs.all.filter { it.isClassical })
+        assertEquals(List(11) { Genre.Classical } + List(11) { Genre.Hymn }, genres.takeWhile { it != null })
+        assertEquals(22, genres.count { it != null })
     }
 
     @Test

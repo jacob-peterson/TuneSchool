@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tuneschool.model.Bell
+import io.github.jacobpeterson.tuneschool.model.Genre
 import io.github.jacobpeterson.tuneschool.model.Scale
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.scale
@@ -60,8 +61,8 @@ import io.github.jacobpeterson.tuneschool.ui.theme.color
 private const val MY_SONGS = "My Songs"
 
 /**
- * Recent, favorite, popular and custom songs, then classical pieces and every other song by scale. A [search] shows
- * only the songs that match it.
+ * Recent, favorite, popular and custom songs, then classical pieces, hymns and every other song by scale. A [search]
+ * shows only the songs that match it.
  */
 @Composable
 internal fun HomeScreen(
@@ -219,8 +220,14 @@ private val Song.section: String
     get() =
         when {
             isCustom -> MY_SONGS
-            isClassical -> "Classical"
-            else -> scale.label
+            else -> genre?.label ?: scale.label
+        }
+
+private val Genre.label: String
+    get() =
+        when (this) {
+            Genre.Classical -> "Classical"
+            Genre.Hymn -> "Hymns"
         }
 
 private val Scale.label: String

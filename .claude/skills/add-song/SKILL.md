@@ -51,8 +51,8 @@ one bell at a time.
 
 ## 3a. Write a bundled song
 
-Add a `parseSong` call to the file for its collection, such as `songs/ClassicalPieces.kt` for classical music. A
-classical piece in that list goes into the Classical section by itself. Other songs belong in the `favorites` list in
+Add a `parseSong` call to the file for its collection, such as `songs/ClassicalPieces.kt` for classical music
+or `songs/Hymns.kt` for hymns. Songs in those lists go into their own sections by themselves. Other songs belong in the `favorites` list in
 `Songs.kt`, or in a new list there if they share a source. Songs sort themselves by scale and difficulty.
 
 ```kotlin
@@ -80,8 +80,8 @@ parseSong(
 Check that the beats in the melody equal the pickup plus the measures of the chords. A tune that starts with a pickup
 usually has a shorter last measure. The tests catch a backing track that stops early, but not one that is out of step.
 
-Update the song counts in `README.md`, credit a new source there, and update the number of classical pieces in
-`SongsTest.kt` if it changed.
+Update the song counts in `README.md`, credit a new source there, and update the number of classical pieces or
+hymns in `SongsTest.kt` if it changed.
 
 ## 3b. Write a private song
 
