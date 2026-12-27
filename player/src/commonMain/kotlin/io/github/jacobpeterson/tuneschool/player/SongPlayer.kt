@@ -81,7 +81,7 @@ class SongPlayer(
     private fun cuesFor(song: Song): List<Cue> =
         (
             song.notes.map { Cue(it.start) { onStrike(it.bell) } } +
-                song.backing.map { Cue(it.start) { onBacking(it) } }
+                song.backing.filter { it.start >= -countIn }.map { Cue(it.start) { onBacking(it) } }
         ).sortedBy { it.time }
 
     private fun run(

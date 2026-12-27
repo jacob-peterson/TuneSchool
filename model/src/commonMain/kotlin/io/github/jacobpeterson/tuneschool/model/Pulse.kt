@@ -21,7 +21,7 @@ private const val TEMPO_BIAS = 0.03
  * The beat felt in strikes made by hand, which are never quite even.
  *
  * Each strike is on the beat, or half way between two, at the same place in [beats]. Between strikes the beat stretches
- * to reach the next one on time.
+ * to reach the next one on time. Before the first strike it is steady.
  */
 internal class Pulse private constructor(
     private val times: List<Duration>,
@@ -29,6 +29,7 @@ internal class Pulse private constructor(
     private val beatLength: Duration,
 ) {
     fun timeOf(beat: Double): Duration {
+        if (beat < 0) return beatLength * beat
         val next = beats.indexOfFirst { it > beat }
         if (next == -1) return times[beats.indexOf(beats.last())] + beatLength * (beat - beats.last())
         val from = beats.indexOf(beats[next - 1])

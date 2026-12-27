@@ -4,6 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 class BackingTest {
@@ -22,8 +25,9 @@ class BackingTest {
         val g7 = BackingSound(listOf(55, 59, 65, 67), Drum.Brush)
         val expected =
             listOf(BackingSound(listOf(48), Drum.Kick), c, BackingSound(listOf(43), Drum.Kick), g7)
-        assertEquals(expected, song.backing.map { it.sound })
-        assertEquals(List(4) { it.seconds }, song.backing.map { it.start })
+        val tune = song.backing.filter { it.start >= Duration.ZERO }
+        assertEquals(expected, tune.map { it.sound })
+        assertEquals(List(4) { it.seconds }, tune.map { it.start })
     }
 
     @Test
@@ -35,18 +39,28 @@ class BackingTest {
     }
 
     @Test
-    fun waitsForThePickupAndStopsWithTheTune() {
-        val song = song("C C3", Meter.ThreeFour, "F F", pickup = 1.0)
+    fun playsTheFirstChordThroughTheLeadInAndThePickup() {
+        val song = song("C C3", Meter.ThreeFour, "F G", pickup = 1.0)
 
-        assertEquals(1.seconds, song.backing.first().start)
-        assertEquals(3.seconds, song.backing.last().start)
+        val (bass, strum) = song("C3", Meter.ThreeFour, "F").backing.filter { it.start >= Duration.ZERO }
+        val intro = listOf(strum, strum, bass, strum, strum).map { it.sound }
+        assertEquals(List(8) { (it - 4).seconds }, song.backing.map { it.start })
+        assertEquals(intro, song.backing.take(5).map { it.sound })
+    }
+
+    @Test
+    fun startsHalfABeatEarlyWhenTheFirstBeatIsFarOff() {
+        val song = parseSong("Test", beatsPerMinute = 70, "C4", Meter.FourFour, chords = "C")
+
+        assertEquals(listOf(-4.5, -4.0, -3.0).map { 1.minutes * it / 70 }, song.backing.take(3).map { it.start })
     }
 
     @Test
     fun aPlusSignHoldsAMeasureForExtraBeats() {
         val song = song("C8", Meter.TwoFour, "C+0.5 G7+1 C")
 
-        assertEquals(listOf(0.0, 1.0, 2.5, 3.5, 5.5, 6.5).map { it.seconds }, song.backing.map { it.start })
+        val starts = song.backing.map { it.start }.filter { it >= Duration.ZERO }
+        assertEquals(listOf(0.0, 1.0, 2.5, 3.5, 5.5, 6.5).map { it.seconds }, starts)
     }
 
     @Test
@@ -57,9 +71,9 @@ class BackingTest {
     }
 
     @Test
-    fun everySongHasABackingTrackThatLastsToItsFinalMeasure() {
+    fun everySongHasABackingTrackFromTheLeadInToItsFinalMeasure() {
         for (song in Songs.all) {
-            assertTrue(song.backing.isNotEmpty(), song.title)
+            assertTrue(song.backing.first().start in -LeadIn..-LeadIn + 500.milliseconds, song.title)
             assertTrue(song.backing.last().start >= song.duration - 4.seconds, song.title)
         }
     }

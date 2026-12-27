@@ -84,12 +84,13 @@ class SongPlayerTest {
                 )
             player.play()
 
+            val (intro, tune) = withBacking.backing.partition { it.start < Duration.ZERO }
+            pass(Duration.ZERO)
+            assertEquals(listOf<Any>(intro.first()), events)
             pass(FallTime)
-            assertEquals(listOf<Any>(Bell.LowC, withBacking.backing[0]), events)
-            pass(1.seconds)
-            assertEquals(withBacking.backing[1], events.last())
-            pass(1.seconds)
-            assertEquals(2 + 3, events.size)
+            assertEquals(intro + Bell.LowC + tune[0], events)
+            pass(2.seconds)
+            assertEquals(intro + Bell.LowC + tune[0] + tune[1] + Bell.D + tune[2], events)
         }
 
     @Test

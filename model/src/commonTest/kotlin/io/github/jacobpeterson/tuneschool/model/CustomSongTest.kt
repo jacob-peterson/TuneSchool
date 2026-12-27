@@ -28,7 +28,7 @@ class CustomSongTest {
     fun aSteadyTuneGetsASteadyBacking() {
         val song = customSong("Mine", strikes("C C G G A A G", 0, 500, 1000, 1500, 2000, 2500, 3000))
 
-        assertEquals(List(8) { 500.milliseconds * it }, song.backing.map { it.start })
+        assertEquals(List(16) { 500.milliseconds * (it - 8) }, song.backing.map { it.start })
         assertEquals(4.seconds, song.duration)
     }
 

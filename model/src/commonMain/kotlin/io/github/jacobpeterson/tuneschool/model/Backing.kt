@@ -1,6 +1,12 @@
 package io.github.jacobpeterson.tuneschool.model
 
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/** How long the first bells fall before a song begins. A backing track plays from the start of it. */
+val LeadIn: Duration = 4.seconds
+
+private const val HALF_BEAT = 0.5
 
 enum class Drum { Kick, Brush }
 
@@ -10,7 +16,9 @@ data class BackingSound(
     val drum: Drum,
 )
 
-/** A [sound] behind the tune, [start] after the song begins. Its [volume] goes up to 1. */
+/**
+ * A [sound] behind the tune, [start] after the song begins, or before it when negative. Its [volume] goes up to 1.
+ */
 data class BackingHit(
     val sound: BackingSound,
     val start: Duration,
@@ -46,6 +54,8 @@ private fun strum(at: Double) = Beat(at, volume = 1f) { BackingSound(it.tones, D
  *
  * There is one chord for each measure, or two joined by a dot for a chord in each half, such as `C F.C G7`. A
  * measure followed by a plus sign and a number of beats, such as `C7+0.5`, is held that much longer before the next.
+ *
+ * The first chord also plays through the [LeadIn] and the pickup, in step with the measures that follow.
  */
 internal fun backingFor(
     chords: String,
@@ -54,14 +64,48 @@ internal fun backingFor(
     timeOf: (beats: Double) -> Duration,
 ): List<BackingHit> {
     var measureStart = pickup
-    return chords.trim().split(WHITESPACE).flatMap { measure ->
-        val start = measureStart
-        val names = measure.substringBefore('+')
-        measureStart += meter.measure + measure.substringAfter('+', "0").toDouble()
-        val halves = names.split('.').map(Chord::named)
-        meter.pattern.map { beat ->
-            val chord = halves[(beat.at / meter.measure * halves.size).toInt()]
-            BackingHit(beat.soundOf(chord), timeOf(start + beat.at), beat.volume)
+    val measures =
+        chords.trim().split(WHITESPACE).map { measure ->
+            val start = measureStart
+            measureStart += meter.measure + measure.substringAfter('+', "0").toDouble()
+            Measure(start, measure.substringBefore('+').split('.').map(Chord::named))
         }
+    return introTo(measures.first(), meter, timeOf) + measures.flatMap { it.hits(meter, timeOf) }
+}
+
+private class Measure(
+    val start: Double,
+    val chords: List<Chord>,
+) {
+    fun hits(
+        meter: Meter,
+        timeOf: (beats: Double) -> Duration,
+    ) = meter.pattern.map { beat ->
+        val chord = chords[(beat.at / meter.measure * chords.size).toInt()]
+        beat.hit(chord, start, timeOf)
     }
+}
+
+private fun Beat.hit(
+    chord: Chord,
+    measureStart: Double,
+    timeOf: (beats: Double) -> Duration,
+) = BackingHit(soundOf(chord), timeOf(measureStart + at), volume)
+
+/** Repeats the pattern of [meter] up to the [first] measure. An early strum fills in when its first beat is far off. */
+private fun introTo(
+    first: Measure,
+    meter: Meter,
+    timeOf: (beats: Double) -> Duration,
+): List<BackingHit> {
+    val chord = first.chords.first()
+    val beats =
+        generateSequence(first.start - meter.measure) { it - meter.measure }
+            .flatMap { start -> meter.pattern.reversed().map { start to it } }
+            .takeWhile { (start, beat) -> timeOf(start + beat.at) >= -LeadIn }
+            .toList()
+            .asReversed()
+    val opening = beats.firstOrNull()?.let { (start, beat) -> start + beat.at - HALF_BEAT }
+    val early = opening?.takeIf { timeOf(it) >= -LeadIn }?.let { strum(0.0).hit(chord, it, timeOf) }
+    return listOfNotNull(early) + beats.map { (start, beat) -> beat.hit(chord, start, timeOf) }
 }
