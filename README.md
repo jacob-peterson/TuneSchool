@@ -11,7 +11,7 @@ and iOS.
 
 ## Status
 
-An early prototype. It has a home feed of 11 classical pieces, 11 hymns
+An early prototype. It has a home feed of 11 classical pieces, 16 hymns
 and 57 traditional songs grouped by scale, all searchable, and plays each at half to full speed with a small band
 behind the bells. The feed starts with recent and favorite songs.
 The plus button opens a screen to tap the bells, record a tune and save it

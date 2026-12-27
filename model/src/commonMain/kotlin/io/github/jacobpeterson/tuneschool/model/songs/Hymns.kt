@@ -5,8 +5,11 @@ import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.parseSong
 
 /**
- * One verse each of hymns whose melodies fit the bells without changing a note, from the scores of the
+ * One verse each of hymns whose melodies fit the bells, from the scores of the
  * [Open Hymnal Project](http://openhymnal.org). Be Still, My Soul leaves out its middle two lines.
+ *
+ * The last four each have one note the bells do not have. Next to a low B, the tune stays on or steps up to D instead.
+ * An F sharp becomes F.
  */
 internal val hymns: List<Song> =
     listOf(
@@ -196,5 +199,79 @@ internal val hymns: List<Song> =
                 """,
             meter = Meter.FourFour,
             chords = "C C.G7 C.G G C F.C Dm.C G C C F.Dm G C.G7 C.F C.G7 C",
+        ),
+        parseSong(
+            title = "And Can It Be",
+            beatsPerMinute = 100,
+            melody =
+                """
+                C E1.5 D0.5 C D2 E D2 C D2
+                E G2 G G A G E2 D C2
+                G A2 A A1.5 B0.5 c G2 G E2
+                G A2 A A1.5 B0.5 c G2 G E D
+                C E1.5 D0.5 C D2 E D2 C D2
+                E G2 G G A G E2 D C2
+                """,
+            meter = Meter.ThreeFour,
+            pickup = 1.0,
+            chords = "C G7 Dm G C C G7 C F F C C F F C C C G7 Dm G C C G7 C",
+        ),
+        parseSong(
+            title = "Fairest Lord Jesus",
+            beatsPerMinute = 92,
+            melody =
+                """
+                C2 C C D2 C2 E2 E E F D E2
+                G2 c A G2 F E F2 E2 D4
+                G2 A G G E F2 F2 G F F D E2
+                E2 E E G3 F E2 D2 C4
+                """,
+            meter = Meter.FourFour,
+            chords = "C.Am G7.C C.Am G7.C C.F C Dm.C G.G7 C C.Dm G7 G7.C C.Am C C.G7 C",
+        ),
+        parseSong(
+            title = "Abide with Me",
+            beatsPerMinute = 88,
+            melody =
+                """
+                E2 E D C2 G2 A G G F E4
+                E2 F G A2 G2 F D E F G4
+                E2 E D C2 G2 G F F E D4
+                D2 E F E D C F E2 D2 C4
+                """,
+            meter = Meter.FourFour,
+            chords = "C Am.C F.G7 C C F.C G7.C G.G7 C Am.C F Dm.G7 G7 C.F C.G7 C",
+        ),
+        parseSong(
+            title = "The Church's One Foundation",
+            beatsPerMinute = 92,
+            melody =
+                """
+                E E E F E E2 D C C A G F E3
+                F G c c B B2 A G F G E C D3
+                D E F G A A2 G c c1.5 B0.5 A E F3
+                D E E F E E2 D C C D C D C3
+                """,
+            meter = Meter.FourFour,
+            pickup = 1.0,
+            chords = "C C F.G7 C C.Am Em.F G7.C G C F.C Am Dm C C.F F.G7 C",
+        ),
+        parseSong(
+            title = "A Mighty Fortress Is Our God",
+            beatsPerMinute = 88,
+            melody =
+                """
+                c c c G0.5 A0.5 B c0.5 B0.5 A G
+                c B A G A F0.5 E0.5 D C
+                c c c G0.5 A0.5 B c0.5 B0.5 A G
+                c B A G A F0.5 E0.5 D C
+                C E G A F G C G
+                G A B c B c B A A G
+                A A G A F E
+                c B A G A F0.5 E0.5 D C
+                """,
+            meter = Meter.FourFour,
+            pickup = 1.0,
+            chords = "C.G Am.C G.C G7.C C.G Am.C G.C G7.C C.G7 C G7.C Am.D7 G.F Dm.Am G.C G7.C",
         ),
     )
