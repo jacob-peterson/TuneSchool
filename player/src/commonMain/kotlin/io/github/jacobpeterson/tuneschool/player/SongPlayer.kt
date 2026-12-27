@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.player
 
+import io.github.jacobpeterson.tuneschool.model.BackingHit
 import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Song
 import kotlinx.coroutines.CoroutineScope
@@ -14,7 +15,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 /**
- * Plays a [song]: keeps its clock, and calls [onStrike] as each bell is due and [onPluck] with the strings behind it.
+ * Plays a [song]: keeps its clock, and calls [onStrike] as each bell is due and [onBacking] for what plays behind it.
  *
  * It is not thread safe. Call it from the thread that [scope] runs on, which is the main thread in the app.
  */
@@ -22,7 +23,7 @@ class SongPlayer(
     private val song: Song,
     private val scope: CoroutineScope,
     private val timeSource: TimeSource = TimeSource.Monotonic,
-    private val onPluck: (List<Int>) -> Unit = {},
+    private val onBacking: (BackingHit) -> Unit = {},
     private val onStrike: (Bell) -> Unit,
 ) {
     private val mutableState = MutableStateFlow(pausedAt(-CountIn, Speed.Full))
@@ -31,7 +32,7 @@ class SongPlayer(
     private val cues =
         (
             song.notes.map { Cue(it.start) { onStrike(it.bell) } } +
-                song.backing.map { Cue(it.start) { onPluck(it.pitches) } }
+                song.backing.map { Cue(it.start) { onBacking(it) } }
         ).sortedBy { it.time }
     private var performance: Job? = null
     private var nextCue = 0

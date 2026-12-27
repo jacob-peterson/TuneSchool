@@ -3,6 +3,7 @@ package io.github.jacobpeterson.tuneschool.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.jacobpeterson.tuneschool.audio.SongSounds
+import io.github.jacobpeterson.tuneschool.model.BackingHit
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.Songs
 import io.github.jacobpeterson.tuneschool.player.NoteShare
@@ -37,8 +38,8 @@ internal class LessonViewModel : ViewModel() {
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
-        val chords = Songs.all.flatMap { song -> song.backing.map { it.pitches } }.toSet()
-        viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(chords) } }
+        val backing = Songs.all.flatMap { song -> song.backing.map { it.sound } }.toSet()
+        viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(backing) } }
     }
 
     fun open(song: Song) {
@@ -47,7 +48,7 @@ internal class LessonViewModel : ViewModel() {
             SongPlayer(
                 song,
                 viewModelScope,
-                onPluck = ::playBacking,
+                onBacking = ::playBacking,
                 onStrike = { sounds?.strike(it) },
             ).also { it.setSpeed(speed) }
     }
@@ -80,8 +81,8 @@ internal class LessonViewModel : ViewModel() {
 
     fun setBackingTrack(isOn: Boolean) = mutableSettings.update { it.copy(hasBackingTrack = isOn) }
 
-    private fun playBacking(pitches: List<Int>) {
-        if (settings.value.hasBackingTrack) sounds?.pluck(pitches)
+    private fun playBacking(hit: BackingHit) {
+        if (settings.value.hasBackingTrack) sounds?.play(hit)
     }
 
     override fun onCleared() {

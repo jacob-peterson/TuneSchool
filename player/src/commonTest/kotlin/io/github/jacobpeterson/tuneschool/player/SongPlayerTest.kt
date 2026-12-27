@@ -56,20 +56,26 @@ class SongPlayerTest {
         }
 
     @Test
-    fun plucksTheBackingInTimeWithTheBells() =
+    fun playsTheBackingInTimeWithTheBells() =
         runTest {
             val withBacking = parseSong("Test", beatsPerMinute = 60, "C2 D2", Meter.TwoFour, chords = "C G7")
             val events = mutableListOf<Any>()
             val player =
-                SongPlayer(withBacking, backgroundScope, testTimeSource, onPluck = events::add, onStrike = events::add)
+                SongPlayer(
+                    withBacking,
+                    backgroundScope,
+                    testTimeSource,
+                    onBacking = events::add,
+                    onStrike = events::add,
+                )
             player.play()
 
             pass(SongPlayer.CountIn)
-            assertEquals(listOf<Any>(Bell.LowC, withBacking.backing[0].pitches), events)
+            assertEquals(listOf<Any>(Bell.LowC, withBacking.backing[0]), events)
             pass(1.seconds)
-            assertEquals(withBacking.backing[1].pitches, events.last())
+            assertEquals(withBacking.backing[2], events.last())
             pass(1.seconds)
-            assertEquals(5, events.size)
+            assertEquals(2 + 5, events.size)
         }
 
     @Test

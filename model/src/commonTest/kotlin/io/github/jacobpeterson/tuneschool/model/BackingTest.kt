@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class BackingTest {
@@ -15,33 +16,31 @@ class BackingTest {
     ) = parseSong("Test", beatsPerMinute = 60, melody, meter, pickup, chords)
 
     @Test
-    fun playsBassThenChordInEachMeasure() {
+    fun playsBassThenStrumsInEachMeasure() {
         val song = song("C4", Meter.TwoFour, "C G7")
 
+        val c = BackingSound(listOf(55, 60, 64, 67), Drum.Brush)
+        val g7 = BackingSound(listOf(55, 59, 65, 67), Drum.Brush)
         val expected =
-            listOf(
-                Pluck(listOf(48), 0.seconds),
-                Pluck(listOf(60, 64, 55), 1.seconds),
-                Pluck(listOf(43), 2.seconds),
-                Pluck(listOf(55, 59, 65), 3.seconds),
-            )
-        assertEquals(expected, song.backing)
+            listOf(BackingSound(listOf(48), Drum.Kick), c, c, c, BackingSound(listOf(43), Drum.Kick), g7, g7, g7)
+        assertEquals(expected, song.backing.map { it.sound })
+        assertEquals(List(8) { 500.milliseconds * it }, song.backing.map { it.start })
     }
 
     @Test
     fun aDotSplitsAMeasureBetweenTwoChords() {
-        val split = song("C4", Meter.FourFour, "C.F").backing
-        val whole = song("C4", Meter.FourFour, "F").backing
+        val split = song("C4", Meter.FourFour, "C.F").backing.groupBy { it.start < 2.seconds }
 
-        assertEquals(whole.drop(2), split.drop(2))
-        assertEquals(listOf(48), split.first().pitches)
+        assertEquals(song("C4", Meter.FourFour, "C").backing.filter { it.start < 2.seconds }, split[true])
+        assertEquals(song("C4", Meter.FourFour, "F").backing.filter { it.start >= 2.seconds }, split[false])
     }
 
     @Test
     fun waitsForThePickupAndStopsWithTheTune() {
         val song = song("C C3", Meter.ThreeFour, "F F", pickup = 1.0)
 
-        assertEquals(listOf(1.seconds, 2.seconds, 3.seconds), song.backing.map { it.start })
+        assertEquals(1.seconds, song.backing.first().start)
+        assertEquals(3500.milliseconds, song.backing.last().start)
     }
 
     @Test

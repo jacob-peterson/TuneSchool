@@ -13,7 +13,13 @@ internal class Chord private constructor(
 ) {
     val bass = pitchAbove(LOWEST_BASS, root)
     val fifth = pitchAbove(LOWEST_BASS, root + PERFECT_FIFTH)
-    val tones = quality.tones.map { pitchAbove(LOWEST_CHORD_TONE, root + it) }
+
+    /** Four strings, low to high: the three notes of the chord with the lowest doubled on top. */
+    val tones =
+        quality.tones
+            .map { pitchAbove(LOWEST_CHORD_TONE, root + it) }
+            .sorted()
+            .let { it + (it.first() + OCTAVE) }
 
     private enum class Quality(
         val suffix: String,

@@ -2,30 +2,49 @@ package io.github.jacobpeterson.tuneschool.model
 
 import kotlin.time.Duration
 
-/** Strings plucked together behind the tune, [start] after the song begins. Its [pitches] are MIDI numbers. */
-data class Pluck(
+enum class Drum { Kick, Brush }
+
+/** Strings and a drum that always sound together. The [pitches] are MIDI numbers, in the order they are strummed. */
+data class BackingSound(
     val pitches: List<Int>,
+    val drum: Drum,
+)
+
+/** A [sound] behind the tune, [start] after the song begins. Its [volume] goes up to 1. */
+data class BackingHit(
+    val sound: BackingSound,
     val start: Duration,
+    val volume: Float,
 )
 
 /** A time signature, and the pattern a backing track repeats in every measure. Lengths are in quarter notes. */
 enum class Meter(
     internal val measure: Double,
-    internal val pattern: List<Pair<Double, (Chord) -> List<Int>>>,
+    internal vararg val pattern: Beat,
 ) {
-    TwoFour(2.0, listOf(0.0 to ::bass, 1.0 to Chord::tones)),
-    ThreeFour(3.0, listOf(0.0 to ::bass, 1.0 to Chord::tones, 2.0 to Chord::tones)),
-    FourFour(4.0, listOf(0.0 to ::bass, 1.0 to Chord::tones, 2.0 to ::fifth, 3.0 to Chord::tones)),
-    ThreeEight(1.5, listOf(0.0 to ::bass, 0.5 to Chord::tones, 1.0 to Chord::tones)),
-    SixEight(3.0, listOf(0.0 to ::bass, 1.0 to Chord::tones, 1.5 to ::fifth, 2.5 to Chord::tones)),
+    TwoFour(2.0, bass(0.0), upStrum(0.5), strum(1.0), upStrum(1.5)),
+    ThreeFour(3.0, bass(0.0), strum(1.0), upStrum(1.5), strum(2.0), upStrum(2.5)),
+    FourFour(4.0, bass(0.0), strum(1.0), upStrum(1.5), fifth(2.0), strum(3.0), upStrum(3.5)),
+    ThreeEight(1.5, bass(0.0), strum(0.5), upStrum(0.75), strum(1.0), upStrum(1.25)),
+    SixEight(3.0, bass(0.0), upStrum(0.5), strum(1.0), fifth(1.5), upStrum(2.0), strum(2.5)),
 }
 
-private fun bass(chord: Chord) = listOf(chord.bass)
+internal class Beat(
+    val at: Double,
+    val volume: Float,
+    val soundOf: (Chord) -> BackingSound,
+)
 
-private fun fifth(chord: Chord) = listOf(chord.fifth)
+private fun bass(at: Double) = Beat(at, volume = 1f) { BackingSound(listOf(it.bass), Drum.Kick) }
+
+private fun fifth(at: Double) = Beat(at, volume = 0.85f) { BackingSound(listOf(it.fifth), Drum.Kick) }
+
+private fun strum(at: Double) = Beat(at, volume = 1f) { BackingSound(it.tones, Drum.Brush) }
+
+private fun upStrum(at: Double) = Beat(at, volume = 0.45f) { BackingSound(it.tones, Drum.Brush) }
 
 /**
- * Turns [chords] into plucks, with the first measure starting after [pickup] beats.
+ * Plays [chords] in the pattern of [meter], with the first measure starting after [pickup] beats.
  *
  * There is one chord for each measure, or two joined by a dot for a chord in each half, such as `C F.C G7`.
  */
@@ -34,11 +53,11 @@ internal fun backingFor(
     meter: Meter,
     pickup: Double,
     timeOf: (beats: Double) -> Duration,
-): List<Pluck> =
+): List<BackingHit> =
     chords.trim().split(Regex("\\s+")).flatMapIndexed { index, measure ->
         val halves = measure.split('.').map(Chord::named)
-        meter.pattern.map { (beat, pitches) ->
-            val chord = halves[(beat / meter.measure * halves.size).toInt()]
-            Pluck(pitches(chord), timeOf(pickup + index * meter.measure + beat))
+        meter.pattern.map { beat ->
+            val chord = halves[(beat.at / meter.measure * halves.size).toInt()]
+            BackingHit(beat.soundOf(chord), timeOf(pickup + index * meter.measure + beat.at), beat.volume)
         }
     }

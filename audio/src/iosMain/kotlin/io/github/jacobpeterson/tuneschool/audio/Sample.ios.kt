@@ -23,7 +23,8 @@ private class IosSample(
         player.prepareToPlay()
     }
 
-    override fun play() {
+    override fun play(volume: Float) {
+        player.volume = volume
         player.currentTime = 0.0
         player.play()
     }

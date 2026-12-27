@@ -1,21 +1,23 @@
 package io.github.jacobpeterson.tuneschool.audio
 
+import io.github.jacobpeterson.tuneschool.model.BackingHit
+import io.github.jacobpeterson.tuneschool.model.BackingSound
 import io.github.jacobpeterson.tuneschool.model.Bell
 
 /**
- * The bells, and the strings behind them for each of the [chords] that will be plucked, given as MIDI numbers.
+ * The bells, and every sound in the [backing] behind them.
  *
  * Making one takes long enough to notice, so do that in the background. Then play it from the main thread.
  */
 class SongSounds(
-    chords: Set<List<Int>>,
+    backing: Set<BackingSound>,
 ) : AutoCloseable {
     private val bells = Bell.entries.associateWith { sampleOf(it.tone()) }
-    private val strings = chords.associateWith { sampleOf(pluckTone(it)) }
+    private val backing = backing.associateWith { sampleOf(it.tone()) }
 
     fun strike(bell: Bell) = bells.getValue(bell).play()
 
-    fun pluck(chord: List<Int>) = strings.getValue(chord).play()
+    fun play(hit: BackingHit) = backing.getValue(hit.sound).play(hit.volume)
 
-    override fun close() = (bells.values + strings.values).forEach { it.close() }
+    override fun close() = (bells.values + backing.values).forEach { it.close() }
 }

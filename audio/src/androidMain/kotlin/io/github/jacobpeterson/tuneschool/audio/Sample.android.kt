@@ -9,9 +9,10 @@ internal actual fun sampleOf(samples: ShortArray): Sample = AndroidSample(trackO
 private class AndroidSample(
     private val track: AudioTrack,
 ) : Sample {
-    override fun play() {
+    override fun play(volume: Float) {
         if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.stop()
         track.reloadStaticData()
+        track.setVolume(volume)
         track.play()
     }
 

@@ -15,7 +15,7 @@ data class Note(
 data class Song(
     val title: String,
     val notes: List<Note>,
-    val backing: List<Pluck> = emptyList(),
+    val backing: List<BackingHit> = emptyList(),
 ) {
     init {
         require(notes.isNotEmpty()) { "$title has no notes" }

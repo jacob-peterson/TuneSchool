@@ -12,7 +12,7 @@ and iOS.
 ## Status
 
 An early prototype. It has a home feed of 55 traditional songs, grouped by
-scale and searchable, and plays each at three speeds with bass and chords behind
+scale and searchable, and plays each at three speeds with a small band behind
 the bells. Beginners can start with a quarter, half or three quarters of the notes. Every song is bundled, so the
 app works offline.
 
@@ -24,7 +24,7 @@ Planned next: more songs.
 | --- | --- |
 | `model` | The bells, notes and songs, and the notation songs are written in. Pure Kotlin. |
 | `player` | Playback: the song clock, when each bell is due, and where falling notes are. Pure Kotlin, no UI. |
-| `audio` | Makes the bell and string sounds and plays them on each platform. |
+| `audio` | Makes the bell, string and drum sounds and plays them on each platform. |
 | `shared` | The Compose Multiplatform UI for phone and TV, and its ViewModel. |
 | `androidApp`, `iosApp` | Thin platform shells that host the shared UI. |
 | `build-logic` | The Gradle convention plugin every Kotlin Multiplatform module applies. |
