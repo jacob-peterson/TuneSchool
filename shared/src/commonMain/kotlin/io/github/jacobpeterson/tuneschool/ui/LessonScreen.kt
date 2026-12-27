@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.tuneschool.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedIconToggleButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,6 +29,7 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -196,6 +200,7 @@ private fun SettingSlider(
         .padding(horizontal = 24.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
+    val interactions = remember { MutableInteractionSource() }
     Text(name, Modifier.width(128.dp))
     Slider(
         state,
@@ -207,6 +212,8 @@ private fun SettingSlider(
             contentDescription = name
             stateDescription = valueLabel
         },
+        interactionSource = interactions,
+        thumb = { SliderDefaults.Thumb(interactions, thumbSize = DpSize(4.dp, 28.dp)) },
     )
     Text(valueLabel, Modifier.width(48.dp), textAlign = TextAlign.End)
 }
