@@ -10,11 +10,17 @@ private val WHITESPACE = Regex("\\s+")
  *
  * Each note is a bell letter and a length in beats, which is 1 when left out. A lowercase `c` is the high C bell and
  * `-` is a rest.
+ *
+ * [chords] has one chord for each measure of [meter], after [pickup] beats that come before the first full measure. Two
+ * chords joined by a dot share a measure, as in `C F.C G7`.
  */
 fun parseSong(
     title: String,
     beatsPerMinute: Int,
     melody: String,
+    meter: Meter = Meter.FourFour,
+    pickup: Double = 0.0,
+    chords: String? = null,
 ): Song {
     require(beatsPerMinute > 0) { "The tempo must be positive, not $beatsPerMinute" }
     require(melody.isNotBlank()) { "$title has no notes" }
@@ -31,7 +37,9 @@ fun parseSong(
         }
         elapsedBeats += beats
     }
-    return Song(title, notes)
+    val end = timeOf(elapsedBeats)
+    val backing = chords?.let { backingFor(it, meter, pickup, ::timeOf) }.orEmpty()
+    return Song(title, notes, backing.filter { it.start < end })
 }
 
 private fun beatsIn(token: String): Double {

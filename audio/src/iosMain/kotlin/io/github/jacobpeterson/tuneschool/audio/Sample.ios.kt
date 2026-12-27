@@ -1,6 +1,5 @@
 package io.github.jacobpeterson.tuneschool.audio
 
-import io.github.jacobpeterson.tuneschool.model.Bell
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
@@ -10,26 +9,26 @@ import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.Foundation.NSData
 import platform.Foundation.dataWithBytes
 
-actual fun createBellSounds(): BellSounds = IosBellSounds()
+internal actual fun sampleOf(samples: ShortArray): Sample = IosSample(wavFile(samples))
 
 @OptIn(ExperimentalForeignApi::class)
-private class IosBellSounds : BellSounds {
-    private val players =
-        Bell.entries.associateWith { AVAudioPlayer(data = wavFile(it.tone()).toNSData(), error = null) }
+private class IosSample(
+    wav: ByteArray,
+) : Sample {
+    private val player = AVAudioPlayer(data = wav.toNSData(), error = null)
 
     init {
-        // Without this category the ring switch would silence the bells.
+        // Without this category the ring switch would silence the app.
         AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, error = null)
-        players.values.forEach { it.prepareToPlay() }
+        player.prepareToPlay()
     }
 
-    override fun strike(bell: Bell) {
-        val player = players.getValue(bell)
+    override fun play() {
         player.currentTime = 0.0
         player.play()
     }
 
-    override fun close() = players.values.forEach { it.stop() }
+    override fun close() = player.stop()
 }
 
 @OptIn(ExperimentalForeignApi::class)

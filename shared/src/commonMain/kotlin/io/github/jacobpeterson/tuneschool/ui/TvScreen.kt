@@ -20,6 +20,7 @@ import io.github.jacobpeterson.tuneschool.ui.stage.BellStage
 @Composable
 internal fun TvScreen(lesson: LessonViewModel) {
     val state by lesson.state.collectAsStateWithLifecycle()
+    val settings by lesson.settings.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize()) {
         // TVs can crop the edge of the picture, so nothing sits right against it.
         Column(
@@ -29,7 +30,7 @@ internal fun TvScreen(lesson: LessonViewModel) {
         ) {
             val playing = state
             Text(playing?.song?.title ?: "Pick a song on your phone", style = MaterialTheme.typography.headlineMedium)
-            if (playing != null) BellStage(playing, Modifier.weight(1f).fillMaxWidth())
+            if (playing != null) BellStage(playing, settings.noteShare, Modifier.weight(1f).fillMaxWidth())
         }
     }
 }

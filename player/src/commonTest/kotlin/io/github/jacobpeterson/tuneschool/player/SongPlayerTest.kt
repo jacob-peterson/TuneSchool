@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.tuneschool.player
 
 import io.github.jacobpeterson.tuneschool.model.Bell
+import io.github.jacobpeterson.tuneschool.model.Meter
 import io.github.jacobpeterson.tuneschool.model.parseSong
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -21,7 +22,7 @@ class SongPlayerTest {
     private val song = parseSong("Test", beatsPerMinute = 60, melody = "C D E")
     private val struck = mutableListOf<Bell>()
 
-    private fun TestScope.player() = SongPlayer(song, backgroundScope, testTimeSource, struck::add)
+    private fun TestScope.player() = SongPlayer(song, backgroundScope, testTimeSource) { struck += it }
 
     private fun TestScope.pass(time: Duration) {
         advanceTimeBy(time)
@@ -52,6 +53,23 @@ class SongPlayerTest {
             assertEquals(listOf(Bell.LowC), struck)
             pass(1.seconds)
             assertEquals(listOf(Bell.LowC, Bell.D), struck)
+        }
+
+    @Test
+    fun plucksTheBackingInTimeWithTheBells() =
+        runTest {
+            val withBacking = parseSong("Test", beatsPerMinute = 60, "C2 D2", Meter.TwoFour, chords = "C G7")
+            val events = mutableListOf<Any>()
+            val player =
+                SongPlayer(withBacking, backgroundScope, testTimeSource, onPluck = events::add, onStrike = events::add)
+            player.play()
+
+            pass(SongPlayer.CountIn)
+            assertEquals(listOf<Any>(Bell.LowC, withBacking.backing[0].pitches), events)
+            pass(1.seconds)
+            assertEquals(withBacking.backing[1].pitches, events.last())
+            pass(1.seconds)
+            assertEquals(5, events.size)
         }
 
     @Test

@@ -4,8 +4,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -19,9 +21,11 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import io.github.jacobpeterson.tuneschool.model.Bell
+import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.fallingNotes
 import io.github.jacobpeterson.tuneschool.player.glow
+import io.github.jacobpeterson.tuneschool.player.keeping
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 import io.github.jacobpeterson.tuneschool.ui.theme.letterColor
 import kotlin.math.min
@@ -31,17 +35,21 @@ import kotlin.time.Duration
 @Composable
 internal fun BellStage(
     state: PlayerState,
+    noteShare: NoteShare,
     modifier: Modifier = Modifier,
 ) {
     val position = playbackPosition(state)
+    val shown = remember(state.song, noteShare) { state.song.keeping(noteShare) }
     val letters = rememberTextMeasurer()
-    Canvas(modifier.semantics { contentDescription = "Bells falling in time with ${state.song.title}" }) {
+    Canvas(
+        modifier.clipToBounds().semantics { contentDescription = "Bells falling in time with ${state.song.title}" },
+    ) {
         val layout = StageLayout(size)
         // Read here, not in composition, so each frame only redraws.
         val now = position.value
         Bell.entries.forEach { drawLane(it, layout) }
-        Bell.entries.forEach { drawTarget(it, layout, glow = state.song.glow(it, now), letters) }
-        state.song.fallingNotes(now).asReversed().forEach { note ->
+        Bell.entries.forEach { drawTarget(it, layout, glow = shown.glow(it, now), letters) }
+        shown.fallingNotes(now).asReversed().forEach { note ->
             val center = Offset(layout.laneCenter(note.bell), layout.fallingY(note.progress))
             drawBell(center, layout.bellSize, note.bell.color)
             drawLetter(note.bell, center, layout, letters, note.bell.letterColor)

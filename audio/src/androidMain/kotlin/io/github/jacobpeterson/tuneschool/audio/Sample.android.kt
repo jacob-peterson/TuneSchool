@@ -3,21 +3,19 @@ package io.github.jacobpeterson.tuneschool.audio
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
-import io.github.jacobpeterson.tuneschool.model.Bell
 
-actual fun createBellSounds(): BellSounds = AndroidBellSounds()
+internal actual fun sampleOf(samples: ShortArray): Sample = AndroidSample(trackOf(samples))
 
-private class AndroidBellSounds : BellSounds {
-    private val tracks = Bell.entries.associateWith { trackOf(it.tone()) }
-
-    override fun strike(bell: Bell) {
-        val track = tracks.getValue(bell)
+private class AndroidSample(
+    private val track: AudioTrack,
+) : Sample {
+    override fun play() {
         if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.stop()
         track.reloadStaticData()
         track.play()
     }
 
-    override fun close() = tracks.values.forEach { it.release() }
+    override fun close() = track.release()
 }
 
 private fun trackOf(samples: ShortArray): AudioTrack {

@@ -2,23 +2,32 @@ package io.github.jacobpeterson.tuneschool.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.jacobpeterson.tuneschool.audio.createBellSounds
+import io.github.jacobpeterson.tuneschool.audio.SongSounds
 import io.github.jacobpeterson.tuneschool.model.Song
+import io.github.jacobpeterson.tuneschool.model.Songs
+import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.SongPlayer
 import io.github.jacobpeterson.tuneschool.player.Speed
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal class LessonViewModel : ViewModel() {
-    private val sounds = createBellSounds()
+    private var sounds: SongSounds? = null
     private val player = MutableStateFlow<SongPlayer?>(null)
     private var speed = Speed.Full
+    private val mutableSettings = MutableStateFlow(LessonSettings())
+    val settings: StateFlow<LessonSettings> = mutableSettings.asStateFlow()
 
     /** The open song, or null while choosing one. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -27,9 +36,20 @@ internal class LessonViewModel : ViewModel() {
             .flatMapLatest { it?.state ?: flowOf(null) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    init {
+        val chords = Songs.all.flatMap { song -> song.backing.map { it.pitches } }.toSet()
+        viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(chords) } }
+    }
+
     fun open(song: Song) {
         pause()
-        player.value = SongPlayer(song, viewModelScope, onStrike = sounds::strike).also { it.setSpeed(speed) }
+        player.value =
+            SongPlayer(
+                song,
+                viewModelScope,
+                onPluck = ::playBacking,
+                onStrike = { sounds?.strike(it) },
+            ).also { it.setSpeed(speed) }
     }
 
     fun close() {
@@ -56,5 +76,15 @@ internal class LessonViewModel : ViewModel() {
         player.value?.setSpeed(speed)
     }
 
-    override fun onCleared() = sounds.close()
+    fun setNoteShare(noteShare: NoteShare) = mutableSettings.update { it.copy(noteShare = noteShare) }
+
+    fun setBackingTrack(isOn: Boolean) = mutableSettings.update { it.copy(hasBackingTrack = isOn) }
+
+    private fun playBacking(pitches: List<Int>) {
+        if (settings.value.hasBackingTrack) sounds?.pluck(pitches)
+    }
+
+    override fun onCleared() {
+        sounds?.close()
+    }
 }

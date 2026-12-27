@@ -18,6 +18,8 @@ object Songs {
                 C0.5 C0.5 C0.5 C0.5 D0.5 D0.5 D0.5 D0.5
                 E D C2
                 """,
+            meter = Meter.FourFour,
+            chords = "C C C.G7 C",
         )
 
     val maryHadALittleLamb: Song =
@@ -31,6 +33,8 @@ object Songs {
                 E D C D E E E E
                 D D E D C4
                 """,
+            meter = Meter.FourFour,
+            chords = "C C G7 C C C G7 C",
         )
 
     val odeToJoy: Song =
@@ -45,6 +49,8 @@ object Songs {
                 D E0.5 F0.5 E D C D G2
                 E E F G G F E D C C D E D1.5 C0.5 C2
                 """,
+            meter = Meter.FourFour,
+            chords = "C G7 C G7 C G7 C G7.C G7.C G7.C G7.Am C.G7 C G7 C G7.C",
         )
 
     val jingleBells: Song =
@@ -58,6 +64,8 @@ object Songs {
                 E E E2 E E E2 E G C1.5 D0.5 E4
                 F F F1.5 F0.5 F E E E0.5 E0.5 G G F D C4
                 """,
+            meter = Meter.FourFour,
+            chords = "C C C C F C D7 G7 C C C C F C G7 C",
         )
 
     val oldMacDonald: Song =
@@ -72,6 +80,8 @@ object Songs {
                 F0.5 F0.5 F F0.5 F0.5 F F0.5 F0.5 F0.5 F0.5 F F
                 F F F C D D C2 A A G G F4
                 """,
+            meter = Meter.FourFour,
+            chords = "F Bb.F F.C7 F F Bb.F F.C7 F F F F F F Bb.F F.C7 F",
         )
 
     val amazingGrace: Song =
@@ -85,6 +95,9 @@ object Songs {
                 A c2 A0.5 F0.5 A2 G F2 D C2
                 C F2 A0.5 F0.5 A2 G F3
                 """,
+            meter = Meter.ThreeFour,
+            pickup = 1.0,
+            chords = "F F Bb F F F C7 C7 F F Bb F F C7 F",
         )
 
     val twinkleTwinkle: Song =
@@ -100,6 +113,8 @@ object Songs {
                 C C G G A A G2
                 F F E E D D C2
                 """,
+            meter = Meter.FourFour,
+            chords = "C F.C F.C G7.C C.F C.G7 C.F C.G7 C F.C F.C G7.C",
         )
 
     val londonBridge: Song =
@@ -113,6 +128,8 @@ object Songs {
                 G1.5 A0.5 G F E F G2
                 D2 G2 E C3
                 """,
+            meter = Meter.FourFour,
+            chords = "C C G7 C C C G7 C",
         )
 
     val frereJacques: Song =
@@ -126,19 +143,23 @@ object Songs {
                 G0.5 A0.5 G0.5 F0.5 E C G0.5 A0.5 G0.5 F0.5 E C
                 C G C2 C G C2
                 """,
+            meter = Meter.FourFour,
+            chords = "C C C C C C C C",
         )
 
     val rowRowRowYourBoat: Song =
         parseSong(
             title = "Row, Row, Row Your Boat",
-            beatsPerMinute = 180,
+            beatsPerMinute = 90,
             melody =
                 """
-                C3 C3 C2 D E3
-                E2 D E2 F G6
-                c c c G G G E E E C C C
-                G2 F E2 D C6
+                C1.5 C1.5 C D0.5 E1.5
+                E D0.5 E F0.5 G3
+                c0.5 c0.5 c0.5 G0.5 G0.5 G0.5 E0.5 E0.5 E0.5 C0.5 C0.5 C0.5
+                G F0.5 E D0.5 C3
                 """,
+            meter = Meter.SixEight,
+            chords = "C C C C C C G7 C",
         )
 
     val joyToTheWorld: Song =
@@ -155,6 +176,8 @@ object Songs {
                 F0.25 E0.25 D0.5 D0.5 D0.5 D0.25 E0.25 F1.5
                 E0.25 D0.25 C0.5 c A0.5 G0.75 F0.25 E0.5 F0.5 E D C2
                 """,
+            meter = Meter.TwoFour,
+            chords = "C C C.G7 C F G7 C C C C C C C G7 G7 C.F C C.G7 C",
         )
 
     private val favorites =

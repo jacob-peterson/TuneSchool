@@ -14,7 +14,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 /**
- * Plays a [song]: keeps its clock and calls [onStrike] as each bell is due.
+ * Plays a [song]: keeps its clock, and calls [onStrike] as each bell is due and [onPluck] with the strings behind it.
  *
  * It is not thread safe. Call it from the thread that [scope] runs on, which is the main thread in the app.
  */
@@ -22,13 +22,19 @@ class SongPlayer(
     private val song: Song,
     private val scope: CoroutineScope,
     private val timeSource: TimeSource = TimeSource.Monotonic,
+    private val onPluck: (List<Int>) -> Unit = {},
     private val onStrike: (Bell) -> Unit,
 ) {
     private val mutableState = MutableStateFlow(pausedAt(-CountIn, Speed.Full))
     val state: StateFlow<PlayerState> = mutableState.asStateFlow()
 
-    private var strikes: Job? = null
-    private var nextNote = 0
+    private val cues =
+        (
+            song.notes.map { Cue(it.start) { onStrike(it.bell) } } +
+                song.backing.map { Cue(it.start) { onPluck(it.pitches) } }
+        ).sortedBy { it.time }
+    private var performance: Job? = null
+    private var nextCue = 0
 
     fun play() {
         if (state.value.isPlaying) return
@@ -42,7 +48,7 @@ class SongPlayer(
 
     /** Goes back to the count-in and waits there. */
     fun restart() {
-        nextNote = 0
+        nextCue = 0
         stopAt(-CountIn)
     }
 
@@ -59,16 +65,16 @@ class SongPlayer(
         from: Duration,
         speed: Speed,
     ) {
-        strikes?.cancel()
+        performance?.cancel()
         val clock = PlaybackClock(from, timeSource.markNow(), speed.factor)
         mutableState.value = PlayerState(song, speed, clock)
-        strikes =
+        performance =
             scope.launch {
-                while (nextNote < song.notes.size) {
-                    val note = song.notes[nextNote]
-                    delay(clock.timeUntil(note.start))
-                    nextNote++
-                    onStrike(note.bell)
+                while (nextCue < cues.size) {
+                    val cue = cues[nextCue]
+                    delay(clock.timeUntil(cue.time))
+                    nextCue++
+                    cue.play()
                 }
                 delay(clock.timeUntil(song.duration))
                 mutableState.value = pausedAt(song.duration, speed)
@@ -76,7 +82,7 @@ class SongPlayer(
     }
 
     private fun stopAt(position: Duration) {
-        strikes?.cancel()
+        performance?.cancel()
         mutableState.value = pausedAt(position, state.value.speed)
     }
 
@@ -84,6 +90,11 @@ class SongPlayer(
         position: Duration,
         speed: Speed,
     ) = PlayerState(song, speed, PlaybackClock(position, runningSince = null, speed = speed.factor))
+
+    private class Cue(
+        val time: Duration,
+        val play: () -> Unit,
+    )
 
     companion object {
         /** Time for the first bells to fall before one is due. */
