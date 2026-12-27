@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 /**
@@ -26,7 +25,9 @@ class SongPlayer(
     private val onBacking: (BackingHit) -> Unit = {},
     private val onStrike: (Bell) -> Unit,
 ) {
-    private val mutableState = MutableStateFlow(pausedAt(-CountIn, Speed.Full))
+    /** Time for the first bells to fall before one is due. Music that comes before them counts towards it. */
+    private val countIn = (FallTime - song.notes.first().start).coerceAtLeast(Duration.ZERO)
+    private val mutableState = MutableStateFlow(pausedAt(-countIn, Speed.Full))
     val state: StateFlow<PlayerState> = mutableState.asStateFlow()
 
     private val cues =
@@ -50,7 +51,7 @@ class SongPlayer(
     /** Goes back to the count-in and waits there. */
     fun restart() {
         nextCue = 0
-        stopAt(-CountIn)
+        stopAt(-countIn)
     }
 
     fun setSpeed(speed: Speed) {
@@ -96,9 +97,4 @@ class SongPlayer(
         val time: Duration,
         val play: () -> Unit,
     )
-
-    companion object {
-        /** Time for the first bells to fall before one is due. */
-        val CountIn = 4.seconds
-    }
 }

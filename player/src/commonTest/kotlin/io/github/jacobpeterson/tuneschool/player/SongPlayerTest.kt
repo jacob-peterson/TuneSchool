@@ -2,6 +2,7 @@ package io.github.jacobpeterson.tuneschool.player
 
 import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Meter
+import io.github.jacobpeterson.tuneschool.model.parseRecordedSong
 import io.github.jacobpeterson.tuneschool.model.parseSong
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -37,9 +38,21 @@ class SongPlayerTest {
             pass(10.seconds)
 
             assertFalse(player.state.value.isPlaying)
-            assertEquals(-SongPlayer.CountIn, player.state.value.position())
+            assertEquals(-FallTime, player.state.value.position())
             assertTrue(struck.isEmpty())
         }
+
+    @Test
+    fun waitsLessWhenMusicComesBeforeTheFirstBell() {
+        fun startOf(firstBell: Int) =
+            parseRecordedSong("title: Test\nrecording: test.wav\nlength: 9\n$firstBell C")
+                .let { SongPlayer(it, TestScope()) {} }
+                .state.value
+                .position()
+
+        assertEquals((-1).seconds, startOf(firstBell = 3))
+        assertEquals(Duration.ZERO, startOf(firstBell = 6))
+    }
 
     @Test
     fun strikesEachBellWhenItIsDue() =
@@ -47,7 +60,7 @@ class SongPlayerTest {
             val player = player()
             player.play()
 
-            pass(SongPlayer.CountIn - 1.milliseconds)
+            pass(FallTime - 1.milliseconds)
             assertEquals(emptyList(), struck)
             pass(1.milliseconds)
             assertEquals(listOf(Bell.LowC), struck)
@@ -70,7 +83,7 @@ class SongPlayerTest {
                 )
             player.play()
 
-            pass(SongPlayer.CountIn)
+            pass(FallTime)
             assertEquals(listOf<Any>(Bell.LowC, withBacking.backing[0]), events)
             pass(1.seconds)
             assertEquals(withBacking.backing[1], events.last())
@@ -84,13 +97,13 @@ class SongPlayerTest {
             val player = player()
             player.play()
 
-            pass(SongPlayer.CountIn + song.duration)
+            pass(FallTime + song.duration)
             assertFalse(player.state.value.isPlaying)
             assertEquals(song.duration, player.state.value.position())
 
             player.play()
-            assertEquals(-SongPlayer.CountIn, player.state.value.position())
-            pass(SongPlayer.CountIn)
+            assertEquals(-FallTime, player.state.value.position())
+            pass(FallTime)
             assertEquals(listOf(Bell.LowC, Bell.D, Bell.E, Bell.LowC), struck)
         }
 
@@ -99,7 +112,7 @@ class SongPlayerTest {
         runTest {
             val player = player()
             player.play()
-            pass(SongPlayer.CountIn)
+            pass(FallTime)
 
             player.pause()
             pass(5.seconds)
@@ -115,7 +128,7 @@ class SongPlayerTest {
         runTest {
             val player = player()
             player.play()
-            pass(SongPlayer.CountIn)
+            pass(FallTime)
 
             player.setSpeed(Speed(50))
             pass(1.seconds)
@@ -137,7 +150,7 @@ class SongPlayerTest {
             pass(5.seconds)
 
             assertFalse(player.state.value.isPlaying)
-            assertEquals(-SongPlayer.CountIn, player.state.value.position())
+            assertEquals(-FallTime, player.state.value.position())
             assertEquals(Speed(70), player.state.value.speed)
         }
 }
