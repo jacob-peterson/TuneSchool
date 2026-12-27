@@ -197,7 +197,7 @@ object Songs {
             chords = "F C7+0.167 C7 F+0.167 F Bb.C7+1 F.C7 F",
         )
 
-    /** Tchaikovsky's dotted runs are played evenly here, with the notes below the lowest bell moved up an octave. */
+    /** Tchaikovsky's dotted runs are played evenly here, and turn upwards where they would go below the lowest bell. */
     val nutcrackerMarch: Song =
         parseSong(
             title = "Nutcracker March",
@@ -206,12 +206,12 @@ object Songs {
                 """
                 G G0.3333 G0.3333 G0.3334 A A B G A2
                 G G0.3333 G0.3333 G0.3334 A A B G A2
-                F0.5 G0.5 F0.5 E0.5 D0.5 C0.5 B0.5 G0.5 E0.5 F0.5 E0.5 D0.5 C0.5 B0.5 A0.5 c0.5
-                B0.5 A0.5 B0.5 D0.5 C0.5 B0.5 A0.5 E0.5 F0.5 E0.5 D0.5 C0.5 G G
+                F0.5 G0.5 F0.5 E0.5 D0.5 C0.5 D0.5 G0.5 E0.5 F0.5 E0.5 D0.5 C0.5 E0.5 A0.5 c0.5
+                B0.5 A0.5 B0.5 B0.5 c0.5 B0.5 A0.5 E0.5 F0.5 E0.5 D0.5 C0.5 G G
                 G G0.3333 G0.3333 G0.3334 A A B G A2
                 G G0.3333 G0.3333 G0.3334 A A B G A2
-                F0.5 G0.5 F0.5 E0.5 D0.5 C0.5 B0.5 G0.5 E0.5 F0.5 E0.5 D0.5 C0.5 B0.5 A0.5 c0.5
-                B0.5 A0.5 B0.5 D0.5 C0.5 B0.5 A0.5 E0.5 F0.5 E0.5 D0.5 C0.5 G G
+                F0.5 G0.5 F0.5 E0.5 D0.5 C0.5 D0.5 G0.5 E0.5 F0.5 E0.5 D0.5 C0.5 E0.5 A0.5 c0.5
+                B0.5 A0.5 B0.5 B0.5 c0.5 B0.5 A0.5 E0.5 F0.5 E0.5 D0.5 C0.5 G G
                 C4
                 """,
             meter = Meter.FourFour,
