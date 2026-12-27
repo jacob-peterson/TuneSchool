@@ -156,4 +156,19 @@ internal val classicalPieces: List<Song> =
             meter = Meter.ThreeFour,
             chords = "C C F C G7 C G7 G7 C C F C G7 C G7 C",
         ),
+        parseSong(
+            title = "Dance of the Sugar Plum Fairy",
+            beatsPerMinute = 84,
+            melody =
+                """
+                -1 c0.5 A0.5 c B G A G0.5 G0.5 G
+                F0.5 F0.5 F E0.5 E0.5 E E0.5 A0.5 F0.5 A0.5 E -1
+                -1 c0.5 A0.5 c B G A G0.5 G0.5 G
+                F0.5 F0.5 F E0.5 E0.5 E E0.5 A0.5 F0.5 A0.5 E -1
+                -1 A0.5 F0.5 A G -1 G0.5 E0.5 G F
+                -1 F0.5 D0.5 F E -1 B A2
+                """,
+            meter = Meter.FourFour,
+            chords = "Am.G7 Am.C Dm.E7 Am Am.G7 Am.C Dm.E7 Am Dm.G7 C.F G7.C E7.Am",
+        ),
     )

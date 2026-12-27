@@ -36,7 +36,7 @@ class SongsTest {
     fun classicalPiecesComeTogetherAtTheStart() {
         val classical = Songs.all.takeWhile { it.isClassical }
 
-        assertEquals(10, classical.size)
+        assertEquals(11, classical.size)
         assertEquals(classical, Songs.all.filter { it.isClassical })
     }
 
