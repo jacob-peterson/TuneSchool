@@ -70,7 +70,8 @@ internal fun LessonScreen(
                 onSpeedChange = lesson::setSpeed,
             )
             NoteShareSlider(settings.noteShare, onChange = lesson::setNoteShare)
-            BackingVolumeSlider(settings.backingVolume, onChange = lesson::setBackingVolume)
+            VolumeSlider("Bells", settings.bellVolume, onChange = lesson::setBellVolume)
+            VolumeSlider("Backing", settings.backingVolume, onChange = lesson::setBackingVolume)
         }
     }
 }
@@ -119,11 +120,12 @@ private fun NoteShareSlider(
 }
 
 @Composable
-private fun BackingVolumeSlider(
+private fun VolumeSlider(
+    name: String,
     volume: Float,
     onChange: (Float) -> Unit,
 ) = SettingSlider(
-    name = "Backing",
+    name = name,
     valueLabel = if (volume == 0f) "Off" else "${(volume * 100).roundToInt()}%",
     state = rememberSliderState(volume, steps = 9),
     onChange = onChange,

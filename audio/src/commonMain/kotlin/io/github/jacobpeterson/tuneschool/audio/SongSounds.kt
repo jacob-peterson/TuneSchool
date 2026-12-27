@@ -14,7 +14,10 @@ class SongSounds(
     private val bells = Bell.entries.associateWith { sampleOf(it.tone()) }
     private val backing = backing.associateWith { sampleOf(it.tone()) }
 
-    fun strike(bell: Bell) = bells.getValue(bell).play()
+    fun strike(
+        bell: Bell,
+        volume: Float,
+    ) = bells.getValue(bell).play(volume)
 
     fun play(
         sound: BackingSound,

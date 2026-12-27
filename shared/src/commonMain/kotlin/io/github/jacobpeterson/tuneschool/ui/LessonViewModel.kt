@@ -6,6 +6,7 @@ import com.russhwolf.settings.Settings
 import io.github.jacobpeterson.tuneschool.audio.SongSounds
 import io.github.jacobpeterson.tuneschool.audio.recordingOf
 import io.github.jacobpeterson.tuneschool.model.BackingHit
+import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.Songs
 import io.github.jacobpeterson.tuneschool.model.easiestFirst
@@ -59,7 +60,7 @@ internal class LessonViewModel : ViewModel() {
                 song,
                 viewModelScope,
                 onBacking = ::playBacking,
-                onStrike = { sounds?.strike(it) },
+                onStrike = ::strike,
             )
         opened.setSpeed(speed)
         player.value = opened
@@ -101,7 +102,14 @@ internal class LessonViewModel : ViewModel() {
 
     fun setNoteShare(noteShare: NoteShare) = mutableSettings.update { it.copy(noteShare = noteShare) }
 
+    fun setBellVolume(volume: Float) = mutableSettings.update { it.copy(bellVolume = volume) }
+
     fun setBackingVolume(volume: Float) = mutableSettings.update { it.copy(backingVolume = volume) }
+
+    private fun strike(bell: Bell) {
+        val volume = settings.value.bellVolume
+        if (volume > 0) sounds?.strike(bell, volume)
+    }
 
     private fun playBacking(hit: BackingHit) {
         val volume = hit.volume * settings.value.backingGain
