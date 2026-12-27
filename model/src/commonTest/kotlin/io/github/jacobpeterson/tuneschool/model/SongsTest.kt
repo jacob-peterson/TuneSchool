@@ -30,4 +30,9 @@ class SongsTest {
     fun noTwoSongsShareATitle() {
         assertEquals(Songs.all.size, Songs.all.distinctBy { it.title }.size)
     }
+
+    @Test
+    fun aSongThatEndsAwayFromHomeIsInCMajor() {
+        assertEquals(Scale.CMajor, parseSong("Unfinished", beatsPerMinute = 100, melody = "C D E").scale)
+    }
 }

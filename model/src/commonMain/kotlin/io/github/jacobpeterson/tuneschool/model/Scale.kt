@@ -25,6 +25,10 @@ enum class Scale(
     internal fun fits(song: Song): Boolean = song.notes.last().bell in home && bells.containsAll(song.bells)
 }
 
-/** The smallest scale that has every bell in the song and the note it comes home to at the end. */
+/**
+ * The smallest scale that has every bell in the song and the note it comes home to at the end.
+ *
+ * A song that ends away from home counts as C major, which has every bell.
+ */
 val Song.scale: Scale
-    get() = requireNotNull(Scale.entries.find { it.fits(this) }) { "$title does not end on the home note of a scale" }
+    get() = Scale.entries.find { it.fits(this) } ?: Scale.CMajor
