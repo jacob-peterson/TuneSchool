@@ -73,9 +73,9 @@ class SongPlayerTest {
             pass(SongPlayer.CountIn)
             assertEquals(listOf<Any>(Bell.LowC, withBacking.backing[0]), events)
             pass(1.seconds)
-            assertEquals(withBacking.backing[2], events.last())
+            assertEquals(withBacking.backing[1], events.last())
             pass(1.seconds)
-            assertEquals(2 + 5, events.size)
+            assertEquals(2 + 3, events.size)
         }
 
     @Test

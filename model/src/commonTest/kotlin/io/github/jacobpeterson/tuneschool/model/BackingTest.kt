@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class BackingTest {
@@ -22,9 +21,9 @@ class BackingTest {
         val c = BackingSound(listOf(55, 60, 64, 67), Drum.Brush)
         val g7 = BackingSound(listOf(55, 59, 65, 67), Drum.Brush)
         val expected =
-            listOf(BackingSound(listOf(48), Drum.Kick), c, c, c, BackingSound(listOf(43), Drum.Kick), g7, g7, g7)
+            listOf(BackingSound(listOf(48), Drum.Kick), c, BackingSound(listOf(43), Drum.Kick), g7)
         assertEquals(expected, song.backing.map { it.sound })
-        assertEquals(List(8) { 500.milliseconds * it }, song.backing.map { it.start })
+        assertEquals(List(4) { it.seconds }, song.backing.map { it.start })
     }
 
     @Test
@@ -40,7 +39,7 @@ class BackingTest {
         val song = song("C C3", Meter.ThreeFour, "F F", pickup = 1.0)
 
         assertEquals(1.seconds, song.backing.first().start)
-        assertEquals(3500.milliseconds, song.backing.last().start)
+        assertEquals(3.seconds, song.backing.last().start)
     }
 
     @Test

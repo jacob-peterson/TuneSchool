@@ -22,11 +22,11 @@ enum class Meter(
     internal val measure: Double,
     internal vararg val pattern: Beat,
 ) {
-    TwoFour(2.0, bass(0.0), upStrum(0.5), strum(1.0), upStrum(1.5)),
-    ThreeFour(3.0, bass(0.0), strum(1.0), upStrum(1.5), strum(2.0), upStrum(2.5)),
-    FourFour(4.0, bass(0.0), strum(1.0), upStrum(1.5), fifth(2.0), strum(3.0), upStrum(3.5)),
-    ThreeEight(1.5, bass(0.0), strum(0.5), upStrum(0.75), strum(1.0), upStrum(1.25)),
-    SixEight(3.0, bass(0.0), upStrum(0.5), strum(1.0), fifth(1.5), upStrum(2.0), strum(2.5)),
+    TwoFour(2.0, bass(0.0), strum(1.0)),
+    ThreeFour(3.0, bass(0.0), strum(1.0), strum(2.0)),
+    FourFour(4.0, bass(0.0), strum(1.0), fifth(2.0), strum(3.0)),
+    ThreeEight(1.5, bass(0.0), strum(0.5), strum(1.0)),
+    SixEight(3.0, bass(0.0), strum(1.0), fifth(1.5), strum(2.5)),
 }
 
 internal class Beat(
@@ -40,8 +40,6 @@ private fun bass(at: Double) = Beat(at, volume = 1f) { BackingSound(listOf(it.ba
 private fun fifth(at: Double) = Beat(at, volume = 0.85f) { BackingSound(listOf(it.fifth), Drum.Kick) }
 
 private fun strum(at: Double) = Beat(at, volume = 1f) { BackingSound(it.tones, Drum.Brush) }
-
-private fun upStrum(at: Double) = Beat(at, volume = 0.45f) { BackingSound(it.tones, Drum.Brush) }
 
 /**
  * Plays [chords] in the pattern of [meter], with the first measure starting after [pickup] beats.
