@@ -12,16 +12,19 @@ data class FallingNote(
     val progress: Float,
 )
 
-/** How long a note takes to fall, in song time. */
+/** How long a note takes to fall on a tall stage, in song time. */
 val FallTime: Duration = 4.seconds
 
 /** How long a bell keeps glowing after it is struck, in song time. */
 val GlowTime: Duration = 350.milliseconds
 
-/** The notes in the air at [position], soonest first. */
-fun List<Note>.fallingNotes(position: Duration): List<FallingNote> =
-    filter { it.start > position && it.start <= position + FallTime }
-        .map { FallingNote(it.bell, progress = (1 - (it.start - position) / FallTime).toFloat()) }
+/** The notes in the air at [position] when each takes [fallTime] to fall, soonest first. */
+fun List<Note>.fallingNotes(
+    position: Duration,
+    fallTime: Duration = FallTime,
+): List<FallingNote> =
+    filter { it.start > position && it.start <= position + fallTime }
+        .map { FallingNote(it.bell, progress = (1 - (it.start - position) / fallTime).toFloat()) }
 
 /** How brightly [bell] glows at [position], from 1 as it is struck down to 0. */
 fun List<Note>.glow(

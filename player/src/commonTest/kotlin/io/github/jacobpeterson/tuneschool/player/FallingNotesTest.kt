@@ -16,6 +16,13 @@ class FallingNotesTest {
     }
 
     @Test
+    fun aShorterFallStartsLaterAndStillEndsOnTime() {
+        assertEquals(emptyList(), notes.fallingNotes(-FallTime, fallTime = FallTime / 2))
+        assertEquals(listOf(FallingNote(Bell.LowC, 0f)), notes.fallingNotes(-FallTime / 2, fallTime = FallTime / 2))
+        assertEquals(0.5f, notes.fallingNotes(-FallTime / 4, fallTime = FallTime / 2).first().progress)
+    }
+
+    @Test
     fun aNoteLeavesTheAirWhenItIsStruck() {
         assertEquals(listOf(Bell.D, Bell.LowC, Bell.G), notes.fallingNotes(Duration.ZERO).map { it.bell })
     }

@@ -4,8 +4,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,6 +16,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -62,27 +66,54 @@ internal fun LessonScreen(
     val hiddenBells by lesson.hiddenBells.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.pause() }
 
+    val stage: @Composable (Modifier) -> Unit = { modifier ->
+        Box(modifier) {
+            BellStage(state, settings.noteShare, hiddenBells, Modifier.fillMaxSize())
+            BellToggles(state.song.bells, hiddenBells, onToggle = lesson::toggleBell, Modifier.fillMaxSize())
+        }
+    }
+    val controls: @Composable () -> Unit = {
+        Controls(
+            isPlaying = state.isPlaying,
+            showsSettings = showsSettings,
+            onTogglePlaying = lesson::togglePlaying,
+            onRestart = lesson::restart,
+            onToggleSettings = { showsSettings = !showsSettings },
+        )
+    }
+
     Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Header(state.song.title, onBack = lesson::close)
-            if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                BellStage(state, settings.noteShare, hiddenBells, Modifier.fillMaxSize())
-                BellToggles(
-                    state.song.bells,
-                    hiddenBells,
-                    onToggle = lesson::toggleBell,
-                    Modifier.align(Alignment.BottomCenter),
-                )
+        BoxWithConstraints(Modifier.safeDrawingPadding()) {
+            val isLandscape = maxWidth > maxHeight
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Header(state.song.title, onBack = lesson::close)
+                if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
+                if (isLandscape) {
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        stage(Modifier.weight(1f).fillMaxHeight())
+                        AnimatedVisibility(showsSettings) {
+                            SettingSliders(
+                                settings,
+                                lesson,
+                                Modifier.width(340.dp).verticalScroll(rememberScrollState()),
+                            )
+                        }
+                        Column(
+                            Modifier.padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) { controls() }
+                    }
+                } else {
+                    stage(Modifier.weight(1f).fillMaxWidth())
+                    Row(
+                        Modifier.padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) { controls() }
+                    AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson) }
+                }
             }
-            Controls(
-                isPlaying = state.isPlaying,
-                showsSettings = showsSettings,
-                onTogglePlaying = lesson::togglePlaying,
-                onRestart = lesson::restart,
-                onToggleSettings = { showsSettings = !showsSettings },
-            )
-            AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson) }
         }
     }
 }
@@ -101,6 +132,7 @@ private fun Header(
     )
 }
 
+/** The buttons alone, for a row or a column to arrange. */
 @Composable
 private fun Controls(
     isPlaying: Boolean,
@@ -108,10 +140,6 @@ private fun Controls(
     onTogglePlaying: () -> Unit,
     onRestart: () -> Unit,
     onToggleSettings: () -> Unit,
-) = Row(
-    Modifier.padding(16.dp),
-    horizontalArrangement = Arrangement.spacedBy(24.dp),
-    verticalAlignment = Alignment.CenterVertically,
 ) {
     OutlinedIconButton(onRestart, Modifier.size(56.dp)) {
         Icon(Icons.StartOver, contentDescription = "Start over", Modifier.size(28.dp))
@@ -137,7 +165,8 @@ private fun Controls(
 private fun SettingSliders(
     settings: LessonSettings,
     lesson: LessonViewModel,
-) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    modifier: Modifier = Modifier,
+) = Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
     SpeedSlider(settings.speed, onChange = lesson::setSpeed)
     NoteShareSlider(settings.noteShare, onChange = lesson::setNoteShare)
     VolumeSlider("Bell volume", settings.bellVolume, onChange = lesson::setBellVolume)

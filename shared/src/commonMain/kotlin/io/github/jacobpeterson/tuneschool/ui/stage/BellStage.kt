@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.tuneschool.ui.stage
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
@@ -9,7 +10,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
@@ -28,7 +28,6 @@ import io.github.jacobpeterson.tuneschool.player.glow
 import io.github.jacobpeterson.tuneschool.player.notesToShow
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 import io.github.jacobpeterson.tuneschool.ui.theme.letterColor
-import kotlin.math.min
 import kotlin.time.Duration
 
 /** Every bell's letter, both falling and waiting at the bottom. */
@@ -44,6 +43,7 @@ internal fun BellStage(
 ) {
     val position = playbackPosition(state)
     val shown = remember(state.song, noteShare, hiddenBells) { state.song.notesToShow(noteShare, hiddenBells) }
+    val background = MaterialTheme.colorScheme.surface
     val letters = rememberTextMeasurer(cacheSize = LetterStyles)
     Canvas(
         modifier.clipToBounds().semantics { contentDescription = "Bells falling in time with ${state.song.title}" },
@@ -59,9 +59,9 @@ internal fun BellStage(
                 drawTarget(bell, layout, glow = shown.glow(bell, now), letters)
             }
         }
-        shown.fallingNotes(now).asReversed().forEach { note ->
+        shown.fallingNotes(now, layout.fallTime).asReversed().forEach { note ->
             val center = Offset(layout.laneCenter(note.bell), layout.fallingY(note.progress))
-            drawBell(center, layout.bellSize, note.bell.color)
+            drawEdgedBell(center, layout.bellSize, note.bell.color, edgeColor = background)
             drawLetter(note.bell, center, layout, letters, note.bell.letterColor)
         }
     }
@@ -75,21 +75,6 @@ private fun playbackPosition(state: PlayerState): State<Duration> =
             withFrameNanos { value = state.position() }
         }
     }
-
-/** Where things go on a stage of the given [size], in pixels, with a lane for each of [bells]. */
-private class StageLayout(
-    private val size: Size,
-    private val bells: List<Bell>,
-) {
-    val laneWidth = size.width / bells.size
-    val bellSize = min(laneWidth * 0.86f, size.height * 0.15f)
-    val targetY = size.height - bellSize * 0.75f
-
-    fun laneCenter(bell: Bell): Float = laneWidth * (bells.indexOf(bell) + 0.5f)
-
-    /** Notes start just out of sight above the stage. */
-    fun fallingY(progress: Float): Float = -bellSize / 2 + (targetY + bellSize / 2) * progress
-}
 
 private fun DrawScope.drawLane(
     bell: Bell,

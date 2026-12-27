@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 
 /**
@@ -29,9 +30,24 @@ internal fun DrawScope.drawBell(
     center: Offset,
     size: Float,
     color: Color,
+) = withBellTransform(center, size) { drawPath(unitBell, color) }
+
+/** Draws a bell with an edge of [edgeColor] around it, which keeps it apart from bells it overlaps. */
+internal fun DrawScope.drawEdgedBell(
+    center: Offset,
+    size: Float,
+    color: Color,
+    edgeColor: Color,
+) {
+    withBellTransform(center, size) { drawPath(unitBell, edgeColor, style = Stroke(width = 0.08f)) }
+    drawBell(center, size, color)
+}
+
+private fun DrawScope.withBellTransform(
+    center: Offset,
+    size: Float,
+    draw: DrawScope.() -> Unit,
 ) = withTransform({
     translate(center.x - size / 2, center.y - size / 2)
     scale(size, size, pivot = Offset.Zero)
-}) {
-    drawPath(unitBell, color)
-}
+}, draw)
