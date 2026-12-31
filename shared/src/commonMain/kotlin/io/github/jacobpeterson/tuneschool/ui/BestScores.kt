@@ -31,6 +31,7 @@ internal val SongBests.topStars: EarnedStars?
 /** Remembers the best scores for each song by its title, even after the app is closed. */
 internal class BestScores(
     private val storage: Settings,
+    private val prefix: String = "",
 ) {
     private val mutableByTitle = MutableStateFlow(read())
     val byTitle: StateFlow<Map<String, SongBests>> = mutableByTitle.asStateFlow()
@@ -56,9 +57,11 @@ internal class BestScores(
 
     fun forget(song: Song) = save(byTitle.value - song.title)
 
+    fun erase() = Level.entries.forEach { storage.remove(prefix + it.storageKey) }
+
     private fun save(changed: Map<String, SongBests>) {
         Level.entries.forEach { level ->
-            storage[level.storageKey] =
+            storage[prefix + level.storageKey] =
                 changed.entries
                     .mapNotNull { (title, bests) -> bests[level]?.let { "${it.points} ${it.stars} $title" } }
                     .joinToString("\n")
@@ -69,7 +72,7 @@ internal class BestScores(
     private fun read(): Map<String, SongBests> =
         Level.entries
             .flatMap { level ->
-                storage.getString(level.storageKey, "").lines().filter { it.isNotEmpty() }.map { line ->
+                storage.getString(prefix + level.storageKey, "").lines().filter { it.isNotEmpty() }.map { line ->
                     val (points, stars, title) = line.split(' ', limit = 3)
                     Triple(title, level, BestScore(points.toInt(), stars.toInt()))
                 }

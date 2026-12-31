@@ -67,11 +67,12 @@ internal fun LessonScreen(
     var showsSettings by rememberSaveable { mutableStateOf(false) }
     val settings by lesson.settings.collectAsStateWithLifecycle()
     val hiddenBells by lesson.hiddenBells.collectAsStateWithLifecycle()
-    val saved by lesson.savedSongs.titles.collectAsStateWithLifecycle()
+    val profileData by lesson.profiles.data.collectAsStateWithLifecycle()
+    val saved by profileData.songs.titles.collectAsStateWithLifecycle()
     val mode by lesson.mode.collectAsStateWithLifecycle()
     val performance by lesson.scoredPlay.performance.collectAsStateWithLifecycle()
     val result by lesson.scoredPlay.result.collectAsStateWithLifecycle()
-    val bestScores by lesson.bestScores.byTitle.collectAsStateWithLifecycle()
+    val bestScores by profileData.scores.byTitle.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.pause() }
 
     val stage: @Composable (Modifier) -> Unit = { modifier ->
@@ -141,7 +142,7 @@ internal fun LessonScreen(
                     FavoriteButton(
                         state.song,
                         isFavorite = state.song.title in saved.favorites,
-                        onToggle = { lesson.savedSongs.toggleFavorite(state.song) },
+                        onToggle = { profileData.songs.toggleFavorite(state.song) },
                     )
                     if (state.song.isCustom) CustomSongMenu(state.song, lesson)
                 }

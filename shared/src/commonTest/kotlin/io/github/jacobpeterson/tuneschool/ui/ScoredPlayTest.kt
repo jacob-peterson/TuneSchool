@@ -21,7 +21,7 @@ class ScoredPlayTest {
     private val clock = TestTimeSource()
     private val scope = CoroutineScope(Dispatchers.Unconfined)
     private val best = BestScores(MapSettings())
-    private val play = ScoredPlay(best)
+    private val play = ScoredPlay { best }
     private val song = Songs.odeToJoy
     private val player = SongPlayer(song, scope, clock) {}
     private val firstBell = HeardBell(song.notes.first().bell, at = Duration.ZERO, likeness = 1f)

@@ -65,6 +65,7 @@ private const val MY_SONGS = "My Songs"
  */
 @Composable
 internal fun HomeScreen(
+    profile: Profile,
     songs: List<Song>,
     popularTitles: List<String>,
     savedSongs: SavedSongs,
@@ -72,6 +73,7 @@ internal fun HomeScreen(
     onPlay: (Song, PlayMode) -> Unit,
     onCreateSong: () -> Unit,
     onTestMic: () -> Unit,
+    onSwitchProfile: () -> Unit,
     search: TextFieldState,
     choices: SongChoices,
     onChoicesChange: (SongChoices) -> Unit,
@@ -116,11 +118,13 @@ internal fun HomeScreen(
     Scaffold(
         topBar = {
             HomeToolbar(
+                profile,
                 search,
                 hasChoices = !choices.isDefault,
                 onChoose = { isChoosing = true },
                 onCreateSong,
                 onTestMic,
+                onSwitchProfile,
                 songsLayer,
                 collapsedBy,
             )

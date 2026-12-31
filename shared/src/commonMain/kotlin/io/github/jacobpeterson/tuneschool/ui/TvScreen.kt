@@ -26,7 +26,8 @@ internal fun TvScreen(lesson: LessonViewModel) {
     val mode by lesson.mode.collectAsStateWithLifecycle()
     val performance by lesson.scoredPlay.performance.collectAsStateWithLifecycle()
     val result by lesson.scoredPlay.result.collectAsStateWithLifecycle()
-    val bestScores by lesson.bestScores.byTitle.collectAsStateWithLifecycle()
+    val saved by lesson.profiles.data.collectAsStateWithLifecycle()
+    val bestScores by saved.scores.byTitle.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize()) {
         // TVs can crop the edge of the picture, so nothing sits right against it.
         Column(

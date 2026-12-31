@@ -20,7 +20,7 @@ internal data class SongResult(
 
 /** Follows one go at a song on real bells, from the first note to the [result]. */
 internal class ScoredPlay(
-    private val bestScores: BestScores,
+    private val bestScores: () -> BestScores,
 ) {
     private var level = Level.Hard
     private val mutablePerformance = MutableStateFlow<Performance?>(null)
@@ -60,6 +60,6 @@ internal class ScoredPlay(
     fun finish() {
         val finished = performance.value ?: return
         val score = finished.finalScore()
-        mutableResult.value = SongResult(score, level, isNewBest = bestScores.add(finished.song, level, score))
+        mutableResult.value = SongResult(score, level, isNewBest = bestScores().add(finished.song, level, score))
     }
 }

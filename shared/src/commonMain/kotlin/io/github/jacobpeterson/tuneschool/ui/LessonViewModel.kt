@@ -50,11 +50,9 @@ private val SongRecorder.startOfTake: Duration
 
 internal class LessonViewModel : ViewModel() {
     private val storage = Settings()
-    private val savedSettings = SavedSettings(storage)
-    val savedSongs = SavedSongs(storage)
-    val bestScores = BestScores(storage)
+    val profiles = Profiles(storage)
     val tableBells = TableBells(storage)
-    val scoredPlay = ScoredPlay(bestScores)
+    val scoredPlay = ScoredPlay { profiles.data.value.scores }
     private var sounds: SongSounds? = null
     private val player = MutableStateFlow<SongPlayer?>(null)
     private var recording: Job? = null
@@ -82,9 +80,15 @@ internal class LessonViewModel : ViewModel() {
     val mode: StateFlow<PlayMode> = mutableMode.asStateFlow()
 
     /** The settings in use, which are not all up to the player while performing. */
+    @OptIn(ExperimentalCoroutinesApi::class)
     val settings: StateFlow<LessonSettings> =
-        combine(savedSettings.current, mode, LessonSettings::during)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, savedSettings.current.value)
+        combine(profiles.data.flatMapLatest { it.settings.current }, mode, LessonSettings::during)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, profiles.data.value.settings.current.value)
+
+    private val mutableIsProfileChosen = MutableStateFlow(profiles.all.value.size == 1)
+
+    /** Whether it is clear who is playing. With more than one profile, the app asks each time it starts. */
+    val isProfileChosen: StateFlow<Boolean> = mutableIsProfileChosen.asStateFlow()
 
     private val mutableHiddenBells = MutableStateFlow(emptySet<Bell>())
 
@@ -105,17 +109,23 @@ internal class LessonViewModel : ViewModel() {
         viewModelScope.launch { mutablePopularTitles.value = PrivateSongs.popularTitles() }
     }
 
+    fun choose(profile: Profile) {
+        profiles.choose(profile)
+        mutableIsProfileChosen.value = true
+    }
+
     fun open(
         song: Song,
         mode: PlayMode,
     ) {
         close()
         mutableMode.value = mode
-        savedSongs.addRecent(song)
+        profiles.data.value.songs
+            .addRecent(song)
         mutableHiddenBells.value = emptySet()
         val opened = playerOf(song, runOut = if (mode is PlayMode.Perform) timeToFinish else Duration.ZERO)
         opened.setSpeed(
-            savedSettings.current.value
+            profiles.data.value.settings.current.value
                 .during(mode)
                 .speed,
         )
@@ -237,8 +247,7 @@ internal class LessonViewModel : ViewModel() {
     ) {
         val renamed = song.copy(title = title)
         customSongs.replace(song, renamed)
-        savedSongs.rename(song.title, title)
-        bestScores.rename(song.title, title)
+        profiles.renameSong(song.title, title)
         open(renamed, mode.value)
     }
 
@@ -246,8 +255,7 @@ internal class LessonViewModel : ViewModel() {
     fun delete(song: Song) {
         close()
         customSongs.delete(song)
-        savedSongs.forget(song)
-        bestScores.forget(song)
+        profiles.forgetSong(song)
     }
 
     fun togglePlaying() {
@@ -272,15 +280,22 @@ internal class LessonViewModel : ViewModel() {
 
     /** Keeps [speed] for the songs opened after this one too. */
     fun setSpeed(speed: Speed) {
-        savedSettings.update { it.copy(speed = speed) }
+        profiles.data.value.settings
+            .update { it.copy(speed = speed) }
         player.value?.setSpeed(speed)
     }
 
-    fun setNoteShare(noteShare: NoteShare) = savedSettings.update { it.copy(noteShare = noteShare) }
+    fun setNoteShare(noteShare: NoteShare) =
+        profiles.data.value.settings
+            .update { it.copy(noteShare = noteShare) }
 
-    fun setBellVolume(volume: Float) = savedSettings.update { it.copy(bellVolume = volume) }
+    fun setBellVolume(volume: Float) =
+        profiles.data.value.settings
+            .update { it.copy(bellVolume = volume) }
 
-    fun setBackingVolume(volume: Float) = savedSettings.update { it.copy(backingVolume = volume) }
+    fun setBackingVolume(volume: Float) =
+        profiles.data.value.settings
+            .update { it.copy(backingVolume = volume) }
 
     private fun strike(bell: Bell) {
         val volume = settings.value.bellVolume

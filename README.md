@@ -23,6 +23,10 @@ under My Songs, with a backing made to fit. Beginners can start
 with a quarter, half or three quarters of the notes.
 Every song is bundled, so the app works offline.
 
+Everyone who plays can have a profile with a name and an animal. Each keeps its own
+stars, scores, favorites, recent songs and settings, all on the device. The songs under
+My Songs and the sound of the bells are shared.
+
 Picking a song asks how to play it. In Practice the app plays the bells. In Perform
 the app's bells are silent, and it listens to yours through the microphone. It
 learns the sound of each bell the first time. Good timing and long streaks earn

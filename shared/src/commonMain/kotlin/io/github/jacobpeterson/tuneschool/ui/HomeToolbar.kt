@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -26,11 +28,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -38,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.sp
 
 private val ButtonHeight = 48.dp
 private val TitlePadding = 12.dp
@@ -59,11 +65,13 @@ internal fun titleRowHeight(): Dp {
 /** The app's name and the search, moved up by [collapsedBy] pixels, over a backdrop of the songs [behind] it. */
 @Composable
 internal fun HomeToolbar(
+    profile: Profile,
     search: TextFieldState,
     hasChoices: Boolean,
     onChoose: () -> Unit,
     onCreateSong: () -> Unit,
     onTestMic: () -> Unit,
+    onSwitchProfile: () -> Unit,
     behind: GraphicsLayer,
     collapsedBy: () -> Int,
 ) = Column(
@@ -73,7 +81,7 @@ internal fun HomeToolbar(
         .offset { IntOffset(0, -collapsedBy()) }
         .keepTouches(),
 ) {
-    TitleRow(onCreateSong, onTestMic, collapsedBy)
+    TitleRow(profile, onCreateSong, onTestMic, onSwitchProfile, collapsedBy)
     SearchRow(search, hasChoices, onChoose)
 }
 
@@ -82,8 +90,10 @@ private fun Modifier.keepTouches() = pointerInput(Unit) {}
 
 @Composable
 private fun TitleRow(
+    profile: Profile,
     onCreateSong: () -> Unit,
     onTestMic: () -> Unit,
+    onSwitchProfile: () -> Unit,
     collapsedBy: () -> Int,
 ) {
     val fadeDistance = with(LocalDensity.current) { FadeDistance.toPx() }
@@ -99,10 +109,21 @@ private fun TitleRow(
             "TuneSchool",
             Modifier.weight(1f).graphicsLayer { alpha = opacity }.semantics { heading() },
             style = MaterialTheme.typography.headlineLarge,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 32.sp),
         )
         if (opacity > 0f) {
             HeaderButton(HeaderAction.Microphone, "Test the microphone", onTestMic, opacity = opacity)
             HeaderButton(HeaderAction.Add, "Create a song", onCreateSong, opacity = opacity)
+            ProfilePicture(
+                profile.animal,
+                size = 44.dp,
+                Modifier
+                    .graphicsLayer { alpha = opacity }
+                    .clip(CircleShape)
+                    .clickable(onClickLabel = "Switch profile", role = Role.Button, onClick = onSwitchProfile)
+                    .semantics { contentDescription = "Profile: ${profile.name}" },
+            )
         }
     }
 }

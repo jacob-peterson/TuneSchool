@@ -4,12 +4,16 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.SongRecorder
 import io.github.jacobpeterson.tuneschool.ui.theme.TuneSchoolTheme
@@ -17,17 +21,47 @@ import io.github.jacobpeterson.tuneschool.ui.theme.TuneSchoolTheme
 @Composable
 fun App() = App(lesson = viewModel { LessonViewModel() }, isOnTv = false)
 
-/** The song list, or the song picked from it or being made. */
+/** Asks who is playing, and then shows the songs. */
 @Composable
 internal fun App(
     lesson: LessonViewModel,
     isOnTv: Boolean,
 ) = TuneSchoolTheme {
+    val profile by lesson.profiles.current.collectAsStateWithLifecycle()
+    val isProfileChosen by lesson.isProfileChosen.collectAsStateWithLifecycle()
+    var isSwitching by rememberSaveable { mutableStateOf(false) }
+    NavigationBackHandler(
+        rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = isSwitching,
+        onBackCompleted = { isSwitching = false },
+    )
+    if (isSwitching || !isProfileChosen) {
+        ProfilesScreen(
+            lesson.profiles,
+            onChoose = {
+                lesson.choose(it)
+                isSwitching = false
+            },
+        )
+    } else {
+        key(profile.id) { SongScreens(profile, lesson, isOnTv, onSwitchProfile = { isSwitching = true }) }
+    }
+}
+
+/** The song list, or the song picked from it or being made. */
+@Composable
+private fun SongScreens(
+    profile: Profile,
+    lesson: LessonViewModel,
+    isOnTv: Boolean,
+    onSwitchProfile: () -> Unit,
+) {
     val state by lesson.state.collectAsStateWithLifecycle()
     val recorder by lesson.recorder.collectAsStateWithLifecycle()
     val micTest by lesson.micTest.collectAsStateWithLifecycle()
     val songs by lesson.songs.collectAsStateWithLifecycle()
-    val bestScores by lesson.bestScores.byTitle.collectAsStateWithLifecycle()
+    val saved by lesson.profiles.data.collectAsStateWithLifecycle()
+    val bestScores by saved.scores.byTitle.collectAsStateWithLifecycle()
     val popularTitles by lesson.popularTitles.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
@@ -43,13 +77,15 @@ internal fun App(
         onCloseDetail = goBack,
         list = {
             HomeScreen(
+                profile,
                 songs,
                 popularTitles,
-                lesson.savedSongs,
+                saved.songs,
                 bestScores,
                 onPlay = lesson::open,
                 onCreateSong = lesson::createSong,
                 onTestMic = lesson::testMic,
+                onSwitchProfile,
                 search,
                 choices,
                 onChoicesChange = { choices = it },
