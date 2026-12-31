@@ -71,7 +71,7 @@ class BellEarTest {
         val learned = mutableListOf<BellSound>()
         val learner = BellLearner(RATE, known = { learned })
         val lesson = Bell.entries.mapIndexed { i, bell -> Ring(bell, at = 1.0 + i * 1.5) }
-        sound(lesson, octaves).pieces().forEach { learner.hear(it, learned::add) }
+        sound(lesson, octaves, seconds = 14.0).pieces().forEach { learner.hear(it, learned::add) }
         assertEquals(Bell.entries.size, learned.size)
         return Bell.entries.zip(learned).toMap()
     }
@@ -146,9 +146,9 @@ class BellEarTest {
 
     @Test
     fun learnsABellRungTwiceOnlyOnce() {
-        val rings = listOf(Ring(Bell.LowC, 0.5), Ring(Bell.LowC, 1.5, volume = 0.3), Ring(Bell.HighC, 2.5))
+        val rings = listOf(Ring(Bell.LowC, 0.5), Ring(Bell.LowC, 3.0, volume = 0.3), Ring(Bell.HighC, 5.5))
         val learned = mutableListOf<BellSound>()
-        BellLearner(RATE, known = { learned }).hear(sound(rings), learned::add)
+        BellLearner(RATE, known = { learned }).hear(sound(rings, seconds = 8.0), learned::add)
 
         assertEquals(2, learned.size)
     }

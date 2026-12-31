@@ -8,14 +8,13 @@ import kotlin.math.sqrt
 
 private const val LOWEST_FREQUENCY = 200
 private const val HIGHEST_FREQUENCY = 6_000
-private const val WINDOWS_PER_SECOND = 10
 
 /** Measures how loud each pitch in a window of sound is, for the pitches a small bell can make. */
 internal class SpectrumMeter(
     sampleRate: Int,
+    /** How many samples to measure at once, which has to be a power of two. */
+    private val windowSize: Int,
 ) {
-    /** A power of two that lasts just under a tenth of a second, long enough to tell neighboring bells apart. */
-    val windowSize = (sampleRate / WINDOWS_PER_SECOND).takeHighestOneBit()
     private val lowestBin = LOWEST_FREQUENCY * windowSize / sampleRate
     private val highestBin = (HIGHEST_FREQUENCY * windowSize / sampleRate).coerceAtMost(windowSize / 2 - 1)
     private val fade = FloatArray(windowSize) { ((1 - cos(2 * PI * it / windowSize)) / 2).toFloat() }

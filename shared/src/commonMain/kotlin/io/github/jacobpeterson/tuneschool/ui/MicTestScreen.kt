@@ -83,7 +83,7 @@ private fun ColumnScope.Lesson(
     bell: Bell,
     onGoBack: () -> Unit,
 ) {
-    Message("Let's learn your bells. Ring this one once.")
+    Message("Ring this bell once. Let it ring until the next one shows.")
     Column(
         Modifier.weight(1f),
         verticalArrangement = Arrangement.Center,

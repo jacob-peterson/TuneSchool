@@ -1,15 +1,16 @@
 package io.github.jacobpeterson.tuneschool.audio
 
 import io.github.jacobpeterson.tuneschool.model.Bell
-import kotlin.math.exp
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.DurationUnit
 
 private const val QUIETEST_RING = 0.002f
 private const val LEAST_LIKENESS = 0.7f
 private const val LEAST_REGROWTH = 0.4f
-private const val RING_FADE_PER_SECOND = 0.5
+private const val LEAST_SUDDENNESS = 0.7f
+
+/** Bells that swell this much by themselves could pass for struck again. */
+private const val STEADY_WAVER = 0.3f
 
 /** A clapper can bounce this soon after a strike. Hardly any song repeats a bell as quickly. */
 private val shortestGap = 250.milliseconds
@@ -43,6 +44,7 @@ private class BellListener(
     private val bell: Bell,
     val sound: BellSound,
 ) {
+    private val isSteady = sound.waver < STEADY_WAVER
     private var peak: Rise? = null
     private var lastStrike = -shortestGap
     private var loudestStrike: Rise? = null
@@ -71,11 +73,9 @@ private class BellListener(
     private fun isStrike(rise: Rise): Boolean {
         if (!couldBeStrike(rise) || rise.at < lastStrike + shortestGap) return false
         val loudest = loudestStrike ?: return true
-        return sound.regrowth(rise, loudest) >= LEAST_REGROWTH * loudest.shareLeftAt(rise.at)
+        return sound.regrowth(rise, loudest) >= LEAST_REGROWTH &&
+            (isSteady || sound.suddenness(rise) >= LEAST_SUDDENNESS)
     }
 
     private fun levelLeftAt(time: Duration) = loudestStrike?.let { it.level * it.shareLeftAt(time) } ?: 0f
 }
-
-private fun Rise.shareLeftAt(time: Duration): Float =
-    exp(-RING_FADE_PER_SECOND * (time - at).toDouble(DurationUnit.SECONDS)).toFloat()

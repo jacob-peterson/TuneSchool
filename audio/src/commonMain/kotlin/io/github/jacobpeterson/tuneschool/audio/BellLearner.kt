@@ -11,11 +11,11 @@ private const val PURE_TONES = 16
 private const val SAME_BELL = 0.75f
 private const val LEAST_SHARE_LATER = 0.6f
 
-/** A bell still sounds the same after this long, when a voice has moved on. */
+/** A bell still sounds the same after this long, when a voice has moved on. The strike itself is over by then. */
 private val timeToRingOn = 300.milliseconds
 
-/** How long a bell can waver enough to pass for another one. */
-private val timeToFade = 1.seconds
+/** Long enough to hear how much a bell wavers as it fades. */
+private val timeToFade = 2.seconds
 
 /** Learns the sound of each bell from a single ring, one bell after another. The [known] ones do not count again. */
 class BellLearner(
@@ -25,48 +25,62 @@ class BellLearner(
     private val meter = RiseMeter(sampleRate)
     private var room = 0f
     private var loudest: Rise? = null
-    private var candidate: Rise? = null
-    private var lastRing: Rise? = null
+    private var ringing: RingingBell? = null
 
-    /** Calls [onLearn] with each new bell in [samples]. */
+    /** Calls [onLearn] with each new bell in [samples], once it has rung for a while. */
     fun hear(
         samples: FloatArray,
         onLearn: (BellSound) -> Unit,
     ) = meter.hear(samples) { rise ->
-        val ringing = loudest
-        val waiting = candidate
-        when {
-            waiting != null -> {
-                if (rise.at < waiting.at + timeToRingOn) return@hear
-                candidate = null
-                val sound = BellSound(waiting)
-                if (sound.shareAfter(rise) > LEAST_SHARE_LATER) {
-                    lastRing = waiting
-                    onLearn(sound)
-                }
-            }
-
-            ringing != null && rise.level <= ringing.level -> {
-                loudest = null
-                candidate = ringing.takeIf { it.isNewBell() }
-            }
-
-            ringing != null || rise.standsOut() -> {
-                loudest = rise
-            }
+        val bell = ringing
+        if (bell == null) {
+            waitForBell(rise)
+        } else if (rise.at >= bell.strike.at + timeToRingOn) {
+            follow(bell, rise, onLearn)
         }
         room = room * ROOM_MEMORY + rise.level * (1 - ROOM_MEMORY)
     }
 
+    private fun follow(
+        bell: RingingBell,
+        rise: Rise,
+        onLearn: (BellSound) -> Unit,
+    ) {
+        if (!bell.isConfirmed && bell.sound.shareAfter(rise) < LEAST_SHARE_LATER) {
+            ringing = null
+            return
+        }
+        bell.isConfirmed = true
+        val isOtherBell = rise.standsOut() && bell.sound.shareOf(rise.spectrum) < LEAST_SHARE_LATER
+        if (isOtherBell || rise.at >= bell.strike.at + timeToFade) {
+            ringing = null
+            onLearn(bell.sound)
+        } else {
+            bell.sound.ringOn(bell.strike, rise)
+        }
+        if (isOtherBell) waitForBell(rise)
+    }
+
+    private fun waitForBell(rise: Rise) {
+        val climbing = loudest
+        if (climbing != null && rise.level <= climbing.level) {
+            loudest = null
+            if (climbing.isNewBell()) ringing = RingingBell(climbing)
+        } else if (climbing != null || rise.standsOut()) {
+            loudest = rise
+        }
+    }
+
     private fun Rise.standsOut() = level > QUIETEST_RING && level > room * RISE_ABOVE_ROOM
 
-    private fun Rise.isNewBell() =
-        purity() >= PURITY && !isLastRingWavering() && known().none { it.likenessTo(this) > SAME_BELL }
+    private fun Rise.isNewBell() = purity() >= PURITY && known().none { it.likenessTo(this) > SAME_BELL }
+}
 
-    private fun Rise.isLastRingWavering(): Boolean {
-        val last = lastRing ?: return false
-        return at < last.at + timeToFade && BellSound(last).shareOf(spectrum) > LEAST_SHARE_LATER
-    }
+private class RingingBell(
+    val strike: Rise,
+) {
+    val sound = BellSound(strike)
+    var isConfirmed = false
 }
 
 /** How much of the sound is in its few strongest pitches. A bell has hardly any others, but a voice or a knock does. */
