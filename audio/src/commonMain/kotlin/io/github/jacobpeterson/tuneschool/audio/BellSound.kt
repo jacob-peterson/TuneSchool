@@ -9,17 +9,39 @@ class BellSound internal constructor(
     private val spectrum = FloatArray(rise.spectrum.size) { rise.spectrum[it] / rise.level }
 
     /** How much of all that sounds at the end of [rise] is at the pitches of this bell, whichever faded first. */
-    internal fun shareAfter(rise: Rise): Float {
+    internal fun shareAfter(rise: Rise): Float = shareOf(rise.after)
+
+    /** How much of [sounding] is at the pitches of this bell, whatever their balance. */
+    internal fun shareOf(sounding: FloatArray): Float {
         val faintest = spectrum.max() * FAINTEST_PITCH
-        val atItsPitches = FloatArray(spectrum.size) { if (spectrum[it] >= faintest) rise.after[it] else 0f }
-        return (atItsPitches dot atItsPitches) / (rise.after dot rise.after)
+        val atItsPitches = FloatArray(spectrum.size) { if (spectrum[it] >= faintest) sounding[it] else 0f }
+        return (atItsPitches dot atItsPitches) / (sounding dot sounding)
     }
 
     /** How loud a new strike of this bell could be in [rise]. */
     internal fun levelIn(rise: Rise): Float = spectrum dot rise.news
 
-    /** How loudly this bell could have been ringing before [rise]. */
-    internal fun levelBefore(rise: Rise): Float = spectrum dot rise.before
+    /**
+     * How much of what [earlier] added at the pitches of this bell [rise] adds again, up to 1.
+     *
+     * A strike brings every pitch back at once. As a bell rings on, they waver one by one.
+     */
+    internal fun regrowth(
+        rise: Rise,
+        earlier: Rise,
+    ): Float {
+        val earlierLevel = spectrum dot earlier.spectrum
+        val faintest = spectrum.max() * FAINTEST_PITCH
+        var before = 0f
+        var again = 0f
+        for (i in spectrum.indices) {
+            if (spectrum[i] < faintest) continue
+            val added = spectrum[i] * earlierLevel
+            before += added
+            again += minOf(added, rise.spectrum[i])
+        }
+        return again / before
+    }
 
     /**
      * How alike this bell and the whole [rise] are, up to 1 for the same sound at any volume.

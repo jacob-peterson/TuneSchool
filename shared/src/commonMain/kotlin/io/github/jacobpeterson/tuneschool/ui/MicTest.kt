@@ -21,11 +21,13 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 
-/** The bells learned so far, and then what was heard of them. The [recent] strikes may still be falling. */
+/** The bells learned so far, and then what was heard of them. The [recent] strikes may still be falling, and
+ * the [gap] is the time between the last two. */
 internal data class MicTestState(
     val sounds: Map<Bell, BellSound> = emptyMap(),
     val recent: List<Strike> = emptyList(),
     val last: HeardBell? = null,
+    val gap: Duration? = null,
     val count: Int = 0,
 ) {
     /** The bell to ring so that it can be learned, or null once they all are. */
@@ -53,7 +55,7 @@ internal class MicTest(
         mutableState.value = MicTestState()
     }
 
-    fun resetCount() = mutableState.update { it.copy(last = null, count = 0) }
+    fun resetCount() = mutableState.update { it.copy(last = null, gap = null, count = 0) }
 
     suspend fun listenTo(microphone: Flow<MicSamples>) =
         withContext(Dispatchers.Default) {
@@ -104,6 +106,7 @@ internal class MicTest(
             state.copy(
                 recent = state.recent.filter { it.at > strike.at - FallTime } + strike,
                 last = heard,
+                gap = state.last?.let { heard.at - it.at }?.takeIf { it.isPositive() },
                 count = state.count + 1,
             )
         }

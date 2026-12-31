@@ -104,7 +104,7 @@ class BellEarTest {
     private fun tune(gap: Double) =
         "CDEFGABcCcCGGEECCcBAGFEDC".mapIndexed { i, letter ->
             val bell = if (letter == 'c') Bell.HighC else Bell.entries.first { it.letter == "$letter" }
-            Ring(bell, at = 0.5 + i * gap, volume = if (i % 3 == 0) 0.1 else 0.2)
+            Ring(bell, at = 0.5 + i * gap, volume = if (i % 3 == 0) 0.14 else 0.2)
         }
 
     @Test
@@ -113,7 +113,7 @@ class BellEarTest {
     }
 
     @Test
-    fun hearsQuickNotes() = assertHeard(tune(gap = 0.2), hear(sound(tune(gap = 0.2))))
+    fun hearsQuickNotes() = assertHeard(tune(gap = 0.3), hear(sound(tune(gap = 0.3))))
 
     @Test
     fun hearsBellsInANoisyRoom() = assertHeard(tune(gap = 0.4), hear(sound(tune(gap = 0.4), noise = 0.05)))

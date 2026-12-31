@@ -37,6 +37,7 @@ import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 import io.github.jacobpeterson.tuneschool.ui.theme.letterColor
 import kotlin.math.roundToInt
+import kotlin.time.DurationUnit
 
 /** Learns the bells on the table, and then drops one down the screen for each that it hears. */
 @Composable
@@ -124,6 +125,7 @@ private fun ColumnScope.Hearing(
         style = MaterialTheme.typography.headlineSmall,
     )
     Text(if (state.count == 1) "1 ring heard" else "${state.count} rings heard")
+    Text(state.gap?.let { "${it.toString(DurationUnit.SECONDS, decimals = 2)} after the one before" }.orEmpty())
     StrikeStage(state.recent, test::now, Modifier.weight(1f).fillMaxWidth())
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),

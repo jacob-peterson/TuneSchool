@@ -1,15 +1,18 @@
 package io.github.jacobpeterson.tuneschool.audio
 
 import io.github.jacobpeterson.tuneschool.model.Bell
+import kotlin.math.exp
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.DurationUnit
 
 private const val QUIETEST_RING = 0.002f
 private const val LEAST_LIKENESS = 0.7f
-private const val LEAST_OF_RINGING = 0.05f
+private const val LEAST_REGROWTH = 0.4f
+private const val RING_FADE_PER_SECOND = 0.5
 
-/** Quicker than anyone can strike one bell twice. */
-private val shortestGap = 100.milliseconds
+/** A clapper can bounce this soon after a strike. Hardly any song repeats a bell as quickly. */
+private val shortestGap = 250.milliseconds
 
 /** A [bell] heard [at] a time since listening began. The [likeness] goes up to 1 for exactly the sound it learned. */
 data class HeardBell(
@@ -41,33 +44,38 @@ private class BellListener(
     val sound: BellSound,
 ) {
     private var peak: Rise? = null
-    private var lowestSinceRing = 0f
-    private var restsUntil = Duration.ZERO
+    private var lastStrike = -shortestGap
+    private var loudestStrike: Rise? = null
 
     /** The strike that peaked just before [rise], or null if none did. */
     fun follow(
         rise: Rise,
         isLoudest: Boolean,
     ): HeardBell? {
-        val level = sound.levelIn(rise)
         val climbing = peak
-        if (climbing != null && level <= sound.levelIn(climbing)) {
+        if (climbing != null && sound.levelIn(rise) <= sound.levelIn(climbing)) {
             peak = null
-            lowestSinceRing = level
-            restsUntil = climbing.at + shortestGap
-            val likeness = sound.likenessTo(climbing)
-            return if (likeness >= LEAST_LIKENESS) HeardBell(bell, climbing.at, likeness) else null
+            if (!isStrike(climbing)) return null
+            lastStrike = climbing.at
+            if (climbing.level >= levelLeftAt(climbing.at)) loudestStrike = climbing
+            return HeardBell(bell, climbing.at, sound.likenessTo(climbing))
         }
-        lowestSinceRing = minOf(lowestSinceRing, level)
-        if (climbing != null || (isLoudest && isStrike(rise, level))) peak = rise
+        if (climbing != null || (isLoudest && couldBeStrike(rise))) peak = rise
         return null
     }
 
-    /** Bells waver as they ring, so a new strike has to stand out from what is left of the last one. */
-    private fun isStrike(
-        rise: Rise,
-        level: Float,
-    ) = rise.at >= restsUntil &&
-        sound.likenessTo(rise) >= LEAST_LIKENESS &&
-        level > lowestSinceRing + maxOf(QUIETEST_RING, sound.levelBefore(rise) * LEAST_OF_RINGING)
+    private fun couldBeStrike(rise: Rise) =
+        sound.likenessTo(rise) >= LEAST_LIKENESS && sound.levelIn(rise) > QUIETEST_RING
+
+    /** Bells waver as they ring, so a new strike has to stand out from the loudest one, less so as that fades. */
+    private fun isStrike(rise: Rise): Boolean {
+        if (!couldBeStrike(rise) || rise.at < lastStrike + shortestGap) return false
+        val loudest = loudestStrike ?: return true
+        return sound.regrowth(rise, loudest) >= LEAST_REGROWTH * loudest.shareLeftAt(rise.at)
+    }
+
+    private fun levelLeftAt(time: Duration) = loudestStrike?.let { it.level * it.shareLeftAt(time) } ?: 0f
 }
+
+private fun Rise.shareLeftAt(time: Duration): Float =
+    exp(-RING_FADE_PER_SECOND * (time - at).toDouble(DurationUnit.SECONDS)).toFloat()
