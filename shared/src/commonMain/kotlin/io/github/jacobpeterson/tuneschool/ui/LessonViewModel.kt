@@ -76,7 +76,7 @@ internal class LessonViewModel : ViewModel() {
     val micTest: StateFlow<MicTest?> = mutableMicTest.asStateFlow()
     private val mutablePopularTitles = MutableStateFlow(emptyList<String>())
     val popularTitles: StateFlow<List<String>> = mutablePopularTitles.asStateFlow()
-    private val mutableMode = MutableStateFlow(PlayMode.Practice)
+    private val mutableMode = MutableStateFlow<PlayMode>(PlayMode.Practice)
 
     /** How the open song is played. */
     val mode: StateFlow<PlayMode> = mutableMode.asStateFlow()
@@ -113,7 +113,7 @@ internal class LessonViewModel : ViewModel() {
         mutableMode.value = mode
         savedSongs.addRecent(song)
         mutableHiddenBells.value = emptySet()
-        val opened = playerOf(song, runOut = if (mode == PlayMode.Perform) timeToFinish else Duration.ZERO)
+        val opened = playerOf(song, runOut = if (mode is PlayMode.Perform) timeToFinish else Duration.ZERO)
         opened.setSpeed(
             savedSettings.current.value
                 .during(mode)
@@ -130,7 +130,7 @@ internal class LessonViewModel : ViewModel() {
 
     private fun startScoring() {
         val opened = player.value?.state?.value ?: return
-        if (mode.value == PlayMode.Perform) scoredPlay.start(opened)
+        (mode.value as? PlayMode.Perform)?.let { scoredPlay.start(opened, it.level) }
     }
 
     /** Counts a real bell that was struck a while [ago] towards the score. */
@@ -259,7 +259,7 @@ internal class LessonViewModel : ViewModel() {
     /** Stops the song where it is. A performance cannot carry on from there, so it goes back to the start. */
     fun pause() {
         val player = player.value?.takeIf { it.state.value.isPlaying } ?: return
-        if (mode.value == PlayMode.Perform) restart() else player.pause()
+        if (mode.value is PlayMode.Perform) restart() else player.pause()
     }
 
     fun restart() {

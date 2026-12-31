@@ -146,9 +146,9 @@ internal fun LessonScreen(
                     if (state.song.isCustom) CustomSongMenu(state.song, lesson)
                 }
                 if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
-                if (mode == PlayMode.Perform) {
+                if (mode is PlayMode.Perform) {
                     HearingBells(lesson.tableBells, lesson::hear) {
-                        performance?.let { ScoreLine(it, state, bestScores[state.song.title]) }
+                        performance?.let { ScoreLine(it, state, mode, bestScores[state.song.title]) }
                         player(isLandscape)
                     }
                 } else {
@@ -177,7 +177,7 @@ private fun Controls(
             PlayButton(isPlaying, onTogglePlaying)
         }
 
-        PlayMode.Perform -> {
+        is PlayMode.Perform -> {
             PerformButton(isPlaying, onPlay = onTogglePlaying, onRestart)
         }
     }

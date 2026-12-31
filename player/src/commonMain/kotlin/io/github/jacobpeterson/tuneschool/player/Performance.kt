@@ -131,9 +131,11 @@ data class Performance(
             streaks += if (timing == Timing.Missed) 0 else streak + 1
             previous = start
         }
-        val share = earned / song.notes.indices.sumOf(::withBonus) * (1 + speed.factor) / 2
+        val share = earned / song.notes.indices.sumOf(::withBonus)
         return Score(
-            points = (share * POINTS * (1 + song.difficulty.ordinal * EXTRA_PER_LEVEL)).roundedPoints(),
+            points =
+                (share * POINTS * (1 + speed.factor) / 2 * (1 + song.difficulty.ordinal * EXTRA_PER_LEVEL))
+                    .roundedPoints(),
             stars = Stars.forShare(share),
             streak = if (strays.any { it.at > previous }) 0 else streaks.last(),
             longestStreak = streaks.max(),
@@ -162,7 +164,7 @@ object Stars {
     private const val THREE_FROM = 0.8
     private const val TWO_FROM = 0.5
 
-    /** Stars for a [share] of the most that the whole song can earn at full speed. Any note at all earns one. */
+    /** Stars for a [share] of the most that the whole song can earn at its speed. Any note at all earns one. */
     internal fun forShare(share: Double): Int =
         when {
             share >= THREE_FROM -> 3

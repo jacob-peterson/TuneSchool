@@ -19,36 +19,64 @@ class BestScoresTest {
 
     @Test
     fun keepsOnlyABetterScore() {
-        assertTrue(best.add(Songs.odeToJoy, score(5000, 2)))
-        assertFalse(best.add(Songs.odeToJoy, score(4000, 1)))
-        assertEquals(BestScore(5000, 2), best.byTitle.value["Ode to Joy"])
+        assertTrue(best.add(Songs.odeToJoy, Level.Hard, score(5000, 2)))
+        assertFalse(best.add(Songs.odeToJoy, Level.Hard, score(4000, 1)))
+        assertEquals(BestScore(5000, 2), best.byTitle.value["Ode to Joy"]?.get(Level.Hard))
 
-        assertTrue(best.add(Songs.odeToJoy, score(9000, 3)))
-        assertEquals(BestScore(9000, 3), best.byTitle.value["Ode to Joy"])
+        assertTrue(best.add(Songs.odeToJoy, Level.Hard, score(9000, 3)))
+        assertEquals(BestScore(9000, 3), best.byTitle.value["Ode to Joy"]?.get(Level.Hard))
     }
 
     @Test
     fun silenceIsNotABest() {
-        assertFalse(best.add(Songs.odeToJoy, score(0, 0)))
+        assertFalse(best.add(Songs.odeToJoy, Level.Hard, score(0, 0)))
         assertTrue(best.byTitle.value.isEmpty())
     }
 
     @Test
     fun remembersAfterARestart() {
-        best.add(Songs.odeToJoy, score(5000, 2))
-        best.add(Songs.jingleBells, score(7000, 3))
+        best.add(Songs.odeToJoy, Level.Hard, score(5000, 2))
+        best.add(Songs.jingleBells, Level.Easy, score(7000, 3))
 
         assertEquals(best.byTitle.value, BestScores(storage).byTitle.value)
     }
 
     @Test
     fun followsARenamedSongAndForgetsADeletedOne() {
-        best.add(Songs.odeToJoy, score(5000, 2))
+        best.add(Songs.odeToJoy, Level.Hard, score(5000, 2))
 
         best.rename("Ode to Joy", "My Ode")
-        assertEquals(mapOf("My Ode" to BestScore(5000, 2)), best.byTitle.value)
+        assertEquals(mapOf("My Ode" to mapOf(Level.Hard to BestScore(5000, 2))), best.byTitle.value)
 
         best.forget(Songs.odeToJoy.copy(title = "My Ode"))
         assertTrue(BestScores(storage).byTitle.value.isEmpty())
+    }
+
+    @Test
+    fun keepsABestForEachLevel() {
+        assertTrue(best.add(Songs.odeToJoy, Level.Hard, score(5000, 2)))
+        assertTrue(best.add(Songs.odeToJoy, Level.Easy, score(4000, 1)))
+
+        assertEquals(
+            mapOf(Level.Hard to BestScore(5000, 2), Level.Easy to BestScore(4000, 1)),
+            BestScores(storage).byTitle.value["Ode to Joy"],
+        )
+    }
+
+    @Test
+    fun scoresFromBeforeThereWereLevelsAreHard() {
+        storage.putString("bestScores", "9270 3 Ode to Joy")
+
+        assertEquals(mapOf(Level.Hard to BestScore(9270, 3)), BestScores(storage).byTitle.value["Ode to Joy"])
+    }
+
+    @Test
+    fun showsTheMostStarsAndThenTheHardestLevel() {
+        fun top(vararg stars: Pair<Level, Int>) = stars.toMap().mapValues { BestScore(0, it.value) }.topStars
+
+        assertEquals(EarnedStars(2, Level.Easy), top(Level.Easy to 2, Level.Medium to 1))
+        assertEquals(EarnedStars(2, Level.Medium), top(Level.Easy to 2, Level.Medium to 2, Level.Hard to 1))
+        assertEquals(EarnedStars(3, Level.Hard), top(Level.Easy to 3, Level.Medium to 3, Level.Hard to 3))
+        assertEquals(null, top())
     }
 }

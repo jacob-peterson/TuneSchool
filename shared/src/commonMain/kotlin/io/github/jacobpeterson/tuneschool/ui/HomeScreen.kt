@@ -68,7 +68,7 @@ internal fun HomeScreen(
     songs: List<Song>,
     popularTitles: List<String>,
     savedSongs: SavedSongs,
-    bestScores: Map<String, BestScore>,
+    bestScores: Map<String, SongBests>,
     onPlay: (Song, PlayMode) -> Unit,
     onCreateSong: () -> Unit,
     onTestMic: () -> Unit,
@@ -101,7 +101,7 @@ internal fun HomeScreen(
         SongCard(
             song,
             isFavorite = song.title in saved.favorites,
-            stars = bestScores[song.title]?.stars,
+            stars = bestScores[song.title]?.topStars,
             onClick = { pickedTitle = song.title },
             onToggleFavorite = { savedSongs.toggleFavorite(song) },
             modifier,
@@ -158,7 +158,7 @@ internal fun HomeScreen(
     songsByTitle[pickedTitle]?.let { song ->
         PlayModePanel(
             song,
-            bestScores[song.title],
+            bestScores[song.title].orEmpty(),
             onPick = { mode ->
                 pickedTitle = null
                 onPlay(song, mode)
@@ -211,7 +211,7 @@ private fun SectionHeading(name: String) =
 private fun SongCard(
     song: Song,
     isFavorite: Boolean,
-    stars: Int?,
+    stars: EarnedStars?,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier,

@@ -26,10 +26,11 @@ Every song is bundled, so the app works offline.
 Picking a song asks how to play it. In Practice the app plays the bells. In Perform
 the app's bells are silent, and it listens to yours through the microphone. It
 learns the sound of each bell the first time. Good timing and long streaks earn
-more points, and so do harder songs. A song earns up to three stars, which show
-on its card with the best score kept on the device. A performance is always the
-whole song at full speed, without pausing, so only the backing volume can be
-changed. The sound never leaves the device.
+more points, and so do harder songs. A performance is always the whole song,
+without pausing. Easy plays at 60% speed, Medium at 80% and Hard at full speed.
+Each earns up to three stars: green for Easy, yellow for Medium and red for Hard.
+The card shows the most stars earned, from the hardest level that earned that many.
+The best score at each level is kept on the device, and the sound never leaves it.
 The microphone button opens a test that shows each bell it hears.
 
 Planned next: more songs.

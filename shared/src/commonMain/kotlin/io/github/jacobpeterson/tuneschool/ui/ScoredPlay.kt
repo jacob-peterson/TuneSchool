@@ -11,9 +11,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
 
-/** The final [score] of a song. */
+/** The final [score] of a song performed at a [level]. */
 internal data class SongResult(
     val score: Score,
+    val level: Level,
     val isNewBest: Boolean,
 )
 
@@ -21,6 +22,7 @@ internal data class SongResult(
 internal class ScoredPlay(
     private val bestScores: BestScores,
 ) {
+    private var level = Level.Hard
     private val mutablePerformance = MutableStateFlow<Performance?>(null)
 
     /** How the song is going, or null while nothing is being scored. */
@@ -30,7 +32,11 @@ internal class ScoredPlay(
     /** How the song went, once it is over. */
     val result: StateFlow<SongResult?> = mutableResult.asStateFlow()
 
-    fun start(playing: PlayerState) {
+    fun start(
+        playing: PlayerState,
+        level: Level,
+    ) {
+        this.level = level
         mutablePerformance.value = Performance(playing.song, playing.song.notes, playing.speed)
         mutableResult.value = null
     }
@@ -54,6 +60,6 @@ internal class ScoredPlay(
     fun finish() {
         val finished = performance.value ?: return
         val score = finished.finalScore()
-        mutableResult.value = SongResult(score, isNewBest = bestScores.add(finished.song, score))
+        mutableResult.value = SongResult(score, level, isNewBest = bestScores.add(finished.song, level, score))
     }
 }

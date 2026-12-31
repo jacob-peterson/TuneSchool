@@ -23,6 +23,7 @@ internal fun TvScreen(lesson: LessonViewModel) {
     val state by lesson.state.collectAsStateWithLifecycle()
     val settings by lesson.settings.collectAsStateWithLifecycle()
     val hiddenBells by lesson.hiddenBells.collectAsStateWithLifecycle()
+    val mode by lesson.mode.collectAsStateWithLifecycle()
     val performance by lesson.scoredPlay.performance.collectAsStateWithLifecycle()
     val result by lesson.scoredPlay.result.collectAsStateWithLifecycle()
     val bestScores by lesson.bestScores.byTitle.collectAsStateWithLifecycle()
@@ -36,7 +37,7 @@ internal fun TvScreen(lesson: LessonViewModel) {
             val playing = state
             Text(playing?.song?.title ?: "Pick a song on your phone", style = MaterialTheme.typography.headlineMedium)
             if (playing != null) {
-                performance?.let { ScoreLine(it, playing, bestScores[playing.song.title]) }
+                performance?.let { ScoreLine(it, playing, mode, bestScores[playing.song.title]) }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     BellStage(
                         playing,

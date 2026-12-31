@@ -93,6 +93,14 @@ class PerformanceTest {
     }
 
     @Test
+    fun aSlowerSongEarnsFewerPointsButAsManyStars() {
+        val slow = perform(speed = Speed(60)).finalScore()
+
+        assertEquals(3, slow.stars)
+        assertTrue(slow.points < perform().finalScore().points)
+    }
+
+    @Test
     fun aMissEndsTheStreak() {
         val score = perform(skip = setOf(4)).finalScore()
 

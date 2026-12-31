@@ -27,6 +27,7 @@ import io.github.jacobpeterson.tuneschool.player.Performance
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.Stars
 import io.github.jacobpeterson.tuneschool.player.Timing
+import io.github.jacobpeterson.tuneschool.ui.theme.color
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -38,8 +39,11 @@ private val timeBetweenUpdates = 100.milliseconds
 internal fun ScoreLine(
     performance: Performance,
     playing: PlayerState,
-    best: BestScore?,
+    mode: PlayMode,
+    bests: SongBests?,
 ) {
+    val level = (mode as? PlayMode.Perform)?.level ?: return
+    val best = bests?.get(level)
     val score by
         produceState(performance.scoreAt(playing.position()), performance, playing) {
             do {
@@ -50,12 +54,10 @@ internal fun ScoreLine(
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), Arrangement.SpaceBetween) {
         val style = MaterialTheme.typography.titleMedium
         Text(score.points.grouped(), Modifier.weight(1f), fontWeight = FontWeight.Bold, style = style)
+        val lastTiming = score.timings.lastOrNull()
         Text(
-            score.timings
-                .lastOrNull()
-                ?.label
-                .orEmpty(),
-            color = MaterialTheme.colorScheme.primary,
+            lastTiming?.label ?: level.name,
+            color = if (lastTiming == null) level.color else MaterialTheme.colorScheme.primary,
             style = style,
         )
         Text(
@@ -83,7 +85,8 @@ internal fun ResultCard(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val score = result.score
-        StarRow(score.stars, starSize = 64.dp)
+        StarRow(EarnedStars(score.stars, result.level), starSize = 64.dp)
+        Text(result.level.name, color = result.level.color, style = MaterialTheme.typography.titleMedium)
         Text(score.points.grouped(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
         if (result.isNewBest) {
             Text("New best!", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge)
@@ -94,23 +97,25 @@ internal fun ResultCard(
     }
 }
 
-/** Every star there is to earn, with [earned] of them lit. */
+/** Every star there is to earn, with those [earned] lit in the color of their level. */
 @Composable
 internal fun StarRow(
-    earned: Int,
+    earned: EarnedStars,
     starSize: Dp,
     modifier: Modifier = Modifier,
-) = Row(modifier.clearAndSetSemantics { contentDescription = "$earned of ${Stars.MOST} stars" }) {
+) = Row(modifier.clearAndSetSemantics { contentDescription = earned.description }) {
     repeat(Stars.MOST) { i ->
-        val lit = MaterialTheme.colorScheme.primary
         Icon(
             Icons.Star,
             contentDescription = null,
             Modifier.size(starSize),
-            tint = if (i < earned) lit else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+            tint = if (i < earned.count) earned.level.color else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
         )
     }
 }
+
+private val EarnedStars.description: String
+    get() = "$count of ${Stars.MOST} ${level.name.lowercase()} stars"
 
 private val Timing.label: String
     get() =

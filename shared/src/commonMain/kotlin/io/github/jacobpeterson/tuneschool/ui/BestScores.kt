@@ -8,27 +8,44 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-private const val BEST_SCORES = "bestScores"
-
 internal data class BestScore(
     val points: Int,
     val stars: Int,
 )
 
-/** Remembers the best score for each song by its title, even after the app is closed. */
+/** Stars earned at a [level], which gives them their color. */
+internal data class EarnedStars(
+    val count: Int,
+    val level: Level,
+)
+
+/** The best score for one song at each level it was performed at. */
+internal typealias SongBests = Map<Level, BestScore>
+
+/** The most stars earned at any level, and the hardest of those levels. */
+internal val SongBests.topStars: EarnedStars?
+    get() =
+        map { (level, best) -> EarnedStars(best.stars, level) }
+            .maxWithOrNull(compareBy(EarnedStars::count, EarnedStars::level))
+
+/** Remembers the best scores for each song by its title, even after the app is closed. */
 internal class BestScores(
     private val storage: Settings,
 ) {
     private val mutableByTitle = MutableStateFlow(read())
-    val byTitle: StateFlow<Map<String, BestScore>> = mutableByTitle.asStateFlow()
+    val byTitle: StateFlow<Map<String, SongBests>> = mutableByTitle.asStateFlow()
 
-    /** Keeps [score] if it beats the best so far, and says whether it did. */
+    /** Keeps [score] if it beats the best so far at its [level], and says whether it did. */
     fun add(
         song: Song,
+        level: Level,
         score: Score,
     ): Boolean {
-        val isBest = score.points > (byTitle.value[song.title]?.points ?: 0)
-        if (isBest) save(byTitle.value + (song.title to BestScore(score.points, score.stars)))
+        val bests = byTitle.value[song.title].orEmpty()
+        val isBest = score.points > (bests[level]?.points ?: 0)
+        if (isBest) {
+            save(byTitle.value + (song.title to bests + (level to BestScore(score.points, score.stars))))
+        }
         return isBest
     }
 
@@ -39,15 +56,32 @@ internal class BestScores(
 
     fun forget(song: Song) = save(byTitle.value - song.title)
 
-    private fun save(changed: Map<String, BestScore>) {
-        storage[BEST_SCORES] =
-            changed.entries.joinToString("\n") { (title, best) -> "${best.points} ${best.stars} $title" }
+    private fun save(changed: Map<String, SongBests>) {
+        Level.entries.forEach { level ->
+            storage[level.storageKey] =
+                changed.entries
+                    .mapNotNull { (title, bests) -> bests[level]?.let { "${it.points} ${it.stars} $title" } }
+                    .joinToString("\n")
+        }
         mutableByTitle.value = changed
     }
 
-    private fun read(): Map<String, BestScore> =
-        storage.getString(BEST_SCORES, "").lines().filter { it.isNotEmpty() }.associate { line ->
-            val (points, stars, title) = line.split(' ', limit = 3)
-            title to BestScore(points.toInt(), stars.toInt())
-        }
+    private fun read(): Map<String, SongBests> =
+        Level.entries
+            .flatMap { level ->
+                storage.getString(level.storageKey, "").lines().filter { it.isNotEmpty() }.map { line ->
+                    val (points, stars, title) = line.split(' ', limit = 3)
+                    Triple(title, level, BestScore(points.toInt(), stars.toInt()))
+                }
+            }.groupBy({ (title) -> title }, { (_, level, best) -> level to best })
+            .mapValues { (_, bests) -> bests.toMap() }
 }
+
+/** Songs were only performed at full speed before there were levels, so those scores are the hard ones. */
+private val Level.storageKey: String
+    get() =
+        when (this) {
+            Level.Easy -> "bestScoresEasy"
+            Level.Medium -> "bestScoresMedium"
+            Level.Hard -> "bestScores"
+        }

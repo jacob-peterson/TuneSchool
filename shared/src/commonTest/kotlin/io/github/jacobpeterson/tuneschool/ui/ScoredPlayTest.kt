@@ -32,7 +32,7 @@ class ScoredPlayTest {
     @Test
     fun allowsForTheTimeItTakesToHearABellAtAnySpeed() {
         player.setSpeed(Speed(50))
-        play.start(player.state.value)
+        play.start(player.state.value, Level.Easy)
         player.play()
         val untilFirstNote = -player.state.value.position() / 0.5
         clock += untilFirstNote + 250.milliseconds
@@ -43,12 +43,17 @@ class ScoredPlayTest {
         val result = play.result.value!!
         assertEquals(Timing.Perfect, result.score.timings.first())
         assertTrue(result.isNewBest)
-        assertEquals(1, best.byTitle.value[song.title]?.stars)
+        assertEquals(
+            1,
+            best.byTitle.value[song.title]
+                ?.get(Level.Easy)
+                ?.stars,
+        )
     }
 
     @Test
     fun ignoresBellsWhilePaused() {
-        play.start(player.state.value)
+        play.start(player.state.value, Level.Easy)
         play.hear(firstBell, ago = 0.milliseconds, player.state.value)
 
         assertTrue(

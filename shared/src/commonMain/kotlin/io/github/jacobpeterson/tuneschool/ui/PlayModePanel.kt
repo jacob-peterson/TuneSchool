@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,13 +27,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.difficulty
+import io.github.jacobpeterson.tuneschool.player.Speed
+import io.github.jacobpeterson.tuneschool.ui.theme.color
 
 /** Slides up when a [song] is picked, to choose how to play it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PlayModePanel(
     song: Song,
-    best: BestScore?,
+    bests: SongBests,
     onPick: (PlayMode) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -50,22 +54,25 @@ internal fun PlayModePanel(
                     style = MaterialTheme.typography.headlineSmall,
                 )
             }
-            ModeCard(
-                "Practice",
-                "The app plays the bells with you. Slow it down or start with fewer notes.",
-                Icons.Play,
-                onClick = { onPick(PlayMode.Practice) },
-            )
-            ModeCard(
-                "Perform",
-                "Ring your own bells while the app listens, and earn up to three stars.",
-                Icons.Star,
-                onClick = { onPick(PlayMode.Perform) },
-            ) {
-                if (best != null) {
-                    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        StarRow(best.stars, starSize = 20.dp)
-                        Text("Best ${best.points.grouped()}", Modifier.padding(start = 8.dp))
+            Card(onClick = { onPick(PlayMode.Practice) }, Modifier.fillMaxWidth()) {
+                ModeSummary(
+                    "Practice",
+                    "The app plays the bells with you. Slow it down or start with fewer notes.",
+                    Icons.Play,
+                )
+            }
+            Card(Modifier.fillMaxWidth()) {
+                ModeSummary(
+                    "Perform",
+                    "Ring your own bells while the app listens, and earn up to three stars.",
+                    Icons.Star,
+                )
+                Row(
+                    Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Level.entries.forEach { level ->
+                        LevelButton(level, bests[level], Modifier.weight(1f)) { onPick(PlayMode.Perform(level)) }
                     }
                 }
             }
@@ -74,19 +81,42 @@ internal fun PlayModePanel(
 }
 
 @Composable
-private fun ModeCard(
+private fun ModeSummary(
     name: String,
     description: String,
     icon: ImageVector,
+) = Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Icon(icon, contentDescription = null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+    Column(Modifier.padding(start = 16.dp)) {
+        Text(name, style = MaterialTheme.typography.titleLarge)
+        Text(description, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** Starts a performance at a [level], and shows how the [best] one went. */
+@Composable
+private fun LevelButton(
+    level: Level,
+    best: BestScore?,
+    modifier: Modifier,
     onClick: () -> Unit,
-    extra: @Composable () -> Unit = {},
-) = Card(onClick, Modifier.fillMaxWidth()) {
-    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.padding(start = 16.dp)) {
-            Text(name, style = MaterialTheme.typography.titleLarge)
-            Text(description, style = MaterialTheme.typography.bodyMedium)
-            extra()
-        }
+) = Card(
+    onClick,
+    modifier,
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+    border = BorderStroke(2.dp, level.color),
+) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(level.name, style = MaterialTheme.typography.titleMedium)
+        Text(
+            if (level.speed == Speed.Full) "Full speed" else "${level.speed.percent}% speed",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        StarRow(EarnedStars(best?.stars ?: 0, level), starSize = 20.dp)
+        Text(best?.points?.grouped() ?: "No score", style = MaterialTheme.typography.bodySmall)
     }
 }
