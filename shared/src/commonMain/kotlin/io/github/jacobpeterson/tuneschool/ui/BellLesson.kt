@@ -32,6 +32,8 @@ import io.github.jacobpeterson.tuneschool.ui.theme.color
 import io.github.jacobpeterson.tuneschool.ui.theme.letterColor
 import kotlin.time.Duration
 
+internal const val MIC_NEEDED = "TuneSchool needs the microphone to hear your bells. You can allow it in Settings."
+
 /** Listens to the [bells] on the table while it is shown. The [content] waits until each has been learned. */
 @Composable
 internal fun ColumnScope.HearingBells(
@@ -40,22 +42,11 @@ internal fun ColumnScope.HearingBells(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sounds by bells.sounds.collectAsStateWithLifecycle()
-    val isAllowed = rememberMicAccess()
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val currentOnHear by rememberUpdatedState(onHear)
-    LaunchedEffect(bells, isAllowed) {
-        if (isAllowed == true) {
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                bells.listenTo(microphone()) { heard, ago -> currentOnHear(heard, ago) }
-            }
-        }
-    }
+    val isAllowed = listenTo(bells, onHear)
     val next = sounds.nextToLearn
     when {
         isAllowed == false -> {
-            Message(
-                "TuneSchool needs the microphone to hear your bells. You can allow it in Settings.",
-            )
+            Message(MIC_NEEDED)
         }
 
         next != null -> {
@@ -68,8 +59,27 @@ internal fun ColumnScope.HearingBells(
     }
 }
 
+/** Listens to the [bells] while it is shown. Returns whether it may, which is null until there is an answer. */
 @Composable
-private fun ColumnScope.BellLesson(
+internal fun listenTo(
+    bells: TableBells,
+    onHear: (HeardBell, ago: Duration) -> Unit,
+): Boolean? {
+    val isAllowed = rememberMicAccess()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val currentOnHear by rememberUpdatedState(onHear)
+    LaunchedEffect(bells, isAllowed) {
+        if (isAllowed == true) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                bells.listenTo(microphone()) { heard, ago -> currentOnHear(heard, ago) }
+            }
+        }
+    }
+    return isAllowed
+}
+
+@Composable
+internal fun ColumnScope.BellLesson(
     bell: Bell,
     onGoBack: () -> Unit,
 ) {

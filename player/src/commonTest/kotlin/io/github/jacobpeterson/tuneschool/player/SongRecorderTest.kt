@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 
@@ -15,17 +16,41 @@ class SongRecorderTest {
 
     @Test
     fun recordsOnlyBetweenRecordAndStop() {
-        recorder.strike(Bell.LowC)
+        recorder.tap(Bell.LowC)
         time += 1.seconds
         recorder.record()
-        recorder.strike(Bell.E)
+        recorder.tap(Bell.E)
         time += 1.seconds
-        recorder.strike(Bell.G)
+        recorder.tap(Bell.G)
         recorder.stop()
-        recorder.strike(Bell.B)
+        recorder.tap(Bell.B)
 
         assertEquals(listOf(Strike(Bell.E, 1.seconds), Strike(Bell.G, 2.seconds)), recorder.state.value.take)
         assertTrue(recorder.state.value.hasFinishedTake)
+    }
+
+    @Test
+    fun recordsARealBellFromWhenItWasStruck() {
+        recorder.record()
+        time += 1.seconds
+        recorder.hear(Bell.E, ago = 200.milliseconds)
+
+        assertEquals(listOf(Strike(Bell.E, 800.milliseconds)), recorder.state.value.take)
+    }
+
+    @Test
+    fun theSoundOfATapIsNotARealBell() {
+        recorder.record()
+        recorder.tap(Bell.E)
+        time += 300.milliseconds
+        recorder.hear(Bell.E, ago = 200.milliseconds)
+        time += 1.seconds
+        recorder.hear(Bell.E, ago = 200.milliseconds)
+
+        assertEquals(
+            listOf(Strike(Bell.E, 0.seconds), Strike(Bell.E, 1100.milliseconds)),
+            recorder.state.value.take,
+        )
     }
 
     @Test
@@ -39,13 +64,13 @@ class SongRecorderTest {
     @Test
     fun recordingAgainStartsOver() {
         recorder.record()
-        recorder.strike(Bell.E)
+        recorder.tap(Bell.E)
         recorder.stop()
         recorder.discard()
         assertFalse(recorder.state.value.hasFinishedTake)
 
         recorder.record()
-        recorder.strike(Bell.G)
+        recorder.tap(Bell.G)
 
         assertEquals(
             listOf(Bell.G),
@@ -57,9 +82,9 @@ class SongRecorderTest {
     @Test
     fun aFinishedTakeCanBeChanged() {
         recorder.record()
-        recorder.strike(Bell.E)
+        recorder.tap(Bell.E)
         time += 2.seconds
-        recorder.strike(Bell.G)
+        recorder.tap(Bell.G)
         recorder.stop()
 
         recorder.add(Strike(Bell.F, 1.seconds))
@@ -70,7 +95,7 @@ class SongRecorderTest {
 
     @Test
     fun aStruckBellFallsFromTheTopAndThenIsGone() {
-        recorder.strike(Bell.D)
+        recorder.tap(Bell.D)
         val strikes = recorder.state.value.recent
 
         assertEquals(listOf(FallingNote(Bell.D, 0f)), strikes.droppedBells(recorder.now()))

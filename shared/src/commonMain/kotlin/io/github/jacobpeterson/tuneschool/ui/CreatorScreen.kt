@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +42,7 @@ import io.github.jacobpeterson.tuneschool.ui.stage.StrikeStage
 
 private val RecordRed = Color(0xFFE53935)
 
-/** All eight bells to tap, and a button that records them. A finished recording can be played and changed. */
+/** All eight bells to tap or ring for real, and a button to record them. A finished recording can be changed. */
 @Composable
 internal fun CreatorScreen(
     recorder: SongRecorder,
@@ -51,6 +52,11 @@ internal fun CreatorScreen(
     val state by recorder.state.collectAsStateWithLifecycle()
     val playing by lesson.state.collectAsStateWithLifecycle()
     val preview = lastOf(playing)?.takeIf { state.hasFinishedTake }
+    val sounds by lesson.tableBells.sounds.collectAsStateWithLifecycle()
+    val bellToLearn = sounds.nextToLearn
+    var usesRealBells by rememberSaveable { mutableStateOf(bellToLearn == null) }
+    // While a recording plays, the microphone would hear it too.
+    val isMicAllowed = if (usesRealBells && preview == null) listenTo(lesson.tableBells, lesson::hearNewBell) else null
     var isNaming by rememberSaveable { mutableStateOf(false) }
     var isDiscarding by rememberSaveable { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
@@ -107,10 +113,18 @@ internal fun CreatorScreen(
                         )
                     }
                 }
+                if (isMicAllowed == true && bellToLearn != null) {
+                    BellLesson(bellToLearn, lesson.tableBells::forgetLast)
+                    TextButton(onClick = { usesRealBells = false }) { Text("Just tap instead") }
+                    return@Column
+                }
                 Text(
                     when {
                         preview?.isPlaying == true -> "Tap to add bells. Tap falling ones to remove."
                         preview != null -> "Play it back to hear it or change it."
+                        isMicAllowed == false -> MIC_NEEDED
+                        isMicAllowed == true && state.isRecording -> "Recording. Ring your bells or tap these!"
+                        isMicAllowed == true -> "Ring your bells or tap these. Record to save a song."
                         state.isRecording -> "Recording. Tap the bells!"
                         else -> "Tap the bells. Record to save a song."
                     },
@@ -118,6 +132,9 @@ internal fun CreatorScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                 )
+                if (!usesRealBells && preview == null && !state.isRecording) {
+                    TextButton(onClick = { usesRealBells = true }) { Text("Use my real bells") }
+                }
                 if (isLandscape) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         stage(Modifier.weight(1f).fillMaxHeight())

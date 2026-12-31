@@ -190,7 +190,15 @@ internal class LessonViewModel : ViewModel() {
     /** Strikes [bell] by hand, always loud enough to hear whatever the volume of the bells in songs. */
     fun tapBell(bell: Bell) {
         sounds?.strike(bell, volume = 1f)
-        recorder.value?.strike(bell)
+        recorder.value?.tap(bell)
+    }
+
+    /** Puts a real bell that was struck a while [ago] in the new song. */
+    fun hearNewBell(
+        heard: HeardBell,
+        ago: Duration,
+    ) {
+        if (heard.isSure) viewModelScope.launch { recorder.value?.hear(heard.bell, ago) }
     }
 
     /** Stops recording and gets what was recorded ready to play. */
@@ -297,8 +305,9 @@ internal class LessonViewModel : ViewModel() {
         profiles.data.value.settings
             .update { it.copy(backingVolume = volume) }
 
+    /** A new recording has no volume to turn up, so its bells are as loud as they were when tapped. */
     private fun strike(bell: Bell) {
-        val volume = settings.value.bellVolume
+        val volume = if (recorder.value == null) settings.value.bellVolume else 1f
         if (volume > 0) sounds?.strike(bell, volume)
     }
 
