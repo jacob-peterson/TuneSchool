@@ -68,6 +68,7 @@ internal fun HomeScreen(
     songs: List<Song>,
     popularTitles: List<String>,
     savedSongs: SavedSongs,
+    bestScores: Map<String, BestScore>,
     onPickSong: (Song) -> Unit,
     onCreateSong: () -> Unit,
     onTestMic: () -> Unit,
@@ -99,6 +100,7 @@ internal fun HomeScreen(
         SongCard(
             song,
             isFavorite = song.title in saved.favorites,
+            stars = bestScores[song.title]?.stars,
             onClick = { onPickSong(song) },
             onToggleFavorite = { savedSongs.toggleFavorite(song) },
             modifier,
@@ -197,6 +199,7 @@ private fun SectionHeading(name: String) =
 private fun SongCard(
     song: Song,
     isFavorite: Boolean,
+    stars: Int?,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier,
@@ -204,7 +207,10 @@ private fun SongCard(
     val difficulty = remember(song) { song.difficulty }
     Card(onClick, modifier) {
         Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            DifficultyIcon(difficulty, Modifier.size(56.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                DifficultyIcon(difficulty, Modifier.size(56.dp))
+                if (stars != null) StarRow(stars, starSize = 18.dp)
+            }
             Column(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(

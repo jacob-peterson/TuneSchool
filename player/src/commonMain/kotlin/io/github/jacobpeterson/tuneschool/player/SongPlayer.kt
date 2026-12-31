@@ -22,11 +22,14 @@ class SongPlayer(
     private var song: Song,
     private val scope: CoroutineScope,
     private val timeSource: TimeSource = TimeSource.Monotonic,
+    /** How long to carry on after the last note, for a late strike to still count. */
+    private val runOut: Duration = Duration.ZERO,
     private val onBacking: (BackingHit) -> Unit = {},
     private val onStrike: (Bell) -> Unit,
 ) {
     /** Time for the first bells to fall before one is due. Music that comes before them counts towards it. */
     private val countIn get() = (FallTime - song.notes.first().start).coerceAtLeast(Duration.ZERO)
+    private val end get() = song.duration + runOut
     private val mutableState = MutableStateFlow(pausedAt(-countIn, Speed.Full))
     val state: StateFlow<PlayerState> = mutableState.asStateFlow()
 
@@ -36,7 +39,7 @@ class SongPlayer(
 
     fun play() {
         if (state.value.isPlaying) return
-        if (state.value.position() >= song.duration) restart()
+        if (state.value.position() >= end) restart()
         run(from = state.value.position(), speed = state.value.speed)
     }
 
@@ -99,8 +102,8 @@ class SongPlayer(
                     nextCue++
                     cue.play()
                 }
-                delay(clock.timeUntil(song.duration))
-                mutableState.value = pausedAt(song.duration, speed)
+                delay(clock.timeUntil(end))
+                mutableState.value = pausedAt(end, speed)
             }
     }
 

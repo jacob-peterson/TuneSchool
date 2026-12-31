@@ -21,12 +21,17 @@ A button beside the search sorts and filters the songs.
 The plus button opens a screen to tap the bells, record a tune and save it
 under My Songs, with a backing made to fit. Beginners can start
 with a quarter, half or three quarters of the notes.
-The microphone button opens a test that learns the sound of your own bells and
-shows each one it hears. The sound never leaves the device. Every song is bundled, so
-the app works offline.
+Every song is bundled, so the app works offline.
 
-Planned next: a mode that listens to your bells and scores a song with up to
-three stars, and more songs.
+Each song has two modes. In practice the app plays the bells. In the scored mode
+the app's bells are silent, and it listens to yours through the microphone. It
+learns the sound of each bell the first time. Good timing and long streaks earn
+more points, and so do harder songs. A song earns up to three stars, which show
+on its card with the best score kept on the device. Three stars take nearly all
+the notes, so a slower song or fewer notes earn less. The sound never leaves the device.
+The microphone button opens a test that shows each bell it hears.
+
+Planned next: more songs.
 
 ## Modules
 

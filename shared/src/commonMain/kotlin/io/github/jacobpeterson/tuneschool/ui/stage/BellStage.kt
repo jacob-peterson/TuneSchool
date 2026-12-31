@@ -44,7 +44,11 @@ private class Scene(
     val glow: (Bell) -> Float,
 )
 
-/** The song's bells fall down one lane each and are due when they land on the row of bells at the bottom. */
+/**
+ * The song's bells fall down one lane each and are due when they land on the row of bells at the bottom.
+ *
+ * Those glow as they are due, or as they are struck if there are [strikes] to follow.
+ */
 @Composable
 internal fun BellStage(
     state: PlayerState,
@@ -52,12 +56,13 @@ internal fun BellStage(
     hiddenBells: Set<Bell>,
     modifier: Modifier = Modifier,
     bells: List<Bell> = state.song.bells,
+    strikes: List<Strike>? = null,
 ) {
     val position = playbackPosition(state)
     val shown = remember(state.song, noteShare, hiddenBells) { state.song.notesToShow(noteShare, hiddenBells) }
     Stage(bells, hiddenBells, "Bells falling in time with ${state.song.title}", modifier) { fallTime ->
         val now = position.value
-        Scene(shown.fallingNotes(now, fallTime), glow = { shown.glow(it, now) })
+        Scene(shown.fallingNotes(now, fallTime), glow = { strikes?.strikeGlow(it, now) ?: shown.glow(it, now) })
     }
 }
 

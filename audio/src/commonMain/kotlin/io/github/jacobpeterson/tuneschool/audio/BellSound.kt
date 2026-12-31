@@ -1,16 +1,33 @@
 package io.github.jacobpeterson.tuneschool.audio
 
+import kotlin.math.roundToInt
+
+private const val SEPARATOR = ";"
+private const val SAVED_PRECISION = 10_000f
 private const val FAINTEST_PITCH = 0.05f
 private const val MAIN_PITCHES = 4
 private const val FAINTEST_MAIN_PITCH = 0.15f
 
 /** What one real bell sounds like, to know it by when it rings again. */
 class BellSound internal constructor(
-    rise: Rise,
+    private val spectrum: FloatArray,
+    internal val mainPitches: List<Pitch>,
+    /** Sound with any other sample rate can't be compared with this. */
+    val sampleRate: Int,
 ) {
-    private val spectrum = FloatArray(rise.spectrum.size) { rise.spectrum[it] / rise.level }
+    internal constructor(rise: Rise, sampleRate: Int) : this(
+        FloatArray(rise.spectrum.size) { rise.spectrum[it] / rise.level },
+        rise.mainPitches(),
+        sampleRate,
+    )
 
-    internal val mainPitches = rise.mainPitches()
+    /** Everything about this sound on one line, for [parseBellSound] to read. */
+    fun toText(): String =
+        listOf(
+            sampleRate,
+            mainPitches.joinToString(" ") { "${it.radiansPerSample} ${it.level}" },
+            spectrum.joinToString(" ") { "${(it * SAVED_PRECISION).roundToInt()}" },
+        ).joinToString(SEPARATOR)
 
     /** How much of all that sounds at the end of [rise] is at the pitches of this bell, whichever faded first. */
     internal fun shareAfter(rise: Rise): Float = shareOf(rise.after)
@@ -43,6 +60,16 @@ class BellSound internal constructor(
             }
         return (expected dot rise.spectrum) / (expected.magnitude * rise.level)
     }
+}
+
+/** Reads what [BellSound.toText] writes. */
+fun parseBellSound(text: String): BellSound {
+    val (sampleRate, pitches, spectrum) = text.split(SEPARATOR)
+    return BellSound(
+        spectrum.split(' ').map { it.toInt() / SAVED_PRECISION }.toFloatArray(),
+        pitches.split(' ').chunked(2).map { (radians, level) -> Pitch(radians.toDouble(), level.toFloat()) },
+        sampleRate.toInt(),
+    )
 }
 
 /** One pitch that turns through [radiansPerSample] and is this loud when the whole bell is 1. */

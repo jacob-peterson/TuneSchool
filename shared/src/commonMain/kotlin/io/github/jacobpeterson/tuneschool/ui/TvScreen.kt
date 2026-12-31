@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.tuneschool.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,9 @@ internal fun TvScreen(lesson: LessonViewModel) {
     val state by lesson.state.collectAsStateWithLifecycle()
     val settings by lesson.settings.collectAsStateWithLifecycle()
     val hiddenBells by lesson.hiddenBells.collectAsStateWithLifecycle()
+    val performance by lesson.scoredPlay.performance.collectAsStateWithLifecycle()
+    val result by lesson.scoredPlay.result.collectAsStateWithLifecycle()
+    val bestScores by lesson.bestScores.byTitle.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize()) {
         // TVs can crop the edge of the picture, so nothing sits right against it.
         Column(
@@ -32,7 +36,17 @@ internal fun TvScreen(lesson: LessonViewModel) {
             val playing = state
             Text(playing?.song?.title ?: "Pick a song on your phone", style = MaterialTheme.typography.headlineMedium)
             if (playing != null) {
-                BellStage(playing, settings.noteShare, hiddenBells, Modifier.weight(1f).fillMaxWidth())
+                performance?.let { ScoreLine(it, playing, bestScores[playing.song.title]) }
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    BellStage(
+                        playing,
+                        settings.noteShare,
+                        hiddenBells,
+                        Modifier.fillMaxSize(),
+                        strikes = performance?.strikes,
+                    )
+                    result?.let { ResultCard(it) }
+                }
             }
         }
     }

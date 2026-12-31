@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,12 +65,23 @@ internal fun LessonScreen(
     val settings by lesson.settings.collectAsStateWithLifecycle()
     val hiddenBells by lesson.hiddenBells.collectAsStateWithLifecycle()
     val saved by lesson.savedSongs.titles.collectAsStateWithLifecycle()
+    val isScored by lesson.isScored.collectAsStateWithLifecycle()
+    val performance by lesson.scoredPlay.performance.collectAsStateWithLifecycle()
+    val result by lesson.scoredPlay.result.collectAsStateWithLifecycle()
+    val bestScores by lesson.bestScores.byTitle.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.pause() }
 
     val stage: @Composable (Modifier) -> Unit = { modifier ->
-        Box(modifier) {
-            BellStage(state, settings.noteShare, hiddenBells, Modifier.fillMaxSize())
+        Box(modifier, contentAlignment = Alignment.Center) {
+            BellStage(
+                state,
+                settings.noteShare,
+                hiddenBells,
+                Modifier.fillMaxSize(),
+                strikes = performance?.strikes,
+            )
             BellToggles(state.song.bells, hiddenBells, onToggle = lesson::toggleBell, Modifier.fillMaxSize())
+            result?.let { ResultCard(it) }
         }
     }
     val controls: @Composable () -> Unit = {
@@ -80,6 +92,35 @@ internal fun LessonScreen(
             onRestart = lesson::restart,
             onToggleSettings = { showsSettings = !showsSettings },
         )
+    }
+
+    val player: @Composable ColumnScope.(isLandscape: Boolean) -> Unit = { isLandscape ->
+        if (isLandscape) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                stage(Modifier.weight(1f).fillMaxHeight())
+                AnimatedVisibility(showsSettings) {
+                    SettingSliders(
+                        settings,
+                        lesson,
+                        isScored,
+                        Modifier.width(340.dp).verticalScroll(rememberScrollState()),
+                    )
+                }
+                Column(
+                    Modifier.padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) { controls() }
+            }
+        } else {
+            stage(Modifier.weight(1f).fillMaxWidth())
+            Row(
+                Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { controls() }
+            AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson, isScored) }
+        }
     }
 
     Surface(Modifier.fillMaxSize()) {
@@ -99,30 +140,14 @@ internal fun LessonScreen(
                     if (state.song.isCustom) CustomSongMenu(state.song, lesson)
                 }
                 if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
-                if (isLandscape) {
-                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        stage(Modifier.weight(1f).fillMaxHeight())
-                        AnimatedVisibility(showsSettings) {
-                            SettingSliders(
-                                settings,
-                                lesson,
-                                Modifier.width(340.dp).verticalScroll(rememberScrollState()),
-                            )
-                        }
-                        Column(
-                            Modifier.padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) { controls() }
+                ModePicker(isScored, onChange = lesson::setScored)
+                if (isScored) {
+                    HearingBells(lesson.tableBells, lesson::hear) {
+                        performance?.let { ScoreLine(it, state, bestScores[state.song.title]) }
+                        player(isLandscape)
                     }
                 } else {
-                    stage(Modifier.weight(1f).fillMaxWidth())
-                    Row(
-                        Modifier.padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) { controls() }
-                    AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson) }
+                    player(isLandscape)
                 }
             }
         }
@@ -156,11 +181,12 @@ private fun Controls(
 private fun SettingSliders(
     settings: LessonSettings,
     lesson: LessonViewModel,
+    isScored: Boolean,
     modifier: Modifier = Modifier,
 ) = Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
     SpeedSlider(settings.speed, onChange = lesson::setSpeed)
     NoteShareSlider(settings.noteShare, onChange = lesson::setNoteShare)
-    VolumeSlider("Bell volume", settings.bellVolume, onChange = lesson::setBellVolume)
+    if (!isScored) VolumeSlider("Bell volume", settings.bellVolume, onChange = lesson::setBellVolume)
     VolumeSlider("Backing volume", settings.backingVolume, onChange = lesson::setBackingVolume)
 }
 

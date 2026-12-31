@@ -3,6 +3,7 @@ package io.github.jacobpeterson.tuneschool.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.russhwolf.settings.Settings
+import io.github.jacobpeterson.tuneschool.audio.HeardBell
 import io.github.jacobpeterson.tuneschool.audio.SongSounds
 import io.github.jacobpeterson.tuneschool.audio.recordingOf
 import io.github.jacobpeterson.tuneschool.model.BackingHit
@@ -34,8 +35,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 internal const val NEW_SONG = "New song"
+
+/** Enough for a late strike on the last note to be heard and counted. */
+private val timeToFinish = 1.seconds
 
 private val SongRecorder.startOfTake: Duration
     get() =
@@ -47,6 +52,9 @@ internal class LessonViewModel : ViewModel() {
     private val storage = Settings()
     private val savedSettings = SavedSettings(storage)
     val savedSongs = SavedSongs(storage)
+    val bestScores = BestScores(storage)
+    val tableBells = TableBells(storage)
+    val scoredPlay = ScoredPlay(bestScores)
     private var sounds: SongSounds? = null
     private val player = MutableStateFlow<SongPlayer?>(null)
     private var recording: Job? = null
@@ -82,6 +90,11 @@ internal class LessonViewModel : ViewModel() {
             .flatMapLatest { it?.state ?: flowOf(null) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    private val mutableIsScored = MutableStateFlow(false)
+
+    /** Whether songs are played on real bells for a score, with those of the app silent. */
+    val isScored: StateFlow<Boolean> = mutableIsScored.asStateFlow()
+
     init {
         val backing = Songs.all.flatMap { song -> song.backing.map { it.sound } }.toSet() + customBackingSounds
         viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(backing) } }
@@ -93,13 +106,41 @@ internal class LessonViewModel : ViewModel() {
         close()
         savedSongs.addRecent(song)
         mutableHiddenBells.value = emptySet()
-        val opened = playerOf(song)
+        val opened = playerOf(song, runOut = if (isScored.value) timeToFinish else Duration.ZERO)
         opened.setSpeed(settings.value.speed)
         player.value = opened
-        recording = viewModelScope.launch { playRecording(song, opened) }
+        startScoring()
+        recording =
+            viewModelScope.launch {
+                launch { opened.state.collect { if (it.isOver) scoredPlay.finish() } }
+                playRecording(song, opened)
+            }
     }
 
-    private fun playerOf(song: Song) = SongPlayer(song, viewModelScope, onBacking = ::playBacking, onStrike = ::strike)
+    /** Chooses between practice and a score, and starts the open song over. */
+    fun setScored(isScored: Boolean) {
+        if (isScored == this.isScored.value) return
+        mutableIsScored.value = isScored
+        state.value?.let { open(it.song) }
+    }
+
+    private fun startScoring() {
+        val opened = player.value?.state?.value ?: return
+        if (isScored.value) scoredPlay.start(opened, settings.value, hiddenBells.value)
+    }
+
+    /** Counts a real bell that was struck a while [ago] towards the score. */
+    fun hear(
+        heard: HeardBell,
+        ago: Duration,
+    ) {
+        state.value?.let { scoredPlay.hear(heard.bell, ago, it) }
+    }
+
+    private fun playerOf(
+        song: Song,
+        runOut: Duration = Duration.ZERO,
+    ) = SongPlayer(song, viewModelScope, runOut = runOut, onBacking = ::playBacking, onStrike = ::strike)
 
     private suspend fun playRecording(
         song: Song,
@@ -113,6 +154,7 @@ internal class LessonViewModel : ViewModel() {
         pause()
         recording?.cancel()
         player.value = null
+        scoredPlay.stop()
         mutableRecorder.value = null
         mutableMicTest.value = null
     }
@@ -190,6 +232,7 @@ internal class LessonViewModel : ViewModel() {
         val renamed = song.copy(title = title)
         customSongs.replace(song, renamed)
         savedSongs.rename(song.title, title)
+        bestScores.rename(song.title, title)
         open(renamed)
     }
 
@@ -198,10 +241,12 @@ internal class LessonViewModel : ViewModel() {
         close()
         customSongs.delete(song)
         savedSongs.forget(song)
+        bestScores.forget(song)
     }
 
     fun togglePlaying() {
         val player = player.value ?: return
+        if (player.state.value.isOver) restart()
         if (player.state.value.isPlaying) player.pause() else player.play()
     }
 
@@ -211,18 +256,31 @@ internal class LessonViewModel : ViewModel() {
 
     fun restart() {
         player.value?.restart()
+        startScoring()
     }
 
     fun toggleBell(bell: Bell) =
-        mutableHiddenBells.update { hidden -> if (bell in hidden) hidden - bell else hidden + bell }
+        changeNotes { mutableHiddenBells.update { hidden -> if (bell in hidden) hidden - bell else hidden + bell } }
 
     /** Keeps [speed] for the songs opened after this one too. */
     fun setSpeed(speed: Speed) {
-        savedSettings.update { it.copy(speed = speed) }
-        player.value?.setSpeed(speed)
+        if (speed == settings.value.speed) return
+        changeNotes {
+            savedSettings.update { it.copy(speed = speed) }
+            player.value?.setSpeed(speed)
+        }
     }
 
-    fun setNoteShare(noteShare: NoteShare) = savedSettings.update { it.copy(noteShare = noteShare) }
+    fun setNoteShare(noteShare: NoteShare) {
+        if (noteShare == settings.value.noteShare) return
+        changeNotes { savedSettings.update { it.copy(noteShare = noteShare) } }
+    }
+
+    /** Makes a [change] to how the song is played. A score has to be for one way of playing, so it starts over. */
+    private fun changeNotes(change: () -> Unit) {
+        change()
+        if (scoredPlay.performance.value != null) restart()
+    }
 
     fun setBellVolume(volume: Float) = savedSettings.update { it.copy(bellVolume = volume) }
 
@@ -230,7 +288,8 @@ internal class LessonViewModel : ViewModel() {
 
     private fun strike(bell: Bell) {
         val volume = settings.value.bellVolume
-        if (volume > 0) sounds?.strike(bell, volume)
+        val isSilent = scoredPlay.performance.value != null
+        if (volume > 0 && !isSilent) sounds?.strike(bell, volume)
     }
 
     private fun playBacking(hit: BackingHit) {

@@ -79,9 +79,10 @@ class BellEarTest {
     private fun hear(
         sound: FloatArray,
         octaves: Int = 1,
+        bells: Map<Bell, BellSound> = learn(octaves),
     ): List<HeardBell> {
         val heard = mutableListOf<HeardBell>()
-        val ear = BellEar(RATE, learn(octaves))
+        val ear = BellEar(RATE, bells)
         sound.pieces().forEach { ear.hear(it, heard::add) }
         return heard
     }
@@ -114,6 +115,13 @@ class BellEarTest {
 
     @Test
     fun hearsQuickNotes() = assertHeard(tune(gap = 0.3), hear(sound(tune(gap = 0.3))))
+
+    @Test
+    fun knowsSavedBellsAsWellAsNewOnes() {
+        val saved = learn().mapValues { (_, sound) -> parseBellSound(sound.toText()) }
+
+        assertHeard(tune(gap = 0.4), hear(sound(tune(gap = 0.4)), bells = saved))
+    }
 
     @Test
     fun hearsDoubleTapsWhileOtherBellsRing() {

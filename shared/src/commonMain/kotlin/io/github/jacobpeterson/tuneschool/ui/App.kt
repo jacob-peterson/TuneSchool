@@ -27,6 +27,7 @@ internal fun App(
     val recorder by lesson.recorder.collectAsStateWithLifecycle()
     val micTest by lesson.micTest.collectAsStateWithLifecycle()
     val songs by lesson.songs.collectAsStateWithLifecycle()
+    val bestScores by lesson.bestScores.byTitle.collectAsStateWithLifecycle()
     val popularTitles by lesson.popularTitles.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
@@ -45,6 +46,7 @@ internal fun App(
                 songs,
                 popularTitles,
                 lesson.savedSongs,
+                bestScores,
                 onPickSong = lesson::open,
                 onCreateSong = lesson::createSong,
                 onTestMic = lesson::testMic,

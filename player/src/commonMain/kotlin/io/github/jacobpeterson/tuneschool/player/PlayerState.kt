@@ -24,6 +24,9 @@ class PlayerState internal constructor(
 ) {
     val isPlaying: Boolean get() = clock.isRunning
 
+    /** Whether the song played to its end. */
+    val isOver: Boolean get() = !isPlaying && position() >= song.duration
+
     /** How far into the song playback is right now. Negative during the count-in, before the first note. */
     fun position(): Duration = clock.position()
 }

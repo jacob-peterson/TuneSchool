@@ -19,7 +19,7 @@ private val timeToFade = 2.seconds
 
 /** Learns the sound of each bell from a single ring, one bell after another. The [known] ones do not count again. */
 class BellLearner(
-    sampleRate: Int,
+    private val sampleRate: Int,
     private val known: () -> Collection<BellSound>,
 ) {
     private val meter = RiseMeter(sampleRate)
@@ -63,7 +63,7 @@ class BellLearner(
         val climbing = loudest
         if (climbing != null && rise.level <= climbing.level) {
             loudest = null
-            if (climbing.isNewBell()) ringing = RingingBell(climbing)
+            if (climbing.isNewBell()) ringing = RingingBell(climbing, sampleRate)
         } else if (climbing != null || rise.standsOut()) {
             loudest = rise
         }
@@ -76,8 +76,9 @@ class BellLearner(
 
 private class RingingBell(
     val strike: Rise,
+    sampleRate: Int,
 ) {
-    val sound = BellSound(strike)
+    val sound = BellSound(strike, sampleRate)
     var isConfirmed = false
 }
 
