@@ -62,6 +62,10 @@ internal class LessonViewModel : ViewModel() {
 
     /** Where a new song is being made, or null while none is. */
     val recorder: StateFlow<SongRecorder?> = mutableRecorder.asStateFlow()
+    private val mutableMicTest = MutableStateFlow<MicTest?>(null)
+
+    /** The open microphone test, or null while it is closed. */
+    val micTest: StateFlow<MicTest?> = mutableMicTest.asStateFlow()
     private val mutablePopularTitles = MutableStateFlow(emptyList<String>())
     val popularTitles: StateFlow<List<String>> = mutablePopularTitles.asStateFlow()
     val settings: StateFlow<LessonSettings> = savedSettings.current
@@ -110,11 +114,19 @@ internal class LessonViewModel : ViewModel() {
         recording?.cancel()
         player.value = null
         mutableRecorder.value = null
+        mutableMicTest.value = null
     }
 
     fun createSong() {
         close()
         mutableRecorder.value = SongRecorder()
+    }
+
+    /** Opens the microphone test, with the band behind a song ready to play but not its bells. */
+    fun testMic() {
+        close()
+        player.value = SongPlayer(Songs.twinkleTwinkle, viewModelScope, onBacking = ::playBacking, onStrike = {})
+        mutableMicTest.value = MicTest()
     }
 
     /** Strikes [bell] by hand, always loud enough to hear whatever the volume of the bells in songs. */

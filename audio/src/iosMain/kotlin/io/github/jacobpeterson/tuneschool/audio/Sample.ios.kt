@@ -5,6 +5,7 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryPlayAndRecord
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.Foundation.NSData
 import platform.Foundation.dataWithBytes
@@ -18,8 +19,7 @@ private class IosSample(
     private val player = AVAudioPlayer(data = wav.toNSData(), error = null)
 
     init {
-        // Without this category the ring switch would silence the app.
-        AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, error = null)
+        keepPlayingWhenSilenced()
         player.prepareToPlay()
     }
 
@@ -30,6 +30,15 @@ private class IosSample(
     }
 
     override fun close() = player.stop()
+}
+
+/** Without this the ring switch would silence the app. Listening does the same, and changing that would stop it. */
+@OptIn(ExperimentalForeignApi::class)
+private fun keepPlayingWhenSilenced() {
+    val session = AVAudioSession.sharedInstance()
+    if (session.category != AVAudioSessionCategoryPlayAndRecord) {
+        session.setCategory(AVAudioSessionCategoryPlayback, error = null)
+    }
 }
 
 @OptIn(ExperimentalForeignApi::class)

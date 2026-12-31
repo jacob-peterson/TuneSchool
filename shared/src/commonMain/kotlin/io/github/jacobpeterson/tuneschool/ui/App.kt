@@ -25,6 +25,7 @@ internal fun App(
 ) = TuneSchoolTheme {
     val state by lesson.state.collectAsStateWithLifecycle()
     val recorder by lesson.recorder.collectAsStateWithLifecycle()
+    val micTest by lesson.micTest.collectAsStateWithLifecycle()
     val songs by lesson.songs.collectAsStateWithLifecycle()
     val popularTitles by lesson.popularTitles.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
@@ -37,7 +38,7 @@ internal fun App(
         if (recorder?.state?.value?.hasFinishedTake == true) isLeavingRecording = true else lesson.close()
     }
     SlidingScreens(
-        isDetailOpen = state != null || recorder != null,
+        isDetailOpen = state != null || recorder != null || micTest != null,
         onCloseDetail = goBack,
         list = {
             HomeScreen(
@@ -46,6 +47,7 @@ internal fun App(
                 lesson.savedSongs,
                 onPickSong = lesson::open,
                 onCreateSong = lesson::createSong,
+                onTestMic = lesson::testMic,
                 search,
                 choices,
                 onChoicesChange = { choices = it },
@@ -53,7 +55,8 @@ internal fun App(
             )
         },
         detail = {
-            when (val shown = lastOf(recorder ?: state)) {
+            when (val shown = lastOf(micTest ?: recorder ?: state)) {
+                is MicTest -> MicTestScreen(shown, lesson, goBack)
                 is SongRecorder -> CreatorScreen(shown, lesson, goBack)
                 is PlayerState -> LessonScreen(shown, lesson, isOnTv)
             }

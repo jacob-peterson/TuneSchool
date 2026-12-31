@@ -61,6 +61,7 @@ private val HeaderAction.symbol: String
             HeaderAction.Delete -> "trash"
             HeaderAction.Done -> "checkmark"
             HeaderAction.Filter -> "line.3.horizontal.decrease"
+            HeaderAction.Microphone -> "mic"
             HeaderAction.Add -> "plus"
         }
 

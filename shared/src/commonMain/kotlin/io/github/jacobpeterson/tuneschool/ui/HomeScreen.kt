@@ -70,6 +70,7 @@ internal fun HomeScreen(
     savedSongs: SavedSongs,
     onPickSong: (Song) -> Unit,
     onCreateSong: () -> Unit,
+    onTestMic: () -> Unit,
     search: TextFieldState,
     choices: SongChoices,
     onChoicesChange: (SongChoices) -> Unit,
@@ -116,6 +117,7 @@ internal fun HomeScreen(
                 hasChoices = !choices.isDefault,
                 onChoose = { isChoosing = true },
                 onCreateSong,
+                onTestMic,
                 songsLayer,
                 collapsedBy,
             )

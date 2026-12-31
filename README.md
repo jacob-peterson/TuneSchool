@@ -20,10 +20,13 @@ dragon, from easiest to hardest.
 A button beside the search sorts and filters the songs.
 The plus button opens a screen to tap the bells, record a tune and save it
 under My Songs, with a backing made to fit. Beginners can start
-with a quarter, half or three quarters of the notes. Every song is bundled, so
+with a quarter, half or three quarters of the notes.
+The microphone button opens a test that learns the sound of your own bells and
+shows each one it hears. The sound never leaves the device. Every song is bundled, so
 the app works offline.
 
-Planned next: more songs.
+Planned next: a mode that listens to your bells and scores a song with up to
+three stars, and more songs.
 
 ## Modules
 
@@ -31,7 +34,7 @@ Planned next: more songs.
 | --- | --- |
 | `model` | The bells, notes and songs, and the notation songs are written in. Pure Kotlin. |
 | `player` | Playback: the song clock, when each bell is due, and where falling notes are. Pure Kotlin, no UI. |
-| `audio` | Makes the bell, string and drum sounds and plays them on each platform. |
+| `audio` | Makes the bell, string and drum sounds and plays them on each platform. Hears real bells through the microphone. |
 | `shared` | The Compose Multiplatform UI for phone and TV, and its ViewModel. |
 | `androidApp`, `iosApp` | Thin platform shells that host the shared UI. |
 | `build-logic` | The Gradle convention plugin every Kotlin Multiplatform module applies. |

@@ -63,6 +63,7 @@ internal fun HomeToolbar(
     hasChoices: Boolean,
     onChoose: () -> Unit,
     onCreateSong: () -> Unit,
+    onTestMic: () -> Unit,
     behind: GraphicsLayer,
     collapsedBy: () -> Int,
 ) = Column(
@@ -72,7 +73,7 @@ internal fun HomeToolbar(
         .offset { IntOffset(0, -collapsedBy()) }
         .keepTouches(),
 ) {
-    TitleRow(onCreateSong, collapsedBy)
+    TitleRow(onCreateSong, onTestMic, collapsedBy)
     SearchRow(search, hasChoices, onChoose)
 }
 
@@ -82,6 +83,7 @@ private fun Modifier.keepTouches() = pointerInput(Unit) {}
 @Composable
 private fun TitleRow(
     onCreateSong: () -> Unit,
+    onTestMic: () -> Unit,
     collapsedBy: () -> Int,
 ) {
     val fadeDistance = with(LocalDensity.current) { FadeDistance.toPx() }
@@ -90,6 +92,7 @@ private fun TitleRow(
     }
     Row(
         Modifier.height(titleRowHeight()).padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -97,7 +100,10 @@ private fun TitleRow(
             Modifier.weight(1f).graphicsLayer { alpha = opacity }.semantics { heading() },
             style = MaterialTheme.typography.headlineLarge,
         )
-        if (opacity > 0f) HeaderButton(HeaderAction.Add, "Create a song", onCreateSong, opacity = opacity)
+        if (opacity > 0f) {
+            HeaderButton(HeaderAction.Microphone, "Test the microphone", onTestMic, opacity = opacity)
+            HeaderButton(HeaderAction.Add, "Create a song", onCreateSong, opacity = opacity)
+        }
     }
 }
 

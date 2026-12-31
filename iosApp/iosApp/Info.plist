@@ -5,6 +5,8 @@
 	<!-- Compose needs this to draw at 120 Hz on ProMotion screens, and checks for it at launch. -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>TuneSchool listens for your bells to tell which ones you ring. The sound never leaves your device.</string>
 	<!-- The TV is a second scene, which iOS only connects for apps that support more than one. -->
 	<key>UIApplicationSceneManifest</key>
 	<dict>

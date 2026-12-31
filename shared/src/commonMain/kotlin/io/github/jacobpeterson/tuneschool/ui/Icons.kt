@@ -26,6 +26,9 @@ private const val MORE =
     "M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z M12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z " +
         "M12 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
 private const val FILTER = "M10 18h4v-2h-4v2z M3 6v2h18V6H3z M6 13h12v-2H6v2z"
+private const val MICROPHONE =
+    "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z " +
+        "M17.3 11c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"
 private const val SETTINGS =
     "M19.14 12.94c.04-.3 .06-.61 .06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14 .23-.41 .12-.61l-1.92-3.32" +
         "c-.12-.22-.37-.29-.59-.22l-2.39 .96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84" +
@@ -52,6 +55,7 @@ internal object Icons {
     val Delete = icon(DELETE)
     val More = icon(MORE)
     val Filter = icon(FILTER)
+    val Microphone = icon(MICROPHONE)
     val Settings = icon(SETTINGS)
 }
 

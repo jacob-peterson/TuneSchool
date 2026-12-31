@@ -17,6 +17,7 @@ internal enum class HeaderAction(
     Delete(Icons.Delete),
     Done(Icons.Check),
     Filter(Icons.Filter),
+    Microphone(Icons.Microphone),
     Add(Icons.Add, isMain = true),
 }
 
