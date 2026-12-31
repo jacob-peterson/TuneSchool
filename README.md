@@ -27,10 +27,11 @@ Everyone who plays can have a profile with a name and an animal. Each keeps its 
 stars, scores, favorites, recent songs and settings, all on the device. The songs under
 My Songs and the sound of the bells are shared.
 
-Picking a song asks how to play it. In Practice the app plays the bells. In Perform
-the app's bells are silent, and it listens to yours through the microphone. It
-learns the sound of each bell the first time. Good timing and long streaks earn
-more points, and so do harder songs. A performance is always the whole song,
+Picking a song asks how to play it. In Practice the app plays the bells, and
+a slider and 5-second buttons go to any point in the song. In Perform the app's
+bells are silent, and it listens to yours through the microphone. It learns the
+sound of each bell the first time. Good timing and long streaks earn more points,
+and so do harder songs. A performance is always the whole song,
 without pausing. Easy plays at 60% speed, Medium at 80% and Hard at full speed.
 Each earns up to three stars: green for Easy, yellow for Medium and red for Hard.
 The card shows the most stars earned, from the hardest level that earned that many.

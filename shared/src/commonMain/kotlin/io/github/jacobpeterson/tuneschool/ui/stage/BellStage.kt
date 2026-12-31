@@ -117,8 +117,9 @@ private fun Stage(
     }
 }
 
+/** Where the song is right now, kept up to date on every frame while it plays. */
 @Composable
-private fun playbackPosition(state: PlayerState): State<Duration> =
+internal fun playbackPosition(state: PlayerState): State<Duration> =
     produceState(state.position(), state) {
         value = state.position()
         while (state.isPlaying) {

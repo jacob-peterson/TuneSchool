@@ -101,6 +101,16 @@ internal fun LessonScreen(
         )
     }
 
+    val scrubber: @Composable () -> Unit = {
+        if (mode == PlayMode.Practice) {
+            Scrubber(
+                state,
+                onScrub = lesson::scrubTo,
+                onStopScrubbing = lesson::stopScrubbing,
+                onJump = lesson::jumpBy,
+            )
+        }
+    }
     val player: @Composable ColumnScope.(isLandscape: Boolean) -> Unit = { isLandscape ->
         if (isLandscape) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -119,8 +129,10 @@ internal fun LessonScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) { controls() }
             }
+            scrubber()
         } else {
             stage(Modifier.weight(1f).fillMaxWidth())
+            scrubber()
             Row(
                 Modifier.padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(24.dp),

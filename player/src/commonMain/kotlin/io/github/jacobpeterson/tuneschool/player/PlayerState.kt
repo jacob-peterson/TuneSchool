@@ -20,6 +20,8 @@ data class Speed(
 class PlayerState internal constructor(
     val song: Song,
     val speed: Speed,
+    /** Where the count-in begins, which is negative if the first note comes too soon to see it fall. */
+    val start: Duration,
     internal val clock: PlaybackClock,
 ) {
     val isPlaying: Boolean get() = clock.isRunning

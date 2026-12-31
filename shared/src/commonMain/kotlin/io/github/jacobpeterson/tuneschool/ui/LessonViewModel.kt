@@ -90,6 +90,8 @@ internal class LessonViewModel : ViewModel() {
     /** Whether it is clear who is playing. With more than one profile, the app asks each time it starts. */
     val isProfileChosen: StateFlow<Boolean> = mutableIsProfileChosen.asStateFlow()
 
+    private var playsAfterScrubbing = false
+
     private val mutableHiddenBells = MutableStateFlow(emptySet<Bell>())
 
     /** Bells whose notes do not fall in the open song. They still sound, so the tune stays whole. */
@@ -272,8 +274,30 @@ internal class LessonViewModel : ViewModel() {
         if (player.state.value.isPlaying) pause() else player.play()
     }
 
+    fun jumpBy(time: Duration) {
+        player.value?.let { it.jumpTo(it.state.value.position() + time) }
+    }
+
+    /** Holds the song still at [position] until [stopScrubbing]. */
+    fun scrubTo(position: Duration) {
+        val player = player.value ?: return
+        if (player.state.value.isPlaying) {
+            player.pause()
+            playsAfterScrubbing = true
+        }
+        player.jumpTo(position)
+    }
+
+    /** Carries on from there if the song was playing before. */
+    fun stopScrubbing() {
+        val player = player.value ?: return
+        if (playsAfterScrubbing && !player.state.value.isOver) player.play()
+        playsAfterScrubbing = false
+    }
+
     /** Stops the song where it is. A performance cannot carry on from there, so it goes back to the start. */
     fun pause() {
+        playsAfterScrubbing = false
         val player = player.value?.takeIf { it.state.value.isPlaying } ?: return
         if (mode.value is PlayMode.Perform) restart() else player.pause()
     }

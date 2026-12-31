@@ -53,6 +53,13 @@ class SongPlayer(
         stopAt(-countIn)
     }
 
+    /** Goes to [position], or as near as the song has, and carries on from there if it was playing. */
+    fun jumpTo(position: Duration) {
+        val target = position.coerceIn(-countIn, end)
+        nextCue = cues.count { it.time < target }
+        if (state.value.isPlaying) run(from = target, speed = state.value.speed) else stopAt(target)
+    }
+
     fun setSpeed(speed: Speed) {
         val current = state.value
         if (current.isPlaying) {
@@ -93,7 +100,7 @@ class SongPlayer(
     ) {
         performance?.cancel()
         val clock = PlaybackClock(from, timeSource.markNow(), speed.factor)
-        mutableState.value = PlayerState(song, speed, clock)
+        mutableState.value = PlayerState(song, speed, -countIn, clock)
         performance =
             scope.launch {
                 while (nextCue < cues.size) {
@@ -115,7 +122,7 @@ class SongPlayer(
     private fun pausedAt(
         position: Duration,
         speed: Speed,
-    ) = PlayerState(song, speed, PlaybackClock(position, runningSince = null, speed = speed.factor))
+    ) = PlayerState(song, speed, -countIn, PlaybackClock(position, runningSince = null, speed = speed.factor))
 
     private class Cue(
         val time: Duration,

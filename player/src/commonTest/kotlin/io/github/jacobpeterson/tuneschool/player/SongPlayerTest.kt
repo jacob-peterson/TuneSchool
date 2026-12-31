@@ -126,6 +126,52 @@ class SongPlayerTest {
         }
 
     @Test
+    fun jumpingAheadSkipsTheBellsBetween() =
+        runTest {
+            val player = player()
+            player.play()
+            pass(FallTime)
+
+            player.jumpTo(2.seconds)
+            assertTrue(player.state.value.isPlaying)
+            pass(500.milliseconds)
+
+            assertEquals(2500.milliseconds, player.state.value.position())
+            assertEquals(listOf(Bell.LowC, Bell.E), struck)
+        }
+
+    @Test
+    fun jumpingBackPlaysTheBellsAgain() =
+        runTest {
+            val player = player()
+            player.play()
+            pass(FallTime + 1.seconds)
+
+            player.jumpTo((-1).seconds)
+            pass(2.seconds)
+
+            assertEquals(listOf(Bell.LowC, Bell.D, Bell.LowC, Bell.D), struck)
+        }
+
+    @Test
+    fun jumpingWhilePausedStaysPausedWithinTheSong() =
+        runTest {
+            val player = player()
+
+            player.jumpTo(1.seconds)
+            pass(5.seconds)
+            assertFalse(player.state.value.isPlaying)
+            assertEquals(1.seconds, player.state.value.position())
+            assertTrue(struck.isEmpty())
+
+            player.jumpTo(-FallTime * 2)
+            assertEquals(player.state.value.start, player.state.value.position())
+            player.jumpTo(song.duration * 2)
+            assertEquals(song.duration, player.state.value.position())
+            assertTrue(player.state.value.isOver)
+        }
+
+    @Test
     fun changingSpeedKeepsThePlaceInTheSong() =
         runTest {
             val player = player()
