@@ -83,7 +83,7 @@ class BellEarTest {
     ): List<HeardBell> {
         val heard = mutableListOf<HeardBell>()
         val ear = BellEar(RATE, bells)
-        sound.pieces().forEach { ear.hear(it, heard::add) }
+        sound.pieces().forEach { ear.hear(it) { bell -> if (bell.isSure) heard += bell } }
         return heard
     }
 

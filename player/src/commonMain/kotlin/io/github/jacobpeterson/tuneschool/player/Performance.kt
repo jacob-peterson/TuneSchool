@@ -7,6 +7,7 @@ import io.github.jacobpeterson.tuneschool.model.difficulty
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /** How well a note was played, and how much of its points that earns. */
 enum class Timing(
@@ -23,11 +24,17 @@ private const val POINTS = 10_000
 private const val EXTRA_PER_LEVEL = 0.25
 private const val POINTS_ROUNDED_TO = 10
 
-private val perfectReach = 120.milliseconds
+private val perfectReach = 150.milliseconds
 private val goodReach = 280.milliseconds
 
 /** Speakers, a microphone or a TV can delay every strike by up to about this much. */
 private val longestDelay = 250.milliseconds
+
+/** Many people ring a little before the time, and steadily so. */
+private val longestHeadStart = 150.milliseconds
+
+/** A bell that is heard again this soon, without a note for it, is most likely still ringing. */
+private val timeToRingOn = 1.seconds
 private const val STRIKES_TO_KNOW_DELAY = 3
 
 /** A strike shows up a while after it happened, so a note only counts as missed this long after its time. */
@@ -42,30 +49,41 @@ data class Performance(
     private val lateness: Map<Int, Duration> = emptyMap(),
     private val strays: List<Strike> = emptyList(),
 ) {
-    /** How late strikes tend to be, which is more likely to come from the equipment than from the player. */
+    /** How late strikes tend to be, which is forgiven when it is steady. */
     private val delay: Duration =
         if (lateness.size < STRIKES_TO_KNOW_DELAY) {
             Duration.ZERO
         } else {
-            lateness.values.sorted()[lateness.size / 2].coerceIn(Duration.ZERO, longestDelay)
+            lateness.values.sorted()[lateness.size / 2].coerceIn(-longestHeadStart, longestDelay)
         }
 
-    /** Counts a [strike] for the nearest note of its bell, if there is one close enough that was not played yet. */
-    fun strike(strike: Strike): Performance {
-        val heard = copy(strikes = strikes + strike)
+    /**
+     * Counts a [strike] for the nearest note of its bell, if there is one close enough.
+     *
+     * A closer strike takes over a note from one before. One that is not sure only counts right on time.
+     */
+    fun strike(
+        strike: Strike,
+        isSure: Boolean = true,
+    ): Performance {
         val struckAt = strike.at - delay * speed.factor
-        val nearest =
+        val reach = if (isSure) goodReach else perfectReach
+        val note =
             notes.indices
-                .filter { notes[it].bell == strike.bell && it !in lateness }
-                .minByOrNull { (struckAt - notes[it].start).absoluteValue }
-                ?.takeIf { (struckAt - notes[it].start).absoluteValue <= goodReach * speed.factor }
+                .filter { notes[it].bell == strike.bell && distance(it, struckAt) <= reach }
+                .filter { lateness[it]?.let { late -> distance(it, struckAt) < (late - delay).absoluteValue } ?: true }
+                .minByOrNull { distance(it, struckAt) }
+        val heard = copy(strikes = strikes + strike)
         return when {
-            nearest != null -> {
-                val late = (strike.at - notes[nearest].start) / speed.factor
-                heard.copy(lateness = lateness + (nearest to late))
+            note != null -> {
+                heard.copy(lateness = lateness + (note to (strike.at - notes[note].start) / speed.factor))
             }
 
-            isDuringNotes(struckAt) -> {
+            !isSure -> {
+                this
+            }
+
+            isDuringNotes(struckAt) && !isRingingOn(strike) -> {
                 heard.copy(strays = strays + strike.copy(at = struckAt))
             }
 
@@ -74,6 +92,15 @@ data class Performance(
             }
         }
     }
+
+    /** The real time between a note and [time] in the song. */
+    private fun distance(
+        note: Int,
+        time: Duration,
+    ) = (time - notes[note].start).absoluteValue / speed.factor
+
+    private fun isRingingOn(strike: Strike) =
+        strikes.any { it.bell == strike.bell && strike.at - it.at < timeToRingOn * speed.factor }
 
     private fun isDuringNotes(time: Duration) =
         notes.isNotEmpty() && time in notes.first().start - goodReach..notes.last().start + goodReach

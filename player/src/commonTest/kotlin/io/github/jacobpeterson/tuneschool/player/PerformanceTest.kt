@@ -55,15 +55,17 @@ class PerformanceTest {
 
     @Test
     fun aSlowerSongAllowsAsMuchRealTime() {
-        assertEquals(Timing.Perfect, timingWhen(100.milliseconds))
-        assertEquals(Timing.Good, timingWhen(100.milliseconds, Speed(50)))
+        assertEquals(Timing.Perfect, timingWhen(140.milliseconds))
+        assertEquals(Timing.Good, timingWhen(140.milliseconds, Speed(50)))
     }
 
     @Test
-    fun aSteadyDelayDoesNotCount() {
+    fun ringingSteadilyLateOrEarlyDoesNotCount() {
         for (speed in listOf(Speed(50), Speed.Full)) {
-            val score = perform(speed, late = 200.milliseconds * speed.factor).finalScore()
-            assertEquals(setOf(Timing.Perfect), score.timings.toSet())
+            for (late in listOf(240, 200, -140)) {
+                val score = perform(speed, late = late.milliseconds * speed.factor).finalScore()
+                assertEquals(setOf(Timing.Perfect), score.timings.toSet())
+            }
         }
     }
 
@@ -110,6 +112,34 @@ class PerformanceTest {
     @Test
     fun ringingBeforeTheFirstNoteIsFine() =
         assertEquals(perform().finalScore(), perform().strike(Strike(Bell.B, (-2).seconds)).finalScore())
+
+    @Test
+    fun aCloserStrikeTakesOverANote() {
+        val early = Performance(song, song.notes, Speed.Full).strike(Strike(Bell.E, 1.75.seconds))
+        assertEquals(Timing.Good, early.finalScore().timings[2])
+
+        assertEquals(Timing.Perfect, early.strike(Strike(Bell.E, 2.seconds)).finalScore().timings[2])
+    }
+
+    @Test
+    fun aBellThatRingsOnDoesNotEndTheStreak() =
+        assertEquals(
+            perform().finalScore(),
+            song.notes
+                .fold(Performance(song, song.notes, Speed.Full)) { soFar, note ->
+                    val struck = soFar.strike(Strike(note.bell, note.start))
+                    struck.strike(Strike(note.bell, note.start + 400.milliseconds))
+                }.finalScore(),
+        )
+
+    @Test
+    fun anUnsureStrikeOnlyCountsRightOnTime() {
+        val silent = Performance(song, song.notes, Speed.Full)
+
+        assertEquals(Timing.Perfect, silent.strike(Strike(Bell.D, 1.1.seconds), isSure = false).finalScore().timings[1])
+        assertEquals(silent, silent.strike(Strike(Bell.D, 1.2.seconds), isSure = false))
+        assertEquals(silent, silent.strike(Strike(Bell.B, 1.seconds), isSure = false))
+    }
 
     @Test
     fun oneStrikeCountsForOnlyOneNote() {

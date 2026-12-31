@@ -134,7 +134,7 @@ internal class LessonViewModel : ViewModel() {
         heard: HeardBell,
         ago: Duration,
     ) {
-        state.value?.let { scoredPlay.hear(heard.bell, ago, it) }
+        state.value?.let { scoredPlay.hear(heard, ago, it) }
     }
 
     private fun playerOf(

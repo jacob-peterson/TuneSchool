@@ -71,12 +71,13 @@ class WaveringBellTest {
     private fun hear(
         lesson: FloatArray,
         sound: FloatArray,
+        withHints: Boolean = false,
     ): List<Double> {
         val learned = mutableListOf<BellSound>()
         BellLearner(RATE, known = { learned }).hear(lesson, learned::add)
         val heard = mutableListOf<Double>()
         BellEar(RATE, mapOf(Bell.G to learned.first())).hear(sound) {
-            heard += it.at.inWholeMilliseconds / 1000.0 - STRUCK_AT
+            if (it.isSure || withHints) heard += it.at.inWholeMilliseconds / 1000.0 - STRUCK_AT
         }
         return heard
     }
@@ -132,16 +133,36 @@ class WaveringBellTest {
         }
     }
 
+    @Test
+    fun theSecondRingIsAtLeastHintedAt() {
+        val missed =
+            (1..BELLS).count {
+                val gap = random.nextDouble(0.2, 1.5)
+                val heard = doubleTap(bell(RICHNESSES.random(random)), gap, withHints = true)
+                heard.none { abs(it - gap) < 0.06 }
+            }
+
+        assertTrue(missed <= BELLS / 30, "$missed missed")
+    }
+
     private fun isDoubleTapHeard(
         bell: (Double, Double) -> Double,
         gaps: Pair<Double, Double>,
     ): Boolean {
         val gap = random.nextDouble(gaps.first, gaps.second)
+        val heard = doubleTap(bell, gap)
+        return heard.size == 2 && abs(heard.last() - gap) < 0.05
+    }
+
+    private fun doubleTap(
+        bell: (Double, Double) -> Double,
+        gap: Double,
+        withHints: Boolean = false,
+    ): List<Double> {
         val volume = random.nextDouble(0.65, 1.4)
         val left = random.nextDouble(0.3, 0.9)
         val twice =
             record { time -> bell(time, TURN) * (if (time < gap) 1.0 else left) + volume * bell(time - gap, -TURN) }
-        val heard = hear(record { bell(it, 0.0) }, twice)
-        return heard.size == 2 && abs(heard.last() - gap) < 0.05
+        return hear(record { bell(it, 0.0) }, twice, withHints)
     }
 }

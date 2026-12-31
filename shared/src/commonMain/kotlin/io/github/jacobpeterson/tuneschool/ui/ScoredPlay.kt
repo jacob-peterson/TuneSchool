@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import io.github.jacobpeterson.tuneschool.audio.HeardBell
 import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Strike
 import io.github.jacobpeterson.tuneschool.player.Performance
@@ -46,15 +47,15 @@ internal class ScoredPlay(
         mutableResult.value = null
     }
 
-    /** Counts a [bell] struck a while [ago] in real time. */
+    /** Counts a bell [heard] a while [ago] in real time. */
     fun hear(
-        bell: Bell,
+        heard: HeardBell,
         ago: Duration,
         playing: PlayerState,
     ) {
         if (!playing.isPlaying) return
-        val strike = Strike(bell, playing.position() - ago * playing.speed.factor)
-        mutablePerformance.update { it?.strike(strike) }
+        val strike = Strike(heard.bell, playing.position() - ago * playing.speed.factor)
+        mutablePerformance.update { it?.strike(strike, heard.isSure) }
     }
 
     fun finish() {

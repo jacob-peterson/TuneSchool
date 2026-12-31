@@ -39,7 +39,7 @@ internal fun MicTestScreen(
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             ScreenHeader("Microphone test", onBack)
-            HearingBells(lesson.tableBells, onHear = { heard, _ -> test.show(heard) }) {
+            HearingBells(lesson.tableBells, onHear = { heard, _ -> if (heard.isSure) test.show(heard) }) {
                 Hearing(
                     state,
                     test,

@@ -7,6 +7,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val QUIETEST_RING = 0.002f
 private const val LEAST_LIKENESS = 0.7f
 private const val LEAST_JOLT = 0.38f
+private const val LEAST_JOLT_OF_HINT = 0.2f
 private const val LEAST_SHARE = 0.6f
 private const val LEAST_SHARE_OF_LOUDEST = 0.4f
 
@@ -16,11 +17,16 @@ private val shortestGap = 80.milliseconds
 /** The strike of one bell can shake the sound of the others for this long. */
 private val timeToSettle = 110.milliseconds
 
-/** A [bell] heard [at] a time since listening began. The [likeness] goes up to 1 for exactly the sound it learned. */
+/**
+ * A [bell] heard [at] a time since listening began. The [likeness] goes up to 1 for exactly the sound it learned.
+ *
+ * One that is not sure may be the bell ringing on, so it only means something when that bell was expected.
+ */
 data class HeardBell(
     val bell: Bell,
     val at: Duration,
     val likeness: Float,
+    val isSure: Boolean = true,
 )
 
 /** Hears which of the bells it knows the [sounds] of are struck. */
@@ -43,6 +49,18 @@ class BellEar(
             lastStrike = it.at
             onHear(it)
         }
+        hints(rise).forEach(onHear)
+    }
+
+    /** Bells that may have been struck again, too faintly to be sure. */
+    private fun hints(rise: Rise): List<HeardBell> {
+        val loudest = listeners.maxOfOrNull { it.sound.levelAfter(rise) } ?: return emptyList()
+        return listeners
+            .filter {
+                it.sound.levelAfter(
+                    rise,
+                ) >= loudest * LEAST_SHARE_OF_LOUDEST
+            }.mapNotNull { it.hint(rise) }
     }
 
     /**
@@ -100,10 +118,20 @@ private class BellListener(
         return HeardBell(bell, top.at, sound.likenessTo(top))
     }
 
-    fun isJolted(rise: Rise): Boolean {
+    fun isJolted(
+        rise: Rise,
+        leastShare: Float = LEAST_JOLT,
+    ): Boolean {
         val earliest = (lastStrike ?: return false) + shortestGap
-        return (jolt?.share ?: 0f) >= LEAST_JOLT && joltedAt >= earliest && sound.levelAfter(rise) > QUIETEST_RING
+        return (jolt?.share ?: 0f) >= leastShare && joltedAt >= earliest && sound.levelAfter(rise) > QUIETEST_RING
     }
+
+    fun hint(rise: Rise): HeardBell? =
+        if (isJolted(rise, LEAST_JOLT_OF_HINT)) {
+            HeardBell(bell, joltedAt, sound.shareAfter(rise), isSure = false)
+        } else {
+            null
+        }
 
     fun roseWithJolt() = lastRise?.let { (joltedAt - it).absoluteValue < shortestGap } ?: false
 
