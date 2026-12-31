@@ -1,39 +1,16 @@
 package io.github.jacobpeterson.tuneschool.audio
 
 private const val FAINTEST_PITCH = 0.05f
-
-/** How far apart moments have to be to share no sound. */
-private const val MOMENTS_APART = 2
+private const val MAIN_PITCHES = 4
+private const val FAINTEST_MAIN_PITCH = 0.15f
 
 /** What one real bell sounds like, to know it by when it rings again. */
 class BellSound internal constructor(
     rise: Rise,
 ) {
-    /** The most that this bell has swelled by itself while it rang on, as [regrowth] measures it. */
-    internal var waver = 0f
-        private set
-
     private val spectrum = FloatArray(rise.spectrum.size) { rise.spectrum[it] / rise.level }
-    private val moment = rise.moments.last()
 
-    /**
-     * How much of [rise] came in a single moment, up to 1 for all of it.
-     *
-     * A strike is as good as instant, but a bell that wavers takes a while to swell.
-     */
-    internal fun suddenness(rise: Rise): Float {
-        val levels = rise.moments.map { moment dot it }
-        val leap = levels.zip(levels.drop(MOMENTS_APART)) { before, after -> after - before }.max()
-        return leap / (levels.max() - levels.min())
-    }
-
-    /** Follows the bell as it rings on from [strike] through [rise]. */
-    internal fun ringOn(
-        strike: Rise,
-        rise: Rise,
-    ) {
-        waver = maxOf(waver, regrowth(rise, strike))
-    }
+    internal val mainPitches = rise.mainPitches()
 
     /** How much of all that sounds at the end of [rise] is at the pitches of this bell, whichever faded first. */
     internal fun shareAfter(rise: Rise): Float = shareOf(rise.after)
@@ -48,27 +25,8 @@ class BellSound internal constructor(
     /** How loud a new strike of this bell could be in [rise]. */
     internal fun levelIn(rise: Rise): Float = spectrum dot rise.news
 
-    /**
-     * How much of what is left of [earlier] at the pitches of this bell [rise] adds again. A strike as hard is about 1.
-     *
-     * A strike brings every pitch back at once. As a bell rings on, they waver one by one.
-     */
-    internal fun regrowth(
-        rise: Rise,
-        earlier: Rise,
-    ): Float {
-        val earlierLevel = spectrum dot earlier.spectrum
-        val faintest = spectrum.max() * FAINTEST_PITCH
-        var before = 0f
-        var again = 0f
-        for (i in spectrum.indices) {
-            if (spectrum[i] < faintest) continue
-            val added = spectrum[i] * earlierLevel
-            before += added
-            again += minOf(added, rise.spectrum[i])
-        }
-        return again / (before * earlier.shareLeftAt(rise.at))
-    }
+    /** How loud this bell still is at the end of [rise]. */
+    internal fun levelAfter(rise: Rise): Float = spectrum dot rise.after
 
     /**
      * How alike this bell and the whole [rise] are, up to 1 for the same sound at any volume.
@@ -85,4 +43,26 @@ class BellSound internal constructor(
             }
         return (expected dot rise.spectrum) / (expected.magnitude * rise.level)
     }
+}
+
+/** One pitch that turns through [radiansPerSample] and is this loud when the whole bell is 1. */
+internal class Pitch(
+    val radiansPerSample: Double,
+    val level: Float,
+)
+
+private fun Rise.mainPitches(): List<Pitch> {
+    val faintest = spectrum.max() * FAINTEST_MAIN_PITCH
+    return (1 until spectrum.lastIndex)
+        .filter { spectrum[it] >= maxOf(faintest, spectrum[it - 1]) && spectrum[it] > spectrum[it + 1] }
+        .sortedByDescending { spectrum[it] }
+        .take(MAIN_PITCHES)
+        .map { Pitch(radiansPerSample = (lowestBin + spectrum.topNear(it)) * radiansPerBin, spectrum[it] / level) }
+}
+
+/** Where a peak at [i] really tops out, which can be between two places. */
+private fun FloatArray.topNear(i: Int): Double {
+    val lower = this[i - 1]
+    val higher = this[i + 1]
+    return i + (higher - lower) / (2.0 * (2 * this[i] - higher - lower))
 }

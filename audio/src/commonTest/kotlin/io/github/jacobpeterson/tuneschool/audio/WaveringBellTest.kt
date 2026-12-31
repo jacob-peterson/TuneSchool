@@ -15,7 +15,7 @@ private const val RATE = 48_000
 private const val BELLS = 60
 
 /** How differently a bell can throb from one ring to the next. */
-private const val TURN = 1.0
+private const val TURN = 0.3
 private const val STRUCK_AT = 1.0
 
 /** From a bell with several pitches to one with a single pitch. */
@@ -56,13 +56,7 @@ class WaveringBellTest {
                 listOf(1.0, 0.7 * richness, 0.4 * richness),
             ) { ratio, level -> Partial(pitch * ratio, level, ratio) }
         return { time, turn ->
-            if (time <
-                0
-            ) {
-                0.0
-            } else {
-                0.2 * min(1.0, time / attack) * partials.sumOf { it.at(time, turn) }
-            }
+            if (time < 0) 0.0 else 0.2 * min(1.0, time / attack) * partials.sumOf { it.at(time, turn) }
         }
     }
 
@@ -97,7 +91,7 @@ class WaveringBellTest {
                     hear(record { bell(it, 0.0) }, record { bell(it, turn) }).size
                 }
 
-            assertTrue(timesHeard.count { it != 1 } <= BELLS / 10, "$richness: $timesHeard")
+            assertTrue(timesHeard.count { it != 1 } <= BELLS / 20, "$richness: $timesHeard")
         }
     }
 
@@ -117,19 +111,37 @@ class WaveringBellTest {
     }
 
     @Test
-    fun aSecondRingIsHeardToo() {
-        for (richness in RICHNESSES) {
-            val missed = (1..BELLS).count { isSecondRingMissed(bell(richness)) }
+    fun aBounceOfTheClapperIsNotAnotherRing() {
+        val wrong =
+            (1..BELLS).count {
+                val bell = bell(RICHNESSES.random(random))
+                val gap = random.nextDouble(0.03, 0.1)
+                val volume = random.nextDouble(0.1, 0.3)
+                hear(record { bell(it, 0.0) }, record { bell(it, TURN) + volume * bell(it - gap, -TURN) }).size != 1
+            }
 
-            assertTrue(missed <= BELLS / 4, "$richness: $missed missed")
+        assertTrue(wrong <= BELLS / 20, "$wrong wrong")
+    }
+
+    @Test
+    fun bothRingsOfADoubleTapAreHeard() {
+        for (gaps in listOf(0.13 to 0.2, 0.2 to 0.35, 0.35 to 1.5)) {
+            val wrong = (1..BELLS).count { !isDoubleTapHeard(bell(RICHNESSES.random(random)), gaps) }
+
+            assertTrue(wrong <= BELLS / 5, "$gaps: $wrong wrong")
         }
     }
 
-    private fun isSecondRingMissed(bell: (Double, Double) -> Double): Boolean {
-        val gap = random.nextDouble(0.3, 1.5)
-        val volume = random.nextDouble(0.65, 1.5)
+    private fun isDoubleTapHeard(
+        bell: (Double, Double) -> Double,
+        gaps: Pair<Double, Double>,
+    ): Boolean {
+        val gap = random.nextDouble(gaps.first, gaps.second)
+        val volume = random.nextDouble(0.65, 1.4)
+        val left = random.nextDouble(0.3, 0.9)
         val twice =
-            record { time -> bell(time, TURN) * (if (time < gap) 1.0 else 0.4) + volume * bell(time - gap, -TURN) }
-        return hear(record { bell(it, 0.0) }, twice).none { abs(it - gap) < 0.06 }
+            record { time -> bell(time, TURN) * (if (time < gap) 1.0 else left) + volume * bell(time - gap, -TURN) }
+        val heard = hear(record { bell(it, 0.0) }, twice)
+        return heard.size == 2 && abs(heard.last() - gap) < 0.05
     }
 }

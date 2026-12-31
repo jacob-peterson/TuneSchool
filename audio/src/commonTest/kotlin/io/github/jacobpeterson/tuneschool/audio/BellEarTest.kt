@@ -116,6 +116,17 @@ class BellEarTest {
     fun hearsQuickNotes() = assertHeard(tune(gap = 0.3), hear(sound(tune(gap = 0.3))))
 
     @Test
+    fun hearsDoubleTapsWhileOtherBellsRing() {
+        for (gap in listOf(0.15, 0.2, 0.3)) {
+            val taps =
+                Bell.entries.flatMapIndexed { i, bell ->
+                    listOf(Ring(bell, at = 0.5 + i), Ring(bell, at = 0.5 + i + gap, volume = 0.18))
+                }
+            assertHeard(taps, hear(sound(taps)))
+        }
+    }
+
+    @Test
     fun hearsBellsInANoisyRoom() = assertHeard(tune(gap = 0.4), hear(sound(tune(gap = 0.4), noise = 0.05)))
 
     @Test

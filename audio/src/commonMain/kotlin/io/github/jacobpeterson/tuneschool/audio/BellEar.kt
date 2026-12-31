@@ -6,14 +6,15 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private const val QUIETEST_RING = 0.002f
 private const val LEAST_LIKENESS = 0.7f
-private const val LEAST_REGROWTH = 0.4f
-private const val LEAST_SUDDENNESS = 0.7f
+private const val LEAST_JOLT = 0.38f
+private const val LEAST_SHARE = 0.6f
+private const val LEAST_SHARE_OF_LOUDEST = 0.4f
 
-/** Bells that swell this much by themselves could pass for struck again. */
-private const val STEADY_WAVER = 0.3f
+/** Nobody strikes a bell again sooner than this. */
+private val shortestGap = 80.milliseconds
 
-/** A clapper can bounce this soon after a strike. Hardly any song repeats a bell as quickly. */
-private val shortestGap = 250.milliseconds
+/** The strike of one bell can shake the sound of the others for this long. */
+private val timeToSettle = 110.milliseconds
 
 /** A [bell] heard [at] a time since listening began. The [likeness] goes up to 1 for exactly the sound it learned. */
 data class HeardBell(
@@ -29,13 +30,35 @@ class BellEar(
 ) {
     private val meter = RiseMeter(sampleRate)
     private val listeners = sounds.map { (bell, sound) -> BellListener(bell, sound) }
+    private var lastStrike = -timeToSettle
 
     fun hear(
         samples: FloatArray,
         onHear: (HeardBell) -> Unit,
     ) = meter.hear(samples) { rise ->
         val loudest = listeners.maxByOrNull { it.sound.levelIn(rise) }
-        listeners.forEach { listener -> listener.follow(rise, isLoudest = listener === loudest)?.let(onHear) }
+        val firstStrikes = listeners.mapNotNull { it.follow(rise, isLoudest = it === loudest) }
+        firstStrikes.forEach { lastStrike = it.at }
+        (firstStrikes + struckAgain(rise)).forEach {
+            lastStrike = it.at
+            onHear(it)
+        }
+    }
+
+    /**
+     * A strike shakes how the bells next to it sound too, but those stay quiet beside it.
+     *
+     * It can also leave a bell no louder. Then it only counts for the loudest bell, and if no other was just struck.
+     */
+    private fun struckAgain(rise: Rise): List<HeardBell> {
+        val loudest = listeners.maxByOrNull { it.sound.levelAfter(rise) } ?: return emptyList()
+        val leastLevel = loudest.sound.levelAfter(rise) * LEAST_SHARE_OF_LOUDEST
+        val louder =
+            listeners.filter { it.isJolted(rise) && it.roseWithJolt() && it.sound.levelAfter(rise) >= leastLevel }
+        val isLoudestJolted =
+            loudest.isJolted(rise) && loudest.isAlone(rise) && loudest.joltedAt >= lastStrike + timeToSettle
+        val struck = if (louder.isEmpty() && isLoudestJolted) listOf(loudest) else louder
+        return struck.map { it.strikeAgain(rise) }
     }
 }
 
@@ -44,23 +67,24 @@ private class BellListener(
     private val bell: Bell,
     val sound: BellSound,
 ) {
-    private val isSteady = sound.waver < STEADY_WAVER
+    private val joltMeter = JoltMeter(sound)
+    private var jolt: Jolt? = null
     private var peak: Rise? = null
-    private var lastStrike = -shortestGap
-    private var loudestStrike: Rise? = null
+    private var lastRise: Duration? = null
+    private var lastStrike: Duration? = null
 
-    /** The strike that peaked just before [rise], or null if none did. */
+    val joltedAt get() = jolt?.at ?: Duration.ZERO
+
+    /** The first strike of this bell, if it peaked just before [rise]. */
     fun follow(
         rise: Rise,
         isLoudest: Boolean,
     ): HeardBell? {
+        jolt = joltMeter.follow(rise)
         val climbing = peak
         if (climbing != null && sound.levelIn(rise) <= sound.levelIn(climbing)) {
             peak = null
-            if (!isStrike(climbing)) return null
-            lastStrike = climbing.at
-            if (climbing.level >= levelLeftAt(climbing.at)) loudestStrike = climbing
-            return HeardBell(bell, climbing.at, sound.likenessTo(climbing))
+            return if (couldBeStrike(climbing)) riseTo(climbing) else null
         }
         if (climbing != null || (isLoudest && couldBeStrike(rise))) peak = rise
         return null
@@ -69,13 +93,24 @@ private class BellListener(
     private fun couldBeStrike(rise: Rise) =
         sound.likenessTo(rise) >= LEAST_LIKENESS && sound.levelIn(rise) > QUIETEST_RING
 
-    /** Bells waver as they ring, so a new strike has to stand out from the loudest one, less so as that fades. */
-    private fun isStrike(rise: Rise): Boolean {
-        if (!couldBeStrike(rise) || rise.at < lastStrike + shortestGap) return false
-        val loudest = loudestStrike ?: return true
-        return sound.regrowth(rise, loudest) >= LEAST_REGROWTH &&
-            (isSteady || sound.suddenness(rise) >= LEAST_SUDDENNESS)
+    private fun riseTo(top: Rise): HeardBell? {
+        lastRise = top.at
+        if (lastStrike != null) return null
+        lastStrike = top.at
+        return HeardBell(bell, top.at, sound.likenessTo(top))
     }
 
-    private fun levelLeftAt(time: Duration) = loudestStrike?.let { it.level * it.shareLeftAt(time) } ?: 0f
+    fun isJolted(rise: Rise): Boolean {
+        val earliest = (lastStrike ?: return false) + shortestGap
+        return (jolt?.share ?: 0f) >= LEAST_JOLT && joltedAt >= earliest && sound.levelAfter(rise) > QUIETEST_RING
+    }
+
+    fun roseWithJolt() = lastRise?.let { (joltedAt - it).absoluteValue < shortestGap } ?: false
+
+    fun isAlone(rise: Rise) = sound.shareAfter(rise) >= LEAST_SHARE
+
+    fun strikeAgain(rise: Rise): HeardBell {
+        lastStrike = joltedAt
+        return HeardBell(bell, joltedAt, sound.shareAfter(rise))
+    }
 }

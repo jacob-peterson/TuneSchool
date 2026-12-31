@@ -14,7 +14,7 @@ private const val LEAST_SHARE_LATER = 0.6f
 /** A bell still sounds the same after this long, when a voice has moved on. The strike itself is over by then. */
 private val timeToRingOn = 300.milliseconds
 
-/** Long enough to hear how much a bell wavers as it fades. */
+/** By now a bell has faded enough that its wavering can't pass for another bell. */
 private val timeToFade = 2.seconds
 
 /** Learns the sound of each bell from a single ring, one bell after another. The [known] ones do not count again. */
@@ -55,8 +55,6 @@ class BellLearner(
         if (isOtherBell || rise.at >= bell.strike.at + timeToFade) {
             ringing = null
             onLearn(bell.sound)
-        } else {
-            bell.sound.ringOn(bell.strike, rise)
         }
         if (isOtherBell) waitForBell(rise)
     }
