@@ -16,7 +16,13 @@ class PlayModeTest {
     fun theLevelDecidesTheSpeedOfTheWholeSong() =
         Level.entries.zip(listOf(60, 80, 100)).forEach { (level, percent) ->
             assertEquals(
-                LessonSettings(Speed(percent), NoteShare.All, bellVolume = 0f, backingVolume = 0.2f),
+                LessonSettings(
+                    Speed(percent),
+                    NoteShare.All,
+                    bellVolume = 0f,
+                    backingVolume = 0.2f,
+                    loudestBacking = 1f,
+                ),
                 easy.during(PlayMode.Perform(level)),
             )
         }

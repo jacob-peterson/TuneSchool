@@ -22,8 +22,14 @@ internal sealed interface PlayMode {
     ) : PlayMode
 }
 
+/** An iPhone plays more quietly while it listens, and there are no bells to drown out, so a performance is louder. */
 internal fun LessonSettings.during(mode: PlayMode): LessonSettings =
     when (mode) {
-        PlayMode.Practice -> this
-        is PlayMode.Perform -> copy(speed = mode.level.speed, noteShare = NoteShare.All, bellVolume = 0f)
+        PlayMode.Practice -> {
+            this
+        }
+
+        is PlayMode.Perform -> {
+            copy(speed = mode.level.speed, noteShare = NoteShare.All, bellVolume = 0f, loudestBacking = 1f)
+        }
     }
