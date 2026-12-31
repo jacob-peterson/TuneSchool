@@ -1,10 +1,8 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import io.github.jacobpeterson.tuneschool.audio.LOUDEST_BESIDE_BELLS
 import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.Speed
-
-/** Stops short of 1 so that the bells always stand out. */
-private const val LOUDEST_BESIDE_BELLS = 0.5f
 
 /** Choices that carry over from song to song. The volumes go from 0, which is off, to 1. */
 internal data class LessonSettings(

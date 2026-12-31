@@ -8,6 +8,7 @@ import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 class ToneTest {
     private val backing =
@@ -36,15 +37,36 @@ class ToneTest {
 
     @Test
     fun bellsStandOutAboveTheBacking() {
-        assertTrue(Bell.entries.minOf { it.tone().loudness() } > 2 * backing.maxOf { it.loudness() })
+        assertTrue(
+            Bell.entries.minOf { it.tone().loudness() } > 2 * LOUDEST_BESIDE_BELLS * backing.maxOf { it.loudness() },
+        )
     }
 
     @Test
     fun aBellAndTheBackingTogetherDoNotDistort() {
         val bell = Bell.entries.maxOf { it.tone().toList().loudest() }
-        val behind = backing.maxOf { it.toList().loudest() }
+        val behind = LOUDEST_BESIDE_BELLS * backing.maxOf { it.toList().loudest() }
 
         assertTrue(bell + behind < Short.MAX_VALUE, "$bell + $behind")
+    }
+
+    @Test
+    fun theBackingOfAWholeSongDoesNotDistort() {
+        for (song in Songs.all) {
+            val mix = FloatArray(((song.backing.maxOf { it.start } + 2.seconds) / 1.seconds * SAMPLE_RATE).toInt())
+            val tones =
+                song.backing
+                    .map { it.sound }
+                    .distinct()
+                    .associateWith { it.tone() }
+            for (hit in song.backing) {
+                val start = (hit.start / 1.seconds * SAMPLE_RATE).toInt()
+                tones.getValue(hit.sound).forEachIndexed { i, sample ->
+                    if (start + i >= 0) mix[start + i] += hit.volume * sample
+                }
+            }
+            assertTrue(mix.maxOf { abs(it) } < Short.MAX_VALUE, "${song.title} peaks at ${mix.maxOf { abs(it) }}")
+        }
     }
 
     /** The average level of the first moments, which is closer to what an ear hears than the peak is. */

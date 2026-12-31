@@ -13,19 +13,22 @@ import kotlin.random.Random
 
 internal const val SAMPLE_RATE = 44_100
 
+/** The loudest that the backing or a recording can play and still let the bells of the app stand out. */
+const val LOUDEST_BESIDE_BELLS = 0.225f
+
 private const val ATTACK_SECONDS = 0.002
 private const val RELEASE_SECONDS = 0.05
 private const val BELL_SECONDS = 1.6
 private const val BELL_PEAK = 0.7
 private const val BACKING_SECONDS = 1.2
-private const val STRINGS_PEAK = 0.18
+private const val STRINGS_PEAK = 0.4
 private const val STRUM_SECONDS = 0.012
-private const val KICK_PEAK = 0.1
+private const val KICK_PEAK = 0.22
 private const val KICK_FREQUENCY = 60.0
 private const val KICK_DROP = 1.5
 private const val KICK_DROP_RATE = 40.0
 private const val KICK_DECAY = 14.0
-private const val BRUSH_PEAK = 0.055
+private const val BRUSH_PEAK = 0.12
 private const val BRUSH_DECAY = 28.0
 private const val CONCERT_A = 69
 private const val CONCERT_A_FREQUENCY = 440.0

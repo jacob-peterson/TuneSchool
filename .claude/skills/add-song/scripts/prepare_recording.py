@@ -17,7 +17,7 @@ import soundfile
 
 RATE = 44100
 MARGIN = 2
-LOUDNESS = -21.0
+LOUDNESS = -14.0
 HOP = 32
 FRAMES = RATE / 2 / HOP
 
