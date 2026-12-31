@@ -54,6 +54,13 @@ class PerformanceTest {
     }
 
     @Test
+    fun thereIsMoreRoomToBeEarlyThanLate() {
+        assertEquals(Timing.Perfect, timingWhen((-200).milliseconds))
+        assertEquals(Timing.Good, timingWhen((-380).milliseconds))
+        assertEquals(Timing.Missed, timingWhen((-450).milliseconds))
+    }
+
+    @Test
     fun aSlowerSongAllowsAsMuchRealTime() {
         assertEquals(Timing.Perfect, timingWhen(140.milliseconds))
         assertEquals(Timing.Good, timingWhen(140.milliseconds, Speed(50)))
@@ -62,7 +69,7 @@ class PerformanceTest {
     @Test
     fun ringingSteadilyLateOrEarlyDoesNotCount() {
         for (speed in listOf(Speed(50), Speed.Full)) {
-            for (late in listOf(240, 200, -140)) {
+            for (late in listOf(240, 200, -140, -240)) {
                 val score = perform(speed, late = late.milliseconds * speed.factor).finalScore()
                 assertEquals(setOf(Timing.Perfect), score.timings.toSet())
             }

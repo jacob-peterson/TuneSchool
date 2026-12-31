@@ -24,14 +24,18 @@ private const val POINTS = 10_000
 private const val EXTRA_PER_LEVEL = 0.25
 private const val POINTS_ROUNDED_TO = 10
 
-private val perfectReach = 150.milliseconds
-private val goodReach = 280.milliseconds
+/** How long before and after a note a strike can come. There is more room before, since many people ring early. */
+private val perfectReach = (-220).milliseconds..150.milliseconds
+private val goodReach = (-400).milliseconds..280.milliseconds
+
+/** For strikes that may only be a bell ringing on. */
+private val unsureReach = (-150).milliseconds..150.milliseconds
 
 /** Speakers, a microphone or a TV can delay every strike by up to about this much. */
 private val longestDelay = 250.milliseconds
 
 /** Many people ring a little before the time, and steadily so. */
-private val longestHeadStart = 150.milliseconds
+private val longestHeadStart = 250.milliseconds
 
 /** A bell that is heard again this soon, without a note for it, is most likely still ringing. */
 private val timeToRingOn = 1.seconds
@@ -67,10 +71,10 @@ data class Performance(
         isSure: Boolean = true,
     ): Performance {
         val struckAt = strike.at - delay * speed.factor
-        val reach = if (isSure) goodReach else perfectReach
+        val reach = if (isSure) goodReach else unsureReach
         val note =
             notes.indices
-                .filter { notes[it].bell == strike.bell && distance(it, struckAt) <= reach }
+                .filter { notes[it].bell == strike.bell && lateBy(it, struckAt) in reach }
                 .filter { lateness[it]?.let { late -> distance(it, struckAt) < (late - delay).absoluteValue } ?: true }
                 .minByOrNull { distance(it, struckAt) }
         val heard = copy(strikes = strikes + strike)
@@ -93,26 +97,31 @@ data class Performance(
         }
     }
 
-    /** The real time between a note and [time] in the song. */
+    /** The real time from a note to [time] in the song, which is negative before the note. */
+    private fun lateBy(
+        note: Int,
+        time: Duration,
+    ) = (time - notes[note].start) / speed.factor
+
     private fun distance(
         note: Int,
         time: Duration,
-    ) = (time - notes[note].start).absoluteValue / speed.factor
+    ) = lateBy(note, time).absoluteValue
 
     private fun isRingingOn(strike: Strike) =
         strikes.any { it.bell == strike.bell && strike.at - it.at < timeToRingOn * speed.factor }
 
     private fun isDuringNotes(time: Duration) =
-        notes.isNotEmpty() && time in notes.first().start - goodReach..notes.last().start + goodReach
+        notes.isNotEmpty() && time in notes.first().start + goodReach.start..notes.last().start + goodReach.endInclusive
 
     private fun timingOf(note: Int): Timing {
         val late = lateness[note] ?: return Timing.Missed
-        return if ((late - delay).absoluteValue <= perfectReach) Timing.Perfect else Timing.Good
+        return if (late - delay in perfectReach) Timing.Perfect else Timing.Good
     }
 
     /** The score for every note that was played or is past by [position]. */
     fun scoreAt(position: Duration): Score {
-        val tooLate = position - (goodReach + timeToHear) * speed.factor
+        val tooLate = position - (goodReach.endInclusive + timeToHear) * speed.factor
         val judged = notes.indices.filter { it in lateness || notes[it].start < tooLate }
         return score(judged.map { notes[it].start to timingOf(it) })
     }
