@@ -120,7 +120,7 @@ private val Timing.label: String
             Timing.Missed -> "Missed"
         }
 
-private fun Int.grouped(): String =
+internal fun Int.grouped(): String =
     toString()
         .reversed()
         .chunked(DIGITS_IN_GROUP)

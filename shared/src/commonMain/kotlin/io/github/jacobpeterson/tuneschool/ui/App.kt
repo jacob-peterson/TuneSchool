@@ -47,7 +47,7 @@ internal fun App(
                 popularTitles,
                 lesson.savedSongs,
                 bestScores,
-                onPickSong = lesson::open,
+                onPlay = lesson::open,
                 onCreateSong = lesson::createSong,
                 onTestMic = lesson::testMic,
                 search,

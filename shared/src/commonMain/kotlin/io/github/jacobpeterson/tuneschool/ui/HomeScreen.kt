@@ -69,7 +69,7 @@ internal fun HomeScreen(
     popularTitles: List<String>,
     savedSongs: SavedSongs,
     bestScores: Map<String, BestScore>,
-    onPickSong: (Song) -> Unit,
+    onPlay: (Song, PlayMode) -> Unit,
     onCreateSong: () -> Unit,
     onTestMic: () -> Unit,
     search: TextFieldState,
@@ -88,6 +88,7 @@ internal fun HomeScreen(
         } else {
             mapOf(choices.order.label to found).filterValues { it.isNotEmpty() }
         }
+    var pickedTitle by rememberSaveable { mutableStateOf<String?>(null) }
     var isChoosing by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val changeChoices = { changed: SongChoices ->
@@ -101,7 +102,7 @@ internal fun HomeScreen(
             song,
             isFavorite = song.title in saved.favorites,
             stars = bestScores[song.title]?.stars,
-            onClick = { onPickSong(song) },
+            onClick = { pickedTitle = song.title },
             onToggleFavorite = { savedSongs.toggleFavorite(song) },
             modifier,
         )
@@ -153,6 +154,17 @@ internal fun HomeScreen(
                 }
             }
         }
+    }
+    songsByTitle[pickedTitle]?.let { song ->
+        PlayModePanel(
+            song,
+            bestScores[song.title],
+            onPick = { mode ->
+                pickedTitle = null
+                onPlay(song, mode)
+            },
+            onClose = { pickedTitle = null },
+        )
     }
     if (isChoosing) {
         SongChoicesPanel(

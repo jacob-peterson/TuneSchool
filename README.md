@@ -23,12 +23,13 @@ under My Songs, with a backing made to fit. Beginners can start
 with a quarter, half or three quarters of the notes.
 Every song is bundled, so the app works offline.
 
-Each song has two modes. In practice the app plays the bells. In the scored mode
+Picking a song asks how to play it. In Practice the app plays the bells. In Perform
 the app's bells are silent, and it listens to yours through the microphone. It
 learns the sound of each bell the first time. Good timing and long streaks earn
 more points, and so do harder songs. A song earns up to three stars, which show
-on its card with the best score kept on the device. Three stars take nearly all
-the notes, so a slower song or fewer notes earn less. The sound never leaves the device.
+on its card with the best score kept on the device. A performance is always the
+whole song at full speed, without pausing, so only the backing volume can be
+changed. The sound never leaves the device.
 The microphone button opens a test that shows each bell it hears.
 
 Planned next: more songs.

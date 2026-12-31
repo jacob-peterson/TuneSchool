@@ -38,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -54,6 +55,8 @@ import io.github.jacobpeterson.tuneschool.ui.stage.BellStage
 import io.github.jacobpeterson.tuneschool.ui.stage.BellToggles
 import kotlin.math.roundToInt
 
+private const val LOCKED_ALPHA = 0.5f
+
 /** The song with its controls, as shown on the phone. */
 @Composable
 internal fun LessonScreen(
@@ -65,7 +68,7 @@ internal fun LessonScreen(
     val settings by lesson.settings.collectAsStateWithLifecycle()
     val hiddenBells by lesson.hiddenBells.collectAsStateWithLifecycle()
     val saved by lesson.savedSongs.titles.collectAsStateWithLifecycle()
-    val isScored by lesson.isScored.collectAsStateWithLifecycle()
+    val mode by lesson.mode.collectAsStateWithLifecycle()
     val performance by lesson.scoredPlay.performance.collectAsStateWithLifecycle()
     val result by lesson.scoredPlay.result.collectAsStateWithLifecycle()
     val bestScores by lesson.bestScores.byTitle.collectAsStateWithLifecycle()
@@ -80,12 +83,15 @@ internal fun LessonScreen(
                 Modifier.fillMaxSize(),
                 strikes = performance?.strikes,
             )
-            BellToggles(state.song.bells, hiddenBells, onToggle = lesson::toggleBell, Modifier.fillMaxSize())
+            if (mode == PlayMode.Practice) {
+                BellToggles(state.song.bells, hiddenBells, onToggle = lesson::toggleBell, Modifier.fillMaxSize())
+            }
             result?.let { ResultCard(it) }
         }
     }
     val controls: @Composable () -> Unit = {
         Controls(
+            mode,
             isPlaying = state.isPlaying,
             showsSettings = showsSettings,
             onTogglePlaying = lesson::togglePlaying,
@@ -102,7 +108,7 @@ internal fun LessonScreen(
                     SettingSliders(
                         settings,
                         lesson,
-                        isScored,
+                        mode,
                         Modifier.width(340.dp).verticalScroll(rememberScrollState()),
                     )
                 }
@@ -119,7 +125,7 @@ internal fun LessonScreen(
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) { controls() }
-            AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson, isScored) }
+            AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson, mode) }
         }
     }
 
@@ -140,8 +146,7 @@ internal fun LessonScreen(
                     if (state.song.isCustom) CustomSongMenu(state.song, lesson)
                 }
                 if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
-                ModePicker(isScored, onChange = lesson::setScored)
-                if (isScored) {
+                if (mode == PlayMode.Perform) {
                     HearingBells(lesson.tableBells, lesson::hear) {
                         performance?.let { ScoreLine(it, state, bestScores[state.song.title]) }
                         player(isLandscape)
@@ -157,16 +162,25 @@ internal fun LessonScreen(
 /** The buttons alone, for a row or a column to arrange. */
 @Composable
 private fun Controls(
+    mode: PlayMode,
     isPlaying: Boolean,
     showsSettings: Boolean,
     onTogglePlaying: () -> Unit,
     onRestart: () -> Unit,
     onToggleSettings: () -> Unit,
 ) {
-    OutlinedIconButton(onRestart, Modifier.size(56.dp)) {
-        Icon(Icons.StartOver, contentDescription = "Start over", Modifier.size(28.dp))
+    when (mode) {
+        PlayMode.Practice -> {
+            OutlinedIconButton(onRestart, Modifier.size(56.dp)) {
+                Icon(Icons.StartOver, contentDescription = "Start over", Modifier.size(28.dp))
+            }
+            PlayButton(isPlaying, onTogglePlaying)
+        }
+
+        PlayMode.Perform -> {
+            PerformButton(isPlaying, onPlay = onTogglePlaying, onRestart)
+        }
     }
-    PlayButton(isPlaying, onTogglePlaying)
     OutlinedIconToggleButton(
         checked = showsSettings,
         onCheckedChange = { onToggleSettings() },
@@ -181,36 +195,49 @@ private fun Controls(
 private fun SettingSliders(
     settings: LessonSettings,
     lesson: LessonViewModel,
-    isScored: Boolean,
+    mode: PlayMode,
     modifier: Modifier = Modifier,
 ) = Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-    SpeedSlider(settings.speed, onChange = lesson::setSpeed)
-    NoteShareSlider(settings.noteShare, onChange = lesson::setNoteShare)
-    if (!isScored) VolumeSlider("Bell volume", settings.bellVolume, onChange = lesson::setBellVolume)
-    VolumeSlider("Backing volume", settings.backingVolume, onChange = lesson::setBackingVolume)
+    val isPractice = mode == PlayMode.Practice
+    if (!isPractice) {
+        Text(
+            "Available in Practice mode",
+            Modifier.padding(top = 4.dp),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
+    SpeedSlider(settings.speed, isPractice, onChange = lesson::setSpeed)
+    NoteShareSlider(settings.noteShare, isPractice, onChange = lesson::setNoteShare)
+    VolumeSlider("Bell volume", settings.bellVolume, isPractice, onChange = lesson::setBellVolume)
+    VolumeSlider("Backing volume", settings.backingVolume, isEnabled = true, onChange = lesson::setBackingVolume)
 }
 
 @Composable
 private fun SpeedSlider(
     speed: Speed,
+    isEnabled: Boolean,
     onChange: (Speed) -> Unit,
 ) = ChoiceSlider(
     name = "Speed",
     choices = Speed.choices,
     chosen = speed,
     percent = { it.percent },
+    isEnabled,
     onChange = onChange,
 )
 
 @Composable
 private fun NoteShareSlider(
     noteShare: NoteShare,
+    isEnabled: Boolean,
     onChange: (NoteShare) -> Unit,
 ) = ChoiceSlider(
     name = "Notes shown",
     choices = NoteShare.entries,
     chosen = noteShare,
     percent = { it.percent },
+    isEnabled,
     onChange = onChange,
 )
 
@@ -220,6 +247,7 @@ private fun <T> ChoiceSlider(
     choices: List<T>,
     chosen: T,
     percent: (T) -> Int,
+    isEnabled: Boolean,
     onChange: (T) -> Unit,
 ) = SettingSlider(
     name = name,
@@ -230,6 +258,7 @@ private fun <T> ChoiceSlider(
             steps = choices.size - 2,
             0f..choices.lastIndex.toFloat(),
         ),
+    isEnabled,
     onChange = { onChange(choices[it.roundToInt()]) },
 )
 
@@ -237,11 +266,13 @@ private fun <T> ChoiceSlider(
 private fun VolumeSlider(
     name: String,
     volume: Float,
+    isEnabled: Boolean,
     onChange: (Float) -> Unit,
 ) = SettingSlider(
     name = name,
     valueLabel = if (volume == 0f) "Off" else "${(volume * 100).roundToInt()}%",
     state = rememberSliderState(volume, steps = 9),
+    isEnabled,
     onChange = onChange,
 )
 
@@ -250,12 +281,14 @@ private fun SettingSlider(
     name: String,
     valueLabel: String,
     state: SliderState,
+    isEnabled: Boolean,
     onChange: (Float) -> Unit,
 ) = Row(
     Modifier
         .widthIn(max = 480.dp)
         .fillMaxWidth()
         .heightIn(min = 48.dp)
+        .alpha(if (isEnabled) 1f else LOCKED_ALPHA)
         .padding(horizontal = 24.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -271,6 +304,7 @@ private fun SettingSlider(
             contentDescription = name
             stateDescription = valueLabel
         },
+        isEnabled,
         interactionSource = interactions,
         thumb = { SliderDefaults.Thumb(interactions, thumbSize = DpSize(4.dp, 28.dp)) },
     )

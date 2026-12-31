@@ -1,12 +1,10 @@
 package io.github.jacobpeterson.tuneschool.ui
 
 import io.github.jacobpeterson.tuneschool.audio.HeardBell
-import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Strike
 import io.github.jacobpeterson.tuneschool.player.Performance
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.Score
-import io.github.jacobpeterson.tuneschool.player.notesToShow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,13 +30,8 @@ internal class ScoredPlay(
     /** How the song went, once it is over. */
     val result: StateFlow<SongResult?> = mutableResult.asStateFlow()
 
-    fun start(
-        playing: PlayerState,
-        settings: LessonSettings,
-        hiddenBells: Set<Bell>,
-    ) {
-        val notes = playing.song.notesToShow(settings.noteShare, hiddenBells)
-        mutablePerformance.value = Performance(playing.song, notes, playing.speed)
+    fun start(playing: PlayerState) {
+        mutablePerformance.value = Performance(playing.song, playing.song.notes, playing.speed)
         mutableResult.value = null
     }
 

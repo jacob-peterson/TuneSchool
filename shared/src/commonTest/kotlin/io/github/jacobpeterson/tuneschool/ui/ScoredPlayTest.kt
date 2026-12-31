@@ -32,7 +32,7 @@ class ScoredPlayTest {
     @Test
     fun allowsForTheTimeItTakesToHearABellAtAnySpeed() {
         player.setSpeed(Speed(50))
-        play.start(player.state.value, LessonSettings(), hiddenBells = emptySet())
+        play.start(player.state.value)
         player.play()
         val untilFirstNote = -player.state.value.position() / 0.5
         clock += untilFirstNote + 250.milliseconds
@@ -48,7 +48,7 @@ class ScoredPlayTest {
 
     @Test
     fun ignoresBellsWhilePaused() {
-        play.start(player.state.value, LessonSettings(), hiddenBells = emptySet())
+        play.start(player.state.value)
         play.hear(firstBell, ago = 0.milliseconds, player.state.value)
 
         assertTrue(
