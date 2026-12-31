@@ -48,7 +48,7 @@ internal fun Scrubber(
 ) {
     val current by rememberUpdatedState(state)
     val position = playbackPosition(state)
-    val time by remember(position) { derivedStateOf { position.value.asTime() } }
+    val time by remember(position) { derivedStateOf { current.timeAt(position.value) } }
     val slider = rememberSliderState(state.fractionAt(state.position()))
     LaunchedEffect(position) { snapshotFlow { current.fractionAt(position.value) }.collect { slider.value = it } }
     val interactions = remember { MutableInteractionSource() }
@@ -73,7 +73,7 @@ internal fun Scrubber(
             interactionSource = interactions,
             thumb = { SliderDefaults.Thumb(interactions, thumbSize = DpSize(4.dp, 28.dp)) },
         )
-        TimeText(state.song.duration.asTime())
+        TimeText(state.timeAt(state.song.duration))
         JumpButton(isForward = true, onClick = { onJump(JumpTime) })
     }
 }
@@ -107,5 +107,6 @@ private fun PlayerState.fractionAt(position: Duration): Float = ((position - sta
 
 private fun PlayerState.positionAt(fraction: Float): Duration = start + (song.duration - start) * fraction.toDouble()
 
-private fun Duration.asTime(): String =
-    coerceAtLeast(Duration.ZERO).toComponents { minutes, seconds, _ -> "$minutes:${"$seconds".padStart(2, '0')}" }
+/** Counts from the start of the count-in, so that the time and the slider always move together. */
+private fun PlayerState.timeAt(position: Duration): String =
+    (position - start).toComponents { minutes, seconds, _ -> "$minutes:${"$seconds".padStart(2, '0')}" }
