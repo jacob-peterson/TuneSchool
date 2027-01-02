@@ -2,6 +2,7 @@ package io.github.jacobpeterson.tuneschool.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class SongsTest {
@@ -36,10 +37,29 @@ class SongsTest {
     fun songsWithAGenreComeFirst() {
         val genres = Songs.all.map { it.genre }
 
-        val expected = List(11) { Genre.Classical } + List(16) { Genre.Hymn } + List(5) { Genre.Christmas }
+        val expected =
+            List(25) { Genre.Lesson } + List(11) { Genre.Classical } + List(16) { Genre.Hymn } +
+                List(5) { Genre.Christmas }
 
         assertEquals(expected, genres.takeWhile { it != null })
         assertEquals(expected.size, genres.count { it != null })
+    }
+
+    @Test
+    fun lessonsStayInOrderAndEachHasAGoal() {
+        val lessons = Songs.all.filter { it.genre == Genre.Lesson }
+
+        assertEquals((1..25).toList(), lessons.map { it.title.substringBefore('.').toInt() })
+        assertTrue(lessons.none { it.goal.isNullOrBlank() })
+    }
+
+    @Test
+    fun lessonsAddOneBellAtATimeUntilAllAreKnown() {
+        val lessons = Songs.all.filter { it.genre == Genre.Lesson }
+        val known = lessons.runningFold(emptySet<Bell>()) { bells, lesson -> bells + lesson.bells }
+
+        assertTrue(known.zipWithNext().all { (before, after) -> after.size - before.size <= 1 })
+        assertEquals(Bell.entries.toSet(), known.last())
     }
 
     @Test

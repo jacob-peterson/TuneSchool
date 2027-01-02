@@ -54,6 +54,7 @@ internal fun PlayModePanel(
                     style = MaterialTheme.typography.headlineSmall,
                 )
             }
+            song.goal?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             Card(onClick = { onPick(PlayMode.Practice) }, Modifier.fillMaxWidth()) {
                 ModeSummary(
                     "Practice",

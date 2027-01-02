@@ -267,6 +267,7 @@ private val Song.section: String
 private val Genre.label: String
     get() =
         when (this) {
+            Genre.Lesson -> "Lessons"
             Genre.Classical -> "Classical"
             Genre.Hymn -> "Hymns"
             Genre.Christmas -> "Christmas"

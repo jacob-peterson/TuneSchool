@@ -11,10 +11,12 @@ and iOS.
 
 ## Status
 
-An early prototype. It has a home feed of 11 classical pieces, 16 hymns,
-5 Christmas songs and 64 traditional songs grouped by scale, all searchable, and
+An early prototype. It has a home feed of 25 lessons, 11 classical pieces,
+16 hymns, 5 Christmas songs and 64 traditional songs grouped by scale, all searchable, and
 plays each at half to full speed with a small band behind the bells. The feed
 starts with recent and favorite songs.
+The lessons start with a single bell and add one bell or one idea at a time, up to all
+eight bells. Picking one shows its goal.
 An animal on each card shows how hard the song is: frog, elephant, chick, fox or
 dragon, from easiest to hardest.
 A button beside the search sorts and filters the songs.
@@ -95,6 +97,10 @@ listed in `popular.txt` get a Popular row near the top of the song list. All of
 this appears only in apps you build yourself.
 
 ## Where the songs come from
+
+The lessons are short exercises written for this app. They bring in the bells in the order of
+[Prodigies](https://prodigies.com/play/preschool), a course for colored bells, and rhythms in the order of the
+[Kodály sequence](https://dynamicmusicroom.com/kodaly-sequence).
 
 Many melodies come from song books that are in the public domain in the United
 States, read from the MusicXML scores in their Project Gutenberg editions:

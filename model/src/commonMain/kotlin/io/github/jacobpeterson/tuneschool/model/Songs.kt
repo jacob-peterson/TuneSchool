@@ -5,6 +5,7 @@ import io.github.jacobpeterson.tuneschool.model.songs.classicalPieces
 import io.github.jacobpeterson.tuneschool.model.songs.famousTunes
 import io.github.jacobpeterson.tuneschool.model.songs.fingerPlays
 import io.github.jacobpeterson.tuneschool.model.songs.hymns
+import io.github.jacobpeterson.tuneschool.model.songs.lessons
 import io.github.jacobpeterson.tuneschool.model.songs.littleSongsOfLongAgo
 import io.github.jacobpeterson.tuneschool.model.songs.ourOldNurseryRhymes
 import io.github.jacobpeterson.tuneschool.model.songs.theBabysBouquet
@@ -327,7 +328,8 @@ object Songs {
 
     val all: List<Song> =
         (
-            classical + allHymns + christmas + favorites + famousTunes + ourOldNurseryRhymes + littleSongsOfLongAgo +
+            lessons + classical + allHymns + christmas + favorites + famousTunes + ourOldNurseryRhymes +
+                littleSongsOfLongAgo +
                 theBabysOpera +
                 theBabysBouquet +
                 fingerPlays
@@ -335,11 +337,16 @@ object Songs {
 }
 
 /**
- * Puts classical pieces first, then hymns and Christmas songs, then groups songs by scale.
+ * Puts lessons first, in the order they are taught.
  *
- * Those that need fewest bells lead each group.
+ * Classical pieces, hymns and Christmas songs follow, then other songs grouped by scale.
+ *
+ * Those that need fewest bells lead each group after the lessons.
  */
-fun List<Song>.easiestFirst(): List<Song> =
-    sortedWith(
-        compareBy({ it.genre?.ordinal ?: Genre.entries.size }, { it.scale }, { it.bells.size }, { it.notes.size }),
-    )
+fun List<Song>.easiestFirst(): List<Song> {
+    val (lessons, others) = partition { it.genre == Genre.Lesson }
+    return lessons +
+        others.sortedWith(
+            compareBy({ it.genre?.ordinal ?: Genre.entries.size }, { it.scale }, { it.bells.size }, { it.notes.size }),
+        )
+}
