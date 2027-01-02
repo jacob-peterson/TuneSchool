@@ -1,9 +1,11 @@
 package io.github.jacobpeterson.tuneschool.model
 
+import io.github.jacobpeterson.tuneschool.model.songs.danceLessons
 import io.github.jacobpeterson.tuneschool.model.songs.earlyLessons
 import io.github.jacobpeterson.tuneschool.model.songs.firstLessons
 import io.github.jacobpeterson.tuneschool.model.songs.lastLessons
 import io.github.jacobpeterson.tuneschool.model.songs.middleLessons
+import io.github.jacobpeterson.tuneschool.model.songs.patternLessons
 
 /** Lessons that share an [idea]. The last of them is a song that uses it. */
 data class LessonGroup(
@@ -14,9 +16,20 @@ data class LessonGroup(
     val song: Song get() = lessons.last()
 }
 
+/** Groups that end in a concert. */
+data class LessonBook(
+    val name: String,
+    val groups: List<LessonGroup>,
+)
+
 /** The course, in the order to learn it. Each lesson adds one bell or one idea to those before it. */
 object Lessons {
-    val groups: List<LessonGroup> = firstLessons + earlyLessons + middleLessons + lastLessons
+    val books: List<LessonBook> =
+        listOf(
+            LessonBook("Book 1", firstLessons + earlyLessons + middleLessons + lastLessons),
+            LessonBook("Book 2", patternLessons + danceLessons),
+        )
+    val groups: List<LessonGroup> = books.flatMap { it.groups }
     val all: List<Song> = groups.flatMap { it.lessons }
 }
 

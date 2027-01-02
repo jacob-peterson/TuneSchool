@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tuneschool.model.LessonGroup
+import io.github.jacobpeterson.tuneschool.model.Lessons
 import io.github.jacobpeterson.tuneschool.model.Song
 
 /** Where the lesson to do next is in the list, with the heading of its group or the lesson before it on top. */
@@ -72,7 +73,9 @@ internal fun LessonPathScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 path.groups.forEach { group ->
-                    item(key = "Group: ${group.name}") { GroupHeading(group) }
+                    item(key = "Group: ${group.name}") {
+                        GroupHeading(group, bookName = Lessons.books.find { it.groups.first() == group }?.name)
+                    }
                     items(group.lessons, key = { it.title }) { lesson ->
                         val isOpen = path.isOpen(lesson)
                         SongCard(
@@ -93,16 +96,25 @@ internal fun LessonPathScreen(
 }
 
 @Composable
-private fun GroupHeading(group: LessonGroup) =
-    Column(Modifier.padding(top = 20.dp)) {
+private fun GroupHeading(
+    group: LessonGroup,
+    bookName: String?,
+) = Column(Modifier.padding(top = 20.dp)) {
+    if (bookName != null) {
         Text(
-            group.name,
-            Modifier.semantics { heading() },
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.titleLarge,
+            bookName,
+            Modifier.padding(bottom = 12.dp).semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
         )
-        Text(group.idea)
     }
+    Text(
+        group.name,
+        Modifier.semantics { heading() },
+        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.titleLarge,
+    )
+    Text(group.idea)
+}
 
 @Composable
 private fun LessonMark(

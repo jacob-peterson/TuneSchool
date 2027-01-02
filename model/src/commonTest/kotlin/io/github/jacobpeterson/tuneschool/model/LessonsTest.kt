@@ -6,9 +6,10 @@ import kotlin.test.assertTrue
 
 class LessonsTest {
     @Test
-    fun thereAreAHundredLessonsInTwentyGroups() {
-        assertEquals(List(20) { 5 }, Lessons.groups.map { it.lessons.size })
-        assertEquals(100, Lessons.all.distinctBy { it.title }.size)
+    fun everyGroupHasFiveLessonsThatAreInNoOther() {
+        assertEquals(listOf(20, 10), Lessons.books.map { it.groups.size })
+        assertEquals(List(30) { 5 }, Lessons.groups.map { it.lessons.size })
+        assertEquals(150, Lessons.all.distinctBy { it.title }.size)
         assertTrue(Lessons.all.all { it.isLesson })
     }
 

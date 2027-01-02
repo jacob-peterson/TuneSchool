@@ -15,7 +15,7 @@ An early prototype. It has a home feed of 11 classical pieces,
 16 hymns, 5 Christmas songs and 64 traditional songs grouped by scale, all searchable, and
 plays each at half to full speed with a small band behind the bells. The feed
 starts with recent and favorite songs.
-The Lessons tab has 100 lessons in 20 groups, from a single bell up to all eight. Each group teaches one idea
+The Lessons tab has 150 lessons in two books, from a single bell up to all eight. Each group of five teaches one idea
 and ends with a song. Lessons are at full speed, and hitting 75% of the notes passes one and opens the next.
 An animal on each card shows how hard the song is: frog, elephant, chick, fox or
 dragon, from easiest to hardest.
