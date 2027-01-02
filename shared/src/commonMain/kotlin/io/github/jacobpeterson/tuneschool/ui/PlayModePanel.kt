@@ -55,8 +55,7 @@ internal fun PlayModePanel(
                     style = MaterialTheme.typography.headlineSmall,
                 )
             }
-            song.goal?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-            if (song.isLesson) LessonStart(onPick) else SongModes(bests, onPick)
+            SongModes(bests, onPick)
         }
     }
 }
@@ -87,15 +86,6 @@ private fun SongModes(
                 LevelButton(level, bests[level], Modifier.weight(1f)) { onPick(PlayMode.Perform(level)) }
             }
         }
-    }
-}
-
-/** A lesson is always performed at full speed, so there is only one way to play it. */
-@Composable
-private fun LessonStart(onPick: (PlayMode) -> Unit) {
-    Text("Hit $PERCENT_TO_PASS% of the notes on your own bells to pass.")
-    Button(onClick = { onPick(PlayMode.Perform(Level.Hard)) }, Modifier.fillMaxWidth()) {
-        Text("Start", style = MaterialTheme.typography.titleLarge)
     }
 }
 

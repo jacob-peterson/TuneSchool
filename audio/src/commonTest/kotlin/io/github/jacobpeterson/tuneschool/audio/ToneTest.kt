@@ -52,6 +52,20 @@ class ToneTest {
     }
 
     @Test
+    fun theFanfareIsAsLoudAsABellWithoutDistorting() {
+        val loudest = fanfare().toList().loudest()
+
+        assertTrue(
+            loudest in Bell.LowC
+                .tone()
+                .toList()
+                .loudest()..<Short.MAX_VALUE * 95 / 100,
+            "Peaks at $loudest",
+        )
+        assertTrue(fanfare().takeLast(SAMPLE_RATE / 100).loudest() < loudest / 10)
+    }
+
+    @Test
     fun theBackingOfAWholeSongDoesNotDistort() {
         for (song in Lessons.all + Songs.all) {
             val mix = FloatArray(((song.backing.maxOf { it.start } + 2.seconds) / 1.seconds * SAMPLE_RATE).toInt())

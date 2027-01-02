@@ -18,6 +18,12 @@ class SongSounds(
     private val queue = CoroutineScope(Dispatchers.Default.limitedParallelism(1))
     private val bells = Bell.entries.associateWith { sampleOf(it.tone()) }
     private val backing = backing.associateWith { sampleOf(it.tone()) }
+    private val fanfare = sampleOf(fanfare())
+
+    /** Plays a short fanfare. */
+    fun celebrate() {
+        queue.launch { fanfare.play(1f) }
+    }
 
     fun strike(
         bell: Bell,
@@ -34,6 +40,6 @@ class SongSounds(
     }
 
     override fun close() {
-        queue.launch { (bells.values + backing.values).forEach { it.close() } }
+        queue.launch { (bells.values + backing.values + fanfare).forEach { it.close() } }
     }
 }

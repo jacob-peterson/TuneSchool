@@ -110,6 +110,9 @@ internal class LessonViewModel : ViewModel() {
         val backing = bundled.flatMap { song -> song.backing.map { it.sound } }.toSet() + customBackingSounds
         viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(backing) } }
         viewModelScope.launch { builtInSongs.value = (Songs.all + PrivateSongs.load()).easiestFirst() }
+        viewModelScope.launch {
+            scoredPlay.result.collect { if (it is LessonResult && it.isPassed) sounds?.celebrate() }
+        }
         viewModelScope.launch { mutablePopularTitles.value = PrivateSongs.popularTitles() }
     }
 
@@ -143,6 +146,9 @@ internal class LessonViewModel : ViewModel() {
                 playRecording(song, opened)
             }
     }
+
+    /** Opens a [lesson], which is always performed at full speed. */
+    fun openLesson(lesson: Song) = open(lesson, PlayMode.Perform(Level.Hard))
 
     private fun startScoring() {
         val opened = player.value?.state?.value ?: return

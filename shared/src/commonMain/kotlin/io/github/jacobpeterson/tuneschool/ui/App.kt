@@ -70,7 +70,6 @@ private fun SongScreens(
     val passedLessons by saved.passedLessons.titles.collectAsStateWithLifecycle()
     val path = remember(passedLessons) { LessonPath(passedLessons) }
     val lessonListState = rememberLazyListState(path.currentItem)
-    var pickedLesson by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(path.current) { lessonListState.scrollToItem(path.currentItem) }
     var choices by remember { mutableStateOf(SongChoices()) }
     var isLeavingRecording by rememberSaveable { mutableStateOf(false) }
@@ -108,9 +107,7 @@ private fun SongScreens(
                         LessonPathScreen(
                             profile,
                             path,
-                            pickedLesson,
-                            onPickLesson = { pickedLesson = it?.title },
-                            onPlay = lesson::open,
+                            onPlay = lesson::openLesson,
                             onSwitchProfile,
                             lessonListState,
                             barHeight,
@@ -130,15 +127,7 @@ private fun SongScreens(
                 }
 
                 is PlayerState -> {
-                    LessonScreen(
-                        shown,
-                        lesson,
-                        isOnTv,
-                        onNextLesson = {
-                            pickedLesson = it.title
-                            lesson.close()
-                        },
-                    )
+                    LessonScreen(shown, lesson, isOnTv)
                 }
             }
         },

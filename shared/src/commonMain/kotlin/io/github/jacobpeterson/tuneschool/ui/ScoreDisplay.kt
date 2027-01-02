@@ -3,10 +3,11 @@ package io.github.jacobpeterson.tuneschool.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -77,14 +78,24 @@ internal fun ScoreLine(
     }
 }
 
-/** How a finished song or lesson went, with any [buttons] for what to do next. */
+/** How a finished song or lesson went, with any [buttons] for what to do next. Passing a lesson is celebrated. */
 @Composable
-internal fun ResultCard(
+internal fun Result(
     result: PlayResult,
-    modifier: Modifier = Modifier,
     buttons: @Composable () -> Unit = {},
+) {
+    val isPassed = result is LessonResult && result.isPassed
+    ResultCard(result, if (isPassed) Modifier.popIn() else Modifier, buttons)
+    if (isPassed) Confetti(Modifier.fillMaxSize())
+}
+
+@Composable
+private fun ResultCard(
+    result: PlayResult,
+    modifier: Modifier,
+    buttons: @Composable () -> Unit,
 ) = Surface(
-    modifier.padding(16.dp).widthIn(max = 400.dp).fillMaxWidth(),
+    modifier.padding(16.dp).width(320.dp),
     shape = RoundedCornerShape(24.dp),
     color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ) {
@@ -158,6 +169,17 @@ internal fun LessonButtons(
         }
     }
 }
+
+/** What to do in a lesson, shown until it starts. */
+@Composable
+internal fun GoalCard(goal: String) =
+    Surface(
+        Modifier.padding(16.dp).width(320.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        Text(goal, Modifier.padding(24.dp), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+    }
 
 /** Every star there is to earn, with those [earned] lit in the color of their level. */
 @Composable

@@ -64,7 +64,6 @@ internal fun LessonScreen(
     state: PlayerState,
     lesson: LessonViewModel,
     isOnTv: Boolean,
-    onNextLesson: (Song) -> Unit,
 ) {
     var showsSettings by rememberSaveable { mutableStateOf(false) }
     val settings by lesson.settings.collectAsStateWithLifecycle()
@@ -90,10 +89,15 @@ internal fun LessonScreen(
                 BellToggles(state.song.bells, hiddenBells, onToggle = lesson::toggleBell, Modifier.fillMaxSize())
             }
             result?.let { shown ->
-                ResultCard(shown) {
-                    if (shown is LessonResult) LessonButtons(shown, onRetry = lesson::togglePlaying, onNextLesson)
+                Result(shown) {
+                    if (shown is LessonResult) {
+                        LessonButtons(shown, onRetry = lesson::togglePlaying, onNextLesson = lesson::openLesson)
+                    }
                 }
             }
+            state.song.goal
+                ?.takeIf { result == null && !state.isPlaying }
+                ?.let { GoalCard(it) }
         }
     }
     val controls: @Composable () -> Unit = {

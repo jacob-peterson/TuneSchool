@@ -44,9 +44,7 @@ internal val LessonPath.currentItem: Int
 internal fun LessonPathScreen(
     profile: Profile,
     path: LessonPath,
-    pickedTitle: String?,
-    onPickLesson: (Song?) -> Unit,
-    onPlay: (Song, PlayMode) -> Unit,
+    onPlay: (Song) -> Unit,
     onSwitchProfile: () -> Unit,
     listState: LazyListState,
     barHeight: Dp,
@@ -80,7 +78,7 @@ internal fun LessonPathScreen(
                         SongCard(
                             lesson,
                             stars = null,
-                            onClick = { onPickLesson(lesson) },
+                            onClick = { onPlay(lesson) },
                             Modifier.fillMaxWidth(),
                             title = "${path.numberOf(lesson)}. ${lesson.title}",
                             isLocked = !isOpen,
@@ -91,17 +89,6 @@ internal fun LessonPathScreen(
                 }
             }
         }
-    }
-    path.lessons.find { it.title == pickedTitle }?.let { lesson ->
-        PlayModePanel(
-            lesson,
-            bests = emptyMap(),
-            onPick = { mode ->
-                onPickLesson(null)
-                onPlay(lesson, mode)
-            },
-            onClose = { onPickLesson(null) },
-        )
     }
 }
 
