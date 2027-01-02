@@ -17,6 +17,7 @@ private const val CLOSEST_NOTES = 1.5f
 private const val GAPS_ACROSS = 17
 private const val GAPS_DOWN = 13
 private const val GAPS_BEFORE_NOW = 5.5f
+private const val GAPS_BEFORE_CLEF = 2f
 
 /** E is on the bottom line, and each bell is half a gap above the one before it. */
 internal val Bell.gapsAboveBottomLine: Float get() = (ordinal - Bell.E.ordinal) / 2f
@@ -36,6 +37,8 @@ internal class StaffLayout(
     val gap = min(size.width / GAPS_ACROSS, size.height / GAPS_DOWN)
     val nowX = gap * GAPS_BEFORE_NOW
 
+    val clefX = gap * GAPS_BEFORE_CLEF
+
     /** From the top line to the bottom one. */
     val lines: List<Float> = (-2..2).map { size.height / 2 + it * gap }
 
@@ -54,6 +57,9 @@ internal class StaffLayout(
         time: Duration,
         position: Duration,
     ): Float = nowX + (time - position).inSeconds * pixelsPerSecond
+
+    /** Notes fade out once they are due, and are gone before they touch the clef. */
+    fun visibilityAt(x: Float): Float = (1 - (nowX - x) / gap).coerceIn(0f, 1f)
 }
 
 private val Duration.inSeconds: Float get() = toDouble(DurationUnit.SECONDS).toFloat()

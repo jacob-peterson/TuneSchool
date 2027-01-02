@@ -104,7 +104,7 @@ private fun DrawScope.drawStaff(
     layout.lines.forEach { y ->
         drawLine(style.ink.copy(alpha = LINE_ALPHA), Offset(0f, y), Offset(size.width, y), thickness)
     }
-    StaffPen(this, gap, style.ink).clef(Offset(gap * 2, layout.noteY(Bell.G)))
+    StaffPen(this, gap, style.ink).clef(Offset(layout.clefX, layout.noteY(Bell.G)))
     drawLine(
         style.now.copy(alpha = GLOW_ALPHA),
         Offset(layout.nowX, layout.lines.first() - gap * 2),
@@ -153,7 +153,9 @@ private fun DrawScope.drawSymbol(
             val isStemUp = symbol.bell < Bell.B
             pen.note(center, symbol.value, isStemUp, style.background)
             symbol.tiedFrom?.let {
-                pen.tie(Offset(layout.xAt(it, now), center.y), center, isBelow = isStemUp)
+                val from = Offset(layout.xAt(it, now), center.y)
+                val color = style.bells[symbol.bell].copy(alpha = layout.visibilityAt(from.x))
+                StaffPen(this, gap, color).tie(from, center, isBelow = isStemUp)
             }
             if (symbol.tiedFrom == null) {
                 val ink = if (symbol.value.isHollow) style.ink else style.bells.letterOn(symbol.bell)
@@ -174,6 +176,3 @@ internal fun DrawScope.drawNoteLetter(
     val text = letters.measure(bell.letter, style)
     drawText(text, color, topLeft = center - Offset(text.size.width / 2f, text.size.height / 2f))
 }
-
-/** Notes fade out between the line where they are due and the clef. */
-private fun StaffLayout.visibilityAt(x: Float): Float = (1 - (nowX - x) / (gap * 2)).coerceIn(0f, 1f)

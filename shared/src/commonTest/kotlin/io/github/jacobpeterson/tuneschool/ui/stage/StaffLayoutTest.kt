@@ -34,6 +34,16 @@ class StaffLayoutTest {
     }
 
     @Test
+    fun notesAreGoneBeforeTheyTouchTheClef() {
+        val layout = layoutOf("C D")
+        val clefEnd = layout.clefX + layout.gap * 1.25f
+        val touching = clefEnd + layout.gap
+
+        assertEquals(1f, layout.visibilityAt(layout.nowX))
+        assertEquals(0f, layout.visibilityAt(touching))
+    }
+
+    @Test
     fun quickNotesDoNotOverlap() {
         val layout = layoutOf("C0.25 D0.25 E")
 
