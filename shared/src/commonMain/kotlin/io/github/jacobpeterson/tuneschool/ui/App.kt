@@ -62,6 +62,7 @@ private fun SongScreens(
     val micTest by lesson.micTest.collectAsStateWithLifecycle()
     val songs by lesson.songs.collectAsStateWithLifecycle()
     val saved by lesson.profiles.data.collectAsStateWithLifecycle()
+    val settings by saved.settings.current.collectAsStateWithLifecycle()
     val bestScores by saved.scores.byTitle.collectAsStateWithLifecycle()
     val popularTitles by lesson.popularTitles.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
@@ -91,6 +92,8 @@ private fun SongScreens(
                             popularTitles,
                             saved.songs,
                             bestScores,
+                            settings.noteView,
+                            onNoteViewChange = { view -> saved.settings.update { it.copy(noteView = view) } },
                             onPlay = lesson::open,
                             onCreateSong = lesson::createSong,
                             onTestMic = lesson::testMic,

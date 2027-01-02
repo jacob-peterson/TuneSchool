@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tuneschool.model.Genre
+import io.github.jacobpeterson.tuneschool.model.NoteView
 import io.github.jacobpeterson.tuneschool.model.Scale
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.scale
@@ -60,6 +61,8 @@ internal fun HomeScreen(
     popularTitles: List<String>,
     savedSongs: SavedSongs,
     bestScores: Map<String, SongBests>,
+    noteView: NoteView,
+    onNoteViewChange: (NoteView) -> Unit,
     onPlay: (Song, PlayMode) -> Unit,
     onCreateSong: () -> Unit,
     onTestMic: () -> Unit,
@@ -153,6 +156,8 @@ internal fun HomeScreen(
         PlayModePanel(
             song,
             bestScores[song.title].orEmpty(),
+            noteView,
+            onNoteViewChange,
             onPick = { mode ->
                 pickedTitle = null
                 onPlay(song, mode)

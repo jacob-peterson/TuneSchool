@@ -6,6 +6,8 @@ import io.github.jacobpeterson.tuneschool.model.songs.firstLessons
 import io.github.jacobpeterson.tuneschool.model.songs.lastLessons
 import io.github.jacobpeterson.tuneschool.model.songs.middleLessons
 import io.github.jacobpeterson.tuneschool.model.songs.patternLessons
+import io.github.jacobpeterson.tuneschool.model.songs.readingLessons
+import io.github.jacobpeterson.tuneschool.model.songs.staffLessons
 
 /** Lessons that share an [idea]. The last of them is a song that uses it. */
 data class LessonGroup(
@@ -28,6 +30,7 @@ object Lessons {
         listOf(
             LessonBook("Book 1", firstLessons + earlyLessons + middleLessons + lastLessons),
             LessonBook("Book 2", patternLessons + danceLessons),
+            LessonBook("Book 3: Reading Music", staffLessons + readingLessons),
         )
     val groups: List<LessonGroup> = books.flatMap { it.groups }
     val all: List<Song> = groups.flatMap { it.lessons }
@@ -42,10 +45,12 @@ internal fun exercise(
     chords: String,
     meter: Meter = Meter.FourFour,
     pickup: Double = 0.0,
-): Song = parseSong(title, beatsPerMinute, melody, meter, pickup, chords).copy(goal = goal)
+    view: NoteView = NoteView.FallingBells,
+): Song = parseSong(title, beatsPerMinute, melody, meter, pickup, chords).copy(goal = goal, view = view)
 
 /** One of the other [Songs], as the last lesson of a group. */
 internal fun songToPass(
     title: String,
     goal: String,
-): Song = Songs.all.first { it.title == title }.copy(goal = goal)
+    view: NoteView = NoteView.FallingBells,
+): Song = Songs.all.first { it.title == title }.copy(goal = goal, view = view)

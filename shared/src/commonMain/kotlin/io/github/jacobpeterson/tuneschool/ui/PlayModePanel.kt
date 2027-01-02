@@ -3,6 +3,7 @@ package io.github.jacobpeterson.tuneschool.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -26,6 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tuneschool.model.NoteView
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.difficulty
 import io.github.jacobpeterson.tuneschool.player.Speed
@@ -37,6 +40,8 @@ import io.github.jacobpeterson.tuneschool.ui.theme.color
 internal fun PlayModePanel(
     song: Song,
     bests: SongBests,
+    view: NoteView,
+    onViewChange: (NoteView) -> Unit,
     onPick: (PlayMode) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -55,10 +60,30 @@ internal fun PlayModePanel(
                     style = MaterialTheme.typography.headlineSmall,
                 )
             }
+            NoteViews(view, onViewChange)
             SongModes(bests, onPick)
         }
     }
 }
+
+@Composable
+private fun NoteViews(
+    chosen: NoteView,
+    onChoose: (NoteView) -> Unit,
+) = FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    NoteView.entries.forEach { view ->
+        FilterChip(selected = view == chosen, onClick = { onChoose(view) }, label = { Text(view.label) })
+    }
+}
+
+private val NoteView.label: String
+    get() =
+        when (this) {
+            NoteView.FallingBells -> "Falling bells"
+            NoteView.LetteredStaff -> "Staff with letters"
+            NoteView.ColoredStaff -> "Staff with colors"
+            NoteView.PlainStaff -> "Plain staff"
+        }
 
 @Composable
 private fun SongModes(

@@ -172,14 +172,16 @@ internal fun LessonButtons(
 
 /** What to do in a lesson, shown until it starts. */
 @Composable
-internal fun GoalCard(goal: String) =
-    Surface(
-        Modifier.padding(16.dp).width(320.dp),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    ) {
-        Text(goal, Modifier.padding(24.dp), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-    }
+internal fun GoalCard(
+    goal: String,
+    modifier: Modifier = Modifier,
+) = Surface(
+    modifier.padding(16.dp).width(320.dp),
+    shape = RoundedCornerShape(24.dp),
+    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+) {
+    Text(goal, Modifier.padding(24.dp), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+}
 
 /** Every star there is to earn, with those [earned] lit in the color of their level. */
 @Composable

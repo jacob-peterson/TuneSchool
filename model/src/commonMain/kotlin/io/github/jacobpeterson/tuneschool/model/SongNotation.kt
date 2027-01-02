@@ -40,7 +40,8 @@ fun parseSong(
     }
     val end = timeOf(elapsedBeats)
     val backing = chords?.let { backingFor(it, meter, pickup, ::timeOf) }.orEmpty()
-    return Song(title, notes, backing.filter { it.start < end })
+    val measures = chords?.let { measureStarts(it, meter, pickup) }.orEmpty().map(::timeOf)
+    return Song(title, notes, backing.filter { it.start < end }, rhythm = Rhythm(timeOf(1.0), measures))
 }
 
 private fun beatsIn(token: String): Double {

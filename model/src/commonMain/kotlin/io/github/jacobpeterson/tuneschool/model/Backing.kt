@@ -61,15 +61,24 @@ internal fun backingFor(
     pickup: Double,
     timeOf: (beats: Double) -> Duration,
 ): List<BackingHit> {
-    var measureStart = pickup
     val measures =
-        chords.trim().split(WHITESPACE).map { measure ->
-            val start = measureStart
-            measureStart += meter.measure + measure.substringAfter('+', "0").toDouble()
+        chords.trim().split(WHITESPACE).zip(measureStarts(chords, meter, pickup)) { measure, start ->
             Measure(start, measure.substringBefore('+').split('.').map(Chord::named))
         }
     return introTo(measures.first(), meter, timeOf) + measures.flatMap { it.hits(meter, timeOf) }
 }
+
+/** The beat each measure of [chords] starts on. */
+internal fun measureStarts(
+    chords: String,
+    meter: Meter,
+    pickup: Double,
+): List<Double> =
+    chords
+        .trim()
+        .split(WHITESPACE)
+        .runningFold(pickup) { start, measure -> start + meter.measure + measure.substringAfter('+', "0").toDouble() }
+        .dropLast(1)
 
 private class Measure(
     val start: Double,

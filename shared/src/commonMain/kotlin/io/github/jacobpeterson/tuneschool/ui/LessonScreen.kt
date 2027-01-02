@@ -48,12 +48,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tuneschool.model.NoteView
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.Speed
-import io.github.jacobpeterson.tuneschool.ui.stage.BellStage
 import io.github.jacobpeterson.tuneschool.ui.stage.BellToggles
+import io.github.jacobpeterson.tuneschool.ui.stage.SongStage
 import kotlin.math.roundToInt
 
 private const val LOCKED_ALPHA = 0.5f
@@ -75,18 +76,20 @@ internal fun LessonScreen(
     val result by lesson.scoredPlay.result.collectAsStateWithLifecycle()
     val bestScores by profileData.scores.byTitle.collectAsStateWithLifecycle()
     val isLessonPassed = (result as? LessonResult)?.isPassed == true
+    val view = settings.viewOf(state.song)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.pause() }
 
     val stage: @Composable (Modifier) -> Unit = { modifier ->
         Box(modifier, contentAlignment = Alignment.Center) {
-            BellStage(
+            SongStage(
                 state,
+                view,
                 settings.noteShare,
                 hiddenBells,
+                performance?.strikes,
                 Modifier.fillMaxSize(),
-                strikes = performance?.strikes,
             )
-            if (mode == PlayMode.Practice) {
+            if (mode == PlayMode.Practice && view == NoteView.FallingBells) {
                 BellToggles(state.song.bells, hiddenBells, onToggle = lesson::toggleBell, Modifier.fillMaxSize())
             }
             result?.let { shown ->
@@ -98,7 +101,10 @@ internal fun LessonScreen(
             }
             state.song.goal
                 ?.takeIf { result == null && !state.isPlaying }
-                ?.let { GoalCard(it) }
+                ?.let {
+                    val place = if (view == NoteView.FallingBells) Alignment.Center else Alignment.TopCenter
+                    GoalCard(it, Modifier.align(place))
+                }
         }
     }
     val controls: @Composable () -> Unit = {

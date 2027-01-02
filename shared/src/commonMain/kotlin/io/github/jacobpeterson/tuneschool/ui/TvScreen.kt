@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jacobpeterson.tuneschool.ui.stage.BellStage
+import io.github.jacobpeterson.tuneschool.ui.stage.SongStage
 
 /** The song alone, filling a TV while the phone keeps the controls. */
 @Composable
@@ -40,12 +40,13 @@ internal fun TvScreen(lesson: LessonViewModel) {
             if (playing != null) {
                 performance?.let { ScoreLine(it, playing, mode, bestScores[playing.song.title]) }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    BellStage(
+                    SongStage(
                         playing,
+                        settings.viewOf(playing.song),
                         settings.noteShare,
                         hiddenBells,
+                        performance?.strikes,
                         Modifier.fillMaxSize(),
-                        strikes = performance?.strikes,
                     )
                     result?.let { Result(it) }
                 }

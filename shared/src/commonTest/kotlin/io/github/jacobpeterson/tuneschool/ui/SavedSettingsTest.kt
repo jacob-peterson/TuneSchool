@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.tuneschool.ui
 
 import com.russhwolf.settings.MapSettings
+import io.github.jacobpeterson.tuneschool.model.NoteView
 import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.Speed
 import kotlin.test.Test
@@ -13,7 +14,14 @@ class SavedSettingsTest {
     @Test
     fun remembersAfterARestart() {
         val storage = MapSettings()
-        val chosen = LessonSettings(Speed(70), NoteShare.Half, bellVolume = 0f, backingVolume = 0.3f)
+        val chosen =
+            LessonSettings(
+                Speed(70),
+                NoteShare.Half,
+                bellVolume = 0f,
+                backingVolume = 0.3f,
+                NoteView.ColoredStaff,
+            )
 
         SavedSettings(storage).update { chosen }
 
@@ -22,7 +30,7 @@ class SavedSettingsTest {
 
     @Test
     fun ignoresChoicesTheAppNoLongerOffers() {
-        val storage = MapSettings("speed" to 75, "noteShare" to 10)
+        val storage = MapSettings("speed" to 75, "noteShare" to 10, "noteView" to "Tablature")
 
         assertEquals(LessonSettings(), SavedSettings(storage).current.value)
     }
