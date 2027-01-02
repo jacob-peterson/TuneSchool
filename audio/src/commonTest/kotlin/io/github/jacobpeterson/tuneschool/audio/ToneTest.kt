@@ -12,7 +12,7 @@ import kotlin.time.Duration.Companion.seconds
 
 class ToneTest {
     private val backing =
-        Songs.all
+        (Songs.lessons + Songs.all)
             .flatMap { song -> song.backing.map { it.sound } }
             .distinct()
             .map { it.tone() }
@@ -52,7 +52,7 @@ class ToneTest {
 
     @Test
     fun theBackingOfAWholeSongDoesNotDistort() {
-        for (song in Songs.all) {
+        for (song in Songs.lessons + Songs.all) {
             val mix = FloatArray(((song.backing.maxOf { it.start } + 2.seconds) / 1.seconds * SAMPLE_RATE).toInt())
             val tones =
                 song.backing

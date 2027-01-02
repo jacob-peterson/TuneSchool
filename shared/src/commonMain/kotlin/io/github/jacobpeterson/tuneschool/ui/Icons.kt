@@ -41,6 +41,13 @@ private const val SETTINGS =
         "c.22 .08 .47 0 .59-.22l1.92-3.32c.12-.22 .07-.47-.12-.61l-2.01-1.58z" +
         "M12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"
 
+private const val LOCK =
+    "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1 .9 2 2 2h12c1.1 0 2-.9 2-2V10" +
+        "c0-1.1-.9-2-2-2z M9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2z"
+private const val MUSIC_NOTE =
+    "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"
+private const val SCHOOL = "M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"
+
 private val Ink = SolidColor(Color.Black)
 
 internal object Icons {
@@ -60,6 +67,9 @@ internal object Icons {
     val Microphone = icon(MICROPHONE)
     val Star = icon(STAR)
     val Settings = icon(SETTINGS)
+    val Lock = icon(LOCK)
+    val MusicNote = icon(MUSIC_NOTE)
+    val School = icon(SCHOOL)
 }
 
 private fun icon(

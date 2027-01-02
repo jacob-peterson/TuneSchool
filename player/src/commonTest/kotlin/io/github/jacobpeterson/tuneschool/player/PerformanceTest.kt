@@ -182,7 +182,7 @@ class PerformanceTest {
 
     @Test
     fun everySongCanEarnThreeStars() =
-        Songs.all.forEach { song ->
+        (Songs.lessons + Songs.all).forEach { song ->
             val performance =
                 song.notes.fold(Performance(song, song.notes, Speed.Full)) { soFar, note ->
                     soFar.strike(Strike(note.bell, note.start))

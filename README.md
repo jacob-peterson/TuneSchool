@@ -11,12 +11,12 @@ and iOS.
 
 ## Status
 
-An early prototype. It has a home feed of 25 lessons, 11 classical pieces,
+An early prototype. It has a home feed of 11 classical pieces,
 16 hymns, 5 Christmas songs and 64 traditional songs grouped by scale, all searchable, and
 plays each at half to full speed with a small band behind the bells. The feed
 starts with recent and favorite songs.
-The lessons start with a single bell and add one bell or one idea at a time, up to all
-eight bells. Picking one shows its goal.
+The Lessons tab has 25 lessons that start with a single bell and add one bell or one idea at
+a time, up to all eight bells. Two stars at any level open the next lesson.
 An animal on each card shows how hard the song is: frog, elephant, chick, fox or
 dragon, from easiest to hardest.
 A button beside the search sorts and filters the songs.

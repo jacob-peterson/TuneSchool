@@ -37,9 +37,7 @@ class SongsTest {
     fun songsWithAGenreComeFirst() {
         val genres = Songs.all.map { it.genre }
 
-        val expected =
-            List(25) { Genre.Lesson } + List(11) { Genre.Classical } + List(16) { Genre.Hymn } +
-                List(5) { Genre.Christmas }
+        val expected = List(11) { Genre.Classical } + List(16) { Genre.Hymn } + List(5) { Genre.Christmas }
 
         assertEquals(expected, genres.takeWhile { it != null })
         assertEquals(expected.size, genres.count { it != null })
@@ -47,7 +45,7 @@ class SongsTest {
 
     @Test
     fun lessonsStayInOrderAndEachHasAGoal() {
-        val lessons = Songs.all.filter { it.genre == Genre.Lesson }
+        val lessons = Songs.lessons
 
         assertEquals((1..25).toList(), lessons.map { it.title.substringBefore('.').toInt() })
         assertTrue(lessons.none { it.goal.isNullOrBlank() })
@@ -55,8 +53,7 @@ class SongsTest {
 
     @Test
     fun lessonsAddOneBellAtATimeUntilAllAreKnown() {
-        val lessons = Songs.all.filter { it.genre == Genre.Lesson }
-        val known = lessons.runningFold(emptySet<Bell>()) { bells, lesson -> bells + lesson.bells }
+        val known = Songs.lessons.runningFold(emptySet<Bell>()) { bells, lesson -> bells + lesson.bells }
 
         assertTrue(known.zipWithNext().all { (before, after) -> after.size - before.size <= 1 })
         assertEquals(Bell.entries.toSet(), known.last())
@@ -64,7 +61,9 @@ class SongsTest {
 
     @Test
     fun noTwoSongsShareATitle() {
-        assertEquals(Songs.all.size, Songs.all.distinctBy { it.title }.size)
+        val songs = Songs.lessons + Songs.all
+
+        assertEquals(songs.size, songs.distinctBy { it.title }.size)
     }
 
     @Test

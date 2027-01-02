@@ -27,7 +27,7 @@ internal fun ScreenHeader(
     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = ActionSize),
     contentAlignment = Alignment.Center,
 ) {
-    HeaderButton(HeaderAction.Back, "Back to all songs", onBack, Modifier.align(Alignment.CenterStart))
+    HeaderButton(HeaderAction.Back, "Back", onBack, Modifier.align(Alignment.CenterStart))
     Text(
         title,
         Modifier.padding(horizontal = 8.dp + ActionSize * actionCount),

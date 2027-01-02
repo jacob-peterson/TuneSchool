@@ -69,10 +69,11 @@ internal fun ScoreLine(
     }
 }
 
-/** How a finished song went. */
+/** How a finished song went, and its [outlook] if it leads on to something. */
 @Composable
 internal fun ResultCard(
     result: SongResult,
+    outlook: String?,
     modifier: Modifier = Modifier,
 ) = Surface(
     modifier.padding(16.dp).widthIn(max = 400.dp),
@@ -90,6 +91,9 @@ internal fun ResultCard(
         Text(score.points.grouped(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
         if (result.isNewBest) {
             Text("New best!", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge)
+        }
+        if (outlook != null) {
+            Text(outlook, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
         }
         Text("${score.count(Timing.Perfect)} perfect, ${score.count(Timing.Good)} good")
         Text("${score.count(Timing.Missed)} missed")

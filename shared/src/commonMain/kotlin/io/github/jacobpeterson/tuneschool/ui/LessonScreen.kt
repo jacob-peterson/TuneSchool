@@ -87,7 +87,7 @@ internal fun LessonScreen(
             if (mode == PlayMode.Practice) {
                 BellToggles(state.song.bells, hiddenBells, onToggle = lesson::toggleBell, Modifier.fillMaxSize())
             }
-            result?.let { ResultCard(it) }
+            result?.let { ResultCard(it, outlookAfter(state.song, bestScores)) }
         }
     }
     val controls: @Composable () -> Unit = {
@@ -151,11 +151,13 @@ internal fun LessonScreen(
                     onBack = lesson::close,
                     actionCount = if (state.song.isCustom) 2 else 1,
                 ) {
-                    FavoriteButton(
-                        state.song,
-                        isFavorite = state.song.title in saved.favorites,
-                        onToggle = { profileData.songs.toggleFavorite(state.song) },
-                    )
+                    if (!state.song.isLesson) {
+                        FavoriteButton(
+                            state.song,
+                            isFavorite = state.song.title in saved.favorites,
+                            onToggle = { profileData.songs.toggleFavorite(state.song) },
+                        )
+                    }
                     if (state.song.isCustom) CustomSongMenu(state.song, lesson)
                 }
                 if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)

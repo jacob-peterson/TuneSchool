@@ -115,18 +115,24 @@ private fun TitleRow(
         if (opacity > 0f) {
             HeaderButton(HeaderAction.Microphone, "Test the microphone", onTestMic, opacity = opacity)
             HeaderButton(HeaderAction.Add, "Create a song", onCreateSong, opacity = opacity)
-            ProfilePicture(
-                profile.animal,
-                size = 44.dp,
-                Modifier
-                    .graphicsLayer { alpha = opacity }
-                    .clip(CircleShape)
-                    .clickable(onClickLabel = "Switch profile", role = Role.Button, onClick = onSwitchProfile)
-                    .semantics { contentDescription = "Profile: ${profile.name}" },
-            )
+            ProfileButton(profile, onSwitchProfile, Modifier.graphicsLayer { alpha = opacity })
         }
     }
 }
+
+@Composable
+internal fun ProfileButton(
+    profile: Profile,
+    onSwitchProfile: () -> Unit,
+    modifier: Modifier = Modifier,
+) = ProfilePicture(
+    profile.animal,
+    size = 44.dp,
+    modifier
+        .clip(CircleShape)
+        .clickable(onClickLabel = "Switch profile", role = Role.Button, onClick = onSwitchProfile)
+        .semantics { contentDescription = "Profile: ${profile.name}" },
+)
 
 @Composable
 private fun SearchRow(

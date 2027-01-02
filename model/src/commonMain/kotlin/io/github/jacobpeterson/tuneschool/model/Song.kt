@@ -12,12 +12,12 @@ data class Note(
 }
 
 /** Songs that belong together whatever scale they are in. */
-enum class Genre { Lesson, Classical, Hymn, Christmas }
+enum class Genre { Classical, Hymn, Christmas }
 
 /**
  * A melody for the bells, with [backing] to play along behind it. Both are in the order they are played.
  *
- * A song can have the file name of a [recording] to play behind it instead. A lesson has a [goal] to tell the player.
+ * A song can have the file name of a [recording] to play behind it instead. Only lessons have a [goal].
  */
 data class Song(
     val title: String,
@@ -32,6 +32,8 @@ data class Song(
         require(notes.isNotEmpty()) { "$title has no notes" }
         require(notes.zipWithNext().all { (a, b) -> a.start <= b.start }) { "$title has notes out of order" }
     }
+
+    val isLesson: Boolean get() = goal != null
 
     val duration: Duration = notes.maxOf { it.end }
 

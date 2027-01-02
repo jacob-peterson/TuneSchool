@@ -105,7 +105,8 @@ internal class LessonViewModel : ViewModel() {
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
-        val backing = Songs.all.flatMap { song -> song.backing.map { it.sound } }.toSet() + customBackingSounds
+        val bundled = Songs.lessons + Songs.all
+        val backing = bundled.flatMap { song -> song.backing.map { it.sound } }.toSet() + customBackingSounds
         viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(backing) } }
         viewModelScope.launch { builtInSongs.value = (Songs.all + PrivateSongs.load()).easiestFirst() }
         viewModelScope.launch { mutablePopularTitles.value = PrivateSongs.popularTitles() }
@@ -122,8 +123,10 @@ internal class LessonViewModel : ViewModel() {
     ) {
         close()
         mutableMode.value = mode
-        profiles.data.value.songs
-            .addRecent(song)
+        if (!song.isLesson) {
+            profiles.data.value.songs
+                .addRecent(song)
+        }
         mutableHiddenBells.value = emptySet()
         val opened = playerOf(song, runOut = if (mode is PlayMode.Perform) timeToFinish else Duration.ZERO)
         opened.setSpeed(
@@ -248,7 +251,8 @@ internal class LessonViewModel : ViewModel() {
         customSongs.add(customSong(title, recorded.take))
     }
 
-    fun isTitleTaken(title: String): Boolean = songs.value.any { it.title.equals(title, ignoreCase = true) }
+    fun isTitleTaken(title: String): Boolean =
+        (Songs.lessons + songs.value).any { it.title.equals(title, ignoreCase = true) }
 
     /** Gives a custom [song] a new title and opens it again under that. */
     fun rename(

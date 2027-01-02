@@ -47,7 +47,7 @@ internal fun TvScreen(lesson: LessonViewModel) {
                         Modifier.fillMaxSize(),
                         strikes = performance?.strikes,
                     )
-                    result?.let { ResultCard(it) }
+                    result?.let { ResultCard(it, outlookAfter(playing.song, bestScores)) }
                 }
             }
         }

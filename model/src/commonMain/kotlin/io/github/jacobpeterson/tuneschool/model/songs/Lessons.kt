@@ -1,6 +1,5 @@
 package io.github.jacobpeterson.tuneschool.model.songs
 
-import io.github.jacobpeterson.tuneschool.model.Genre
 import io.github.jacobpeterson.tuneschool.model.Meter
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.parseSong
@@ -11,7 +10,7 @@ import io.github.jacobpeterson.tuneschool.model.parseSong
  * The bells arrive as C, high C, G and E, then do-re-mi from C, F and G. Rhythms loosely follow
  * the Kodály sequence, from a steady beat to rests, eighth notes, waltz time and dotted notes.
  */
-internal val lessons: List<Song> =
+internal val allLessons: List<Song> =
     listOf(
         lesson(
             title = "The First Bell",
@@ -352,4 +351,4 @@ private fun lesson(
     melody: String,
     chords: String,
     meter: Meter = Meter.FourFour,
-): Song = parseSong(title, beatsPerMinute, melody, meter, chords = chords).copy(genre = Genre.Lesson, goal = goal)
+): Song = parseSong(title, beatsPerMinute, melody, meter, chords = chords).copy(goal = goal)

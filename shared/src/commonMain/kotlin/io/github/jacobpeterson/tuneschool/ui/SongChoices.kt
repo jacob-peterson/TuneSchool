@@ -22,7 +22,6 @@ internal enum class SongKind(
     Favorite("Favorites"),
     Popular("Popular"),
     Custom("My Songs"),
-    Lesson("Lessons"),
     Classical("Classical"),
     Hymn("Hymns"),
     Christmas("Christmas"),
@@ -40,7 +39,6 @@ internal class SongKinds(
             if (song.title in popular) add(SongKind.Popular)
             when {
                 song.isCustom -> add(SongKind.Custom)
-                song.genre == Genre.Lesson -> add(SongKind.Lesson)
                 song.genre == Genre.Classical -> add(SongKind.Classical)
                 song.genre == Genre.Hymn -> add(SongKind.Hymn)
                 song.genre == Genre.Christmas -> add(SongKind.Christmas)

@@ -1,10 +1,7 @@
 package io.github.jacobpeterson.tuneschool.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -22,9 +19,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -35,25 +30,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Genre
 import io.github.jacobpeterson.tuneschool.model.Scale
 import io.github.jacobpeterson.tuneschool.model.Song
-import io.github.jacobpeterson.tuneschool.model.difficulty
 import io.github.jacobpeterson.tuneschool.model.scale
 import io.github.jacobpeterson.tuneschool.model.search
-import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 import kotlinx.coroutines.launch
 
@@ -102,12 +90,10 @@ internal fun HomeScreen(
     val card: @Composable (Song, Modifier) -> Unit = { song, modifier ->
         SongCard(
             song,
-            isFavorite = song.title in saved.favorites,
             stars = bestScores[song.title]?.topStars,
             onClick = { pickedTitle = song.title },
-            onToggleFavorite = { savedSongs.toggleFavorite(song) },
             modifier,
-        )
+        ) { FavoriteButton(song, song.title in saved.favorites, onToggle = { savedSongs.toggleFavorite(song) }) }
     }
     val titleHeight = titleRowHeight()
     val titlePixels = with(LocalDensity.current) { titleHeight.roundToPx() }
@@ -211,52 +197,6 @@ private fun SectionHeading(name: String) =
         style = MaterialTheme.typography.titleMedium,
     )
 
-@Composable
-private fun SongCard(
-    song: Song,
-    isFavorite: Boolean,
-    stars: EarnedStars?,
-    onClick: () -> Unit,
-    onToggleFavorite: () -> Unit,
-    modifier: Modifier,
-) {
-    val difficulty = remember(song) { song.difficulty }
-    Card(onClick, modifier) {
-        Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                DifficultyIcon(difficulty, Modifier.size(56.dp))
-                if (stars != null) StarRow(stars, starSize = 18.dp)
-            }
-            Column(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        song.title,
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 22.sp),
-                    )
-                    FavoriteButton(song, isFavorite, onToggleFavorite)
-                }
-                BellRow(song.bells)
-            }
-        }
-    }
-}
-
-/** The whole bell set in miniature, with the [needed] bells lit. */
-@Composable
-private fun BellRow(needed: List<Bell>) {
-    Canvas(Modifier.width(224.dp).height(24.dp)) {
-        val lane = size.width / Bell.entries.size
-        Bell.entries.forEach { bell ->
-            val color = if (bell in needed) bell.color else bell.color.copy(alpha = 0.15f)
-            drawBell(Offset(lane * (bell.ordinal + 0.5f), size.height / 2), size.height, color)
-        }
-    }
-}
-
 private val Song.section: String
     get() =
         when {
@@ -267,7 +207,6 @@ private val Song.section: String
 private val Genre.label: String
     get() =
         when (this) {
-            Genre.Lesson -> "Lessons"
             Genre.Classical -> "Classical"
             Genre.Hymn -> "Hymns"
             Genre.Christmas -> "Christmas"

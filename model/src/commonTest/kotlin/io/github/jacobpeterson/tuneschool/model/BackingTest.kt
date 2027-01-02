@@ -49,7 +49,7 @@ class BackingTest {
 
     @Test
     fun theIntroNeverOpensOnABeatThatHurriesIntoTheNext() {
-        for (song in Songs.all) {
+        for (song in Songs.lessons + Songs.all) {
             val (first, second, third) = song.backing.map { it.start }
             assertTrue(second - first >= third - second - 1.milliseconds, song.title)
         }
@@ -79,7 +79,7 @@ class BackingTest {
 
     @Test
     fun everySongHasABackingTrackFromTheLeadInToItsFinalMeasure() {
-        for (song in Songs.all) {
+        for (song in Songs.lessons + Songs.all) {
             assertTrue(song.backing.first().start in -LeadIn..-LeadIn + 1.seconds, song.title)
             assertTrue(song.backing.last().start >= song.duration - 4.seconds, song.title)
         }

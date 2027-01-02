@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import io.github.jacobpeterson.tuneschool.model.Songs
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.SongRecorder
 import io.github.jacobpeterson.tuneschool.ui.theme.TuneSchoolTheme
@@ -65,6 +66,9 @@ private fun SongScreens(
     val popularTitles by lesson.popularTitles.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
+    var tab by rememberSaveable { mutableStateOf(HomeTab.Songs) }
+    val path = remember(bestScores) { LessonPath(Songs.lessons, bestScores) }
+    val lessonListState = rememberLazyListState(Songs.lessons.indexOf(path.current))
     var choices by remember { mutableStateOf(SongChoices()) }
     var isLeavingRecording by rememberSaveable { mutableStateOf(false) }
     val goBack = {
@@ -76,21 +80,39 @@ private fun SongScreens(
         isDetailOpen = state != null || recorder != null || micTest != null,
         onCloseDetail = goBack,
         list = {
-            HomeScreen(
-                profile,
-                songs,
-                popularTitles,
-                saved.songs,
-                bestScores,
-                onPlay = lesson::open,
-                onCreateSong = lesson::createSong,
-                onTestMic = lesson::testMic,
-                onSwitchProfile,
-                search,
-                choices,
-                onChoicesChange = { choices = it },
-                songListState,
-            )
+            HomeTabs(tab, onSelect = { tab = it }) { shown ->
+                when (shown) {
+                    HomeTab.Songs -> {
+                        HomeScreen(
+                            profile,
+                            songs,
+                            popularTitles,
+                            saved.songs,
+                            bestScores,
+                            onPlay = lesson::open,
+                            onCreateSong = lesson::createSong,
+                            onTestMic = lesson::testMic,
+                            onSwitchProfile,
+                            search,
+                            choices,
+                            onChoicesChange = { choices = it },
+                            songListState,
+                        )
+                    }
+
+                    HomeTab.Lessons -> {
+                        LessonPathScreen(
+                            profile,
+                            Songs.lessons,
+                            bestScores,
+                            path,
+                            onPlay = lesson::open,
+                            onSwitchProfile,
+                            lessonListState,
+                        )
+                    }
+                }
+            }
         },
         detail = {
             when (val shown = lastOf(micTest ?: recorder ?: state)) {
