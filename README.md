@@ -39,7 +39,8 @@ without pausing. Easy plays at 60% speed, Medium at 80% and Hard at full speed.
 Each earns up to three stars: green for Easy, yellow for Medium and red for Hard.
 The card shows the most stars earned, from the hardest level that earned that many.
 The best score at each level is kept on the device, and the sound never leaves it.
-The microphone button opens a test that shows each bell it hears.
+The settings have a test that shows each bell it hears, a color for each bell to match
+any brand, and a switch that unlocks every lesson.
 
 Planned next: more songs.
 

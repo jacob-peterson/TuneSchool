@@ -16,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -28,8 +27,7 @@ import io.github.jacobpeterson.tuneschool.audio.HeardBell
 import io.github.jacobpeterson.tuneschool.audio.microphone
 import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
-import io.github.jacobpeterson.tuneschool.ui.theme.color
-import io.github.jacobpeterson.tuneschool.ui.theme.letterColor
+import io.github.jacobpeterson.tuneschool.ui.theme.LocalBellColors
 import kotlin.time.Duration
 
 internal const val MIC_NEEDED = "TuneSchool needs the microphone to hear your bells. You can allow it in Settings."
@@ -85,6 +83,7 @@ internal fun ColumnScope.BellLesson(
     bell: Bell,
     onGoBack: () -> Unit,
 ) {
+    val colors = LocalBellColors.current
     Message("Ring this bell once. Let it ring until the next one shows.")
     Column(
         Modifier.weight(1f),
@@ -92,10 +91,12 @@ internal fun ColumnScope.BellLesson(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(180.dp)) { drawBell(Offset(size.width / 2, size.height / 2), size.width, bell.color) }
+            Canvas(
+                Modifier.size(180.dp),
+            ) { drawBell(center, size.width, colors[bell]) }
             Text(
                 bell.letter,
-                color = bell.letterColor,
+                color = colors.letterOn(bell),
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.displayLarge,
             )

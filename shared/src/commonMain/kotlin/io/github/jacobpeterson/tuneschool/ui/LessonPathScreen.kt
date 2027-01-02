@@ -46,6 +46,7 @@ internal fun LessonPathScreen(
     profile: Profile,
     path: LessonPath,
     onPlay: (Song) -> Unit,
+    onOpenSettings: () -> Unit,
     onSwitchProfile: () -> Unit,
     listState: LazyListState,
     barHeight: Dp,
@@ -65,6 +66,7 @@ internal fun LessonPathScreen(
                     Text("Lessons", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
                     Text("${path.passedCount} of ${path.lessons.size} passed")
                 }
+                HeaderButton(HeaderAction.Settings, "Settings", onOpenSettings)
                 ProfileButton(profile, onSwitchProfile)
             }
             LazyColumn(

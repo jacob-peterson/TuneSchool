@@ -3,6 +3,7 @@ package io.github.jacobpeterson.tuneschool.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 private val Night = Color(0xFF14172E)
@@ -24,4 +25,9 @@ private val Colors =
     )
 
 @Composable
-internal fun TuneSchoolTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = Colors, content = content)
+internal fun TuneSchoolTheme(
+    bellColors: BellColors,
+    content: @Composable () -> Unit,
+) = CompositionLocalProvider(LocalBellColors provides bellColors) {
+    MaterialTheme(colorScheme = Colors, content = content)
+}

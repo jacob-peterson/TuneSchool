@@ -70,7 +70,7 @@ internal fun HomeToolbar(
     hasChoices: Boolean,
     onChoose: () -> Unit,
     onCreateSong: () -> Unit,
-    onTestMic: () -> Unit,
+    onOpenSettings: () -> Unit,
     onSwitchProfile: () -> Unit,
     behind: GraphicsLayer,
     collapsedBy: () -> Int,
@@ -81,7 +81,7 @@ internal fun HomeToolbar(
         .offset { IntOffset(0, -collapsedBy()) }
         .keepTouches(),
 ) {
-    TitleRow(profile, onCreateSong, onTestMic, onSwitchProfile, collapsedBy)
+    TitleRow(profile, onCreateSong, onOpenSettings, onSwitchProfile, collapsedBy)
     SearchRow(search, hasChoices, onChoose)
 }
 
@@ -92,7 +92,7 @@ private fun Modifier.keepTouches() = pointerInput(Unit) {}
 private fun TitleRow(
     profile: Profile,
     onCreateSong: () -> Unit,
-    onTestMic: () -> Unit,
+    onOpenSettings: () -> Unit,
     onSwitchProfile: () -> Unit,
     collapsedBy: () -> Int,
 ) {
@@ -113,8 +113,8 @@ private fun TitleRow(
             autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 32.sp),
         )
         if (opacity > 0f) {
-            HeaderButton(HeaderAction.Microphone, "Test the microphone", onTestMic, opacity = opacity)
             HeaderButton(HeaderAction.Add, "Create a song", onCreateSong, opacity = opacity)
+            HeaderButton(HeaderAction.Settings, "Settings", onOpenSettings, opacity = opacity)
             ProfileButton(profile, onSwitchProfile, Modifier.graphicsLayer { alpha = opacity })
         }
     }

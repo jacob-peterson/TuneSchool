@@ -59,6 +59,7 @@ internal class LessonViewModel : ViewModel() {
     private val storage = Settings()
     val profiles = Profiles(storage)
     val tableBells = TableBells(storage)
+    val deviceSettings = DeviceSettings(storage)
     val scoredPlay = ScoredPlay({ profiles.data.value.scores }, { profiles.data.value.passedLessons })
     private var sounds: SongSounds? = null
     private val player = MutableStateFlow<SongPlayer?>(null)

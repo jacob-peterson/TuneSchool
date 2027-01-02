@@ -26,7 +26,7 @@ import io.github.jacobpeterson.tuneschool.model.Bell
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.difficulty
 import io.github.jacobpeterson.tuneschool.ui.stage.drawBell
-import io.github.jacobpeterson.tuneschool.ui.theme.color
+import io.github.jacobpeterson.tuneschool.ui.theme.LocalBellColors
 
 private const val LOCKED_ALPHA = 0.5f
 
@@ -81,10 +81,11 @@ internal fun SongCard(
 /** The whole bell set in miniature, with the [needed] bells lit. */
 @Composable
 private fun BellRow(needed: List<Bell>) {
+    val colors = LocalBellColors.current
     Canvas(Modifier.width(224.dp).height(24.dp)) {
         val lane = size.width / Bell.entries.size
         Bell.entries.forEach { bell ->
-            val color = if (bell in needed) bell.color else bell.color.copy(alpha = 0.15f)
+            val color = if (bell in needed) colors[bell] else colors[bell].copy(alpha = 0.15f)
             drawBell(Offset(lane * (bell.ordinal + 0.5f), size.height / 2), size.height, color)
         }
     }

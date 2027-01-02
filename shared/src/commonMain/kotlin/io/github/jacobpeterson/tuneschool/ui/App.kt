@@ -27,7 +27,16 @@ fun App() = App(lesson = viewModel { LessonViewModel() }, isOnTv = false)
 internal fun App(
     lesson: LessonViewModel,
     isOnTv: Boolean,
-) = TuneSchoolTheme {
+) {
+    val bellColors by lesson.deviceSettings.bellColors.collectAsStateWithLifecycle()
+    TuneSchoolTheme(bellColors) { ProfileScreens(lesson, isOnTv) }
+}
+
+@Composable
+private fun ProfileScreens(
+    lesson: LessonViewModel,
+    isOnTv: Boolean,
+) {
     val profile by lesson.profiles.current.collectAsStateWithLifecycle()
     val isProfileChosen by lesson.isProfileChosen.collectAsStateWithLifecycle()
     var isSwitching by rememberSaveable { mutableStateOf(false) }
@@ -69,10 +78,13 @@ private fun SongScreens(
     val songListState = rememberLazyListState()
     var tab by rememberSaveable { mutableStateOf(HomeTab.Songs) }
     val passedLessons by saved.passedLessons.titles.collectAsStateWithLifecycle()
-    val path = remember(passedLessons) { LessonPath(passedLessons) }
+    val opensAllLessons by lesson.deviceSettings.opensAllLessons.collectAsStateWithLifecycle()
+    val path =
+        remember(passedLessons, opensAllLessons) { LessonPath(passedLessons, opensAll = opensAllLessons) }
     val lessonListState = rememberLazyListState(path.currentItem)
     LaunchedEffect(path.current) { lessonListState.scrollToItem(path.currentItem) }
     var choices by remember { mutableStateOf(SongChoices()) }
+    var showsSettings by rememberSaveable { mutableStateOf(false) }
     var isLeavingRecording by rememberSaveable { mutableStateOf(false) }
     val goBack = {
         lesson.stopRecording()
@@ -96,7 +108,7 @@ private fun SongScreens(
                             onNoteViewChange = { view -> saved.settings.update { it.copy(noteView = view) } },
                             onPlay = lesson::open,
                             onCreateSong = lesson::createSong,
-                            onTestMic = lesson::testMic,
+                            onOpenSettings = { showsSettings = true },
                             onSwitchProfile,
                             search,
                             choices,
@@ -111,6 +123,7 @@ private fun SongScreens(
                             profile,
                             path,
                             onPlay = lesson::openLesson,
+                            onOpenSettings = { showsSettings = true },
                             onSwitchProfile,
                             lessonListState,
                             barHeight,
@@ -135,6 +148,16 @@ private fun SongScreens(
             }
         },
     )
+    if (showsSettings) {
+        SettingsPanel(
+            lesson.deviceSettings,
+            onCalibrate = {
+                showsSettings = false
+                lesson.testMic()
+            },
+            onClose = { showsSettings = false },
+        )
+    }
     if (isLeavingRecording) {
         DeleteRecordingDialog(
             onDelete = {

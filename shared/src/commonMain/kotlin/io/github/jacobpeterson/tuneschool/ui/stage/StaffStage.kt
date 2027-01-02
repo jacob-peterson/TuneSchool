@@ -29,8 +29,8 @@ import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.glow
 import io.github.jacobpeterson.tuneschool.player.notesToShow
 import io.github.jacobpeterson.tuneschool.player.strikeGlow
-import io.github.jacobpeterson.tuneschool.ui.theme.color
-import io.github.jacobpeterson.tuneschool.ui.theme.letterColor
+import io.github.jacobpeterson.tuneschool.ui.theme.BellColors
+import io.github.jacobpeterson.tuneschool.ui.theme.LocalBellColors
 import kotlin.time.Duration
 
 private const val LINE_ALPHA = 0.45f
@@ -46,12 +46,15 @@ private class StaffStyle(
     val ink: Color,
     val background: Color,
     val now: Color,
+    private val bells: BellColors,
     view: NoteView,
 ) {
     val hasLetters = view == NoteView.LetteredStaff
     private val hasColors = view != NoteView.PlainStaff
 
-    fun colorOf(bell: Bell): Color = if (hasColors) bell.color else ink
+    fun colorOf(bell: Bell): Color = if (hasColors) bells[bell] else ink
+
+    fun letterOn(bell: Bell): Color = bells.letterOn(bell)
 }
 
 /**
@@ -81,7 +84,11 @@ internal fun StaffStage(
     val bars =
         remember(song) { song.rhythm?.let { it.measures.filter(Duration::isPositive) + song.duration }.orEmpty() }
     val colors = MaterialTheme.colorScheme
-    val style = remember(view, colors) { StaffStyle(colors.onSurface, colors.surface, colors.primary, view) }
+    val bellColors = LocalBellColors.current
+    val style =
+        remember(view, colors, bellColors) {
+            StaffStyle(colors.onSurface, colors.surface, colors.primary, bellColors, view)
+        }
     val letters = rememberTextMeasurer(cacheSize = 2 * Bell.entries.size)
     Canvas(modifier.clipToBounds().semantics { contentDescription = "Notes on a staff in time with ${song.title}" }) {
         val layout = StaffLayout(size, song.notes)
@@ -159,7 +166,7 @@ private fun DrawScope.drawSymbol(
                 pen.tie(Offset(layout.xAt(it, now), center.y), center, isBelow = isStemUp)
             }
             if (style.hasLetters && symbol.tiedFrom == null) {
-                val ink = if (symbol.value.isHollow) style.ink else symbol.bell.letterColor
+                val ink = if (symbol.value.isHollow) style.ink else style.letterOn(symbol.bell)
                 drawNoteLetter(symbol.bell, center, gap, letters, ink.copy(alpha = alpha))
             }
         }

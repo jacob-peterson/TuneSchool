@@ -30,6 +30,15 @@ class LessonPathTest {
     }
 
     @Test
+    fun everyLessonCanBeOpenedAtOnceWithoutPassingAny() {
+        val path = LessonPath(emptySet(), opensAll = true)
+
+        assertEquals(lessons, lessons.filter(path::isOpen))
+        assertEquals(lessons.first(), path.current)
+        assertEquals(0, path.passedCount)
+    }
+
+    @Test
     fun aGroupOpensOnceTheSongBeforeItIsPassed() {
         val (first, second) = Lessons.groups
 

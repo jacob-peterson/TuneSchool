@@ -26,7 +26,10 @@ fun MainViewController(): UIViewController =
 @Suppress("FunctionName")
 fun TvViewController(): UIViewController {
     isOnTv.value = true
-    return ComposeUIViewController { TuneSchoolTheme { TvScreen(lesson) } }
+    return ComposeUIViewController {
+        val bellColors by lesson.deviceSettings.bellColors.collectAsState()
+        TuneSchoolTheme(bellColors) { TvScreen(lesson) }
+    }
 }
 
 fun tvDisconnected() {

@@ -102,5 +102,5 @@ private fun BellTouchAreas(
     Row { bells.forEach { Box(Modifier.size(areaSize).then(touch(it))) } }
 }
 
-private val Bell.spokenName: String
+internal val Bell.spokenName: String
     get() = if (this == Bell.HighC) "High C" else letter

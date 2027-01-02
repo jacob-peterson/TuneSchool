@@ -14,7 +14,7 @@ internal val firstLessons: List<LessonGroup> =
                 listOf(
                     exercise(
                         title = "The First Bell",
-                        goal = "Ring the red C bell and let it sing until the next one lands.",
+                        goal = "Ring the low C bell and let it sing until the next one lands.",
                         beatsPerMinute = 80,
                         melody =
                             """

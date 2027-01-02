@@ -18,7 +18,8 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tuneschool.model.Bell
-import io.github.jacobpeterson.tuneschool.ui.theme.color
+import io.github.jacobpeterson.tuneschool.ui.theme.BellColors
+import io.github.jacobpeterson.tuneschool.ui.theme.LocalBellColors
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -46,12 +47,12 @@ private class Piece(
     val flutter: Float,
 )
 
-private fun confetti(): List<Piece> =
+private fun confetti(colors: BellColors): List<Piece> =
     List(PIECES) { i ->
         val angle = Random.nextDouble(PI, 2 * PI)
         val speed = Random.nextDouble(SLOWEST, FASTEST)
         Piece(
-            color = Bell.entries[i % Bell.entries.size].color,
+            color = colors[Bell.entries[i % Bell.entries.size]],
             velocity = Offset((cos(angle) * speed * SPREAD).toFloat(), (sin(angle) * speed).toFloat()),
             spin = Random.nextDouble(-FASTEST_SPIN, FASTEST_SPIN).toFloat(),
             flutter = Random.nextDouble(SLOWEST_FLUTTER, FASTEST_FLUTTER).toFloat(),
@@ -61,7 +62,8 @@ private fun confetti(): List<Piece> =
 /** Throws confetti in the colors of the bells up from the middle, once. */
 @Composable
 internal fun Confetti(modifier: Modifier = Modifier) {
-    val pieces = remember { confetti() }
+    val colors = LocalBellColors.current
+    val pieces = remember { confetti(colors) }
     val time = remember { Animatable(0f) }
     LaunchedEffect(Unit) { time.animateTo(SECONDS, tween(MILLIS, easing = LinearEasing)) }
     Canvas(modifier) { if (time.value < SECONDS) pieces.forEach { drawPiece(it, time.value) } }

@@ -233,8 +233,8 @@ internal val staffLessons: List<LessonGroup> =
                         view = NoteView.ColoredStaff,
                     ),
                     exercise(
-                        title = "Red Low, Red High",
-                        goal = "Both Cs are red. Low C is under the staff and high C is inside it.",
+                        title = "Two Cs",
+                        goal = "Low C is under the staff and high C is inside it.",
                         beatsPerMinute = 76,
                         melody =
                             """
