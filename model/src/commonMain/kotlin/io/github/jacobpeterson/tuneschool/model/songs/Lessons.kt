@@ -8,13 +8,13 @@ import io.github.jacobpeterson.tuneschool.model.parseSong
 /**
  * Short original exercises, in the order to learn them. Each adds one bell or one idea to those before it.
  *
- * The bells arrive in the order of the Prodigies course for colored bells: C, high C, G and E, then do-re-mi from C, F
- * and G. Rhythms follow the Kodály sequence, from a steady beat to rests, eighth notes, waltz time and dotted notes.
+ * The bells arrive as C, high C, G and E, then do-re-mi from C, F and G. Rhythms loosely follow
+ * the Kodály sequence, from a steady beat to rests, eighth notes, waltz time and dotted notes.
  */
 internal val lessons: List<Song> =
     listOf(
         lesson(
-            title = "Hello, C",
+            title = "The First Bell",
             goal = "Ring the red C bell and let it sing until the next one lands.",
             beatsPerMinute = 80,
             melody =
@@ -53,7 +53,7 @@ internal val lessons: List<Song> =
             chords = "C F Am C C F Am C",
         ),
         lesson(
-            title = "Low C, High C",
+            title = "Downstairs, Upstairs",
             goal = "Meet high C. It sounds like low C, only higher.",
             beatsPerMinute = 80,
             melody =
@@ -66,7 +66,7 @@ internal val lessons: List<Song> =
             chords = "C F Am C F C Am C",
         ),
         lesson(
-            title = "C and G",
+            title = "The Big Jump",
             goal = "Meet G. Look ahead to see which bell comes next.",
             beatsPerMinute = 76,
             melody =

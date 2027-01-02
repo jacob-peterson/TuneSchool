@@ -98,8 +98,7 @@ this appears only in apps you build yourself.
 
 ## Where the songs come from
 
-The lessons are short exercises written for this app. They bring in the bells in the order of
-[Prodigies](https://prodigies.com/play/preschool), a course for colored bells, and rhythms in the order of the
+The lessons are short exercises written for this app. They bring in rhythms in roughly the order of the
 [Kodály sequence](https://dynamicmusicroom.com/kodaly-sequence).
 
 Many melodies come from song books that are in the public domain in the United
