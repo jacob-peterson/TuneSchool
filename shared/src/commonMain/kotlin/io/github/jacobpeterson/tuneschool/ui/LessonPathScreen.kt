@@ -20,11 +20,12 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -51,14 +52,11 @@ internal fun LessonPathScreen(
     listState: LazyListState,
     barHeight: Dp,
 ) {
-    Surface(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-            ),
-        ) {
+    val lessonsLayer = rememberGraphicsLayer()
+    Scaffold(
+        topBar = {
             Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.toolbar(lessonsLayer).padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -69,28 +67,40 @@ internal fun LessonPathScreen(
                 HeaderButton(HeaderAction.Settings, "Settings", onOpenSettings)
                 ProfileButton(profile, onSwitchProfile)
             }
-            LazyColumn(
-                state = listState,
-                contentPadding = PaddingValues(start = 16.dp, top = 6.dp, end = 16.dp, bottom = barHeight + 6.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                path.groups.forEach { group ->
-                    item(key = "Group: ${group.name}") {
-                        GroupHeading(group, bookName = Lessons.books.find { it.groups.first() == group }?.name)
-                    }
-                    items(group.lessons, key = { it.title }) { lesson ->
-                        val isOpen = path.isOpen(lesson)
-                        SongCard(
-                            lesson,
-                            stars = null,
-                            onClick = { onPlay(lesson) },
-                            Modifier.fillMaxWidth(),
-                            title = "${path.numberOf(lesson)}. ${lesson.title}",
-                            isLocked = !isOpen,
-                            border =
-                                BorderStroke(2.dp, MaterialTheme.colorScheme.primary).takeIf { lesson == group.song },
-                        ) { LessonMark(isOpen, isPassed = path.isPassed(lesson)) }
-                    }
+        },
+        contentWindowInsets = WindowInsets(0),
+    ) { padding ->
+        LazyColumn(
+            Modifier
+                .fillMaxSize()
+                .shownBehindToolbar(lessonsLayer)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            state = listState,
+            contentPadding =
+                PaddingValues(
+                    start = 16.dp,
+                    top = padding.calculateTopPadding() + 6.dp,
+                    end = 16.dp,
+                    bottom = barHeight + 6.dp,
+                ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            path.groups.forEach { group ->
+                item(key = "Group: ${group.name}") {
+                    GroupHeading(group, bookName = Lessons.books.find { it.groups.first() == group }?.name)
+                }
+                items(group.lessons, key = { it.title }) { lesson ->
+                    val isOpen = path.isOpen(lesson)
+                    SongCard(
+                        lesson,
+                        stars = null,
+                        onClick = { onPlay(lesson) },
+                        Modifier.fillMaxWidth(),
+                        title = "${path.numberOf(lesson)}. ${lesson.title}",
+                        isLocked = !isOpen,
+                        border =
+                            BorderStroke(2.dp, MaterialTheme.colorScheme.primary).takeIf { lesson == group.song },
+                    ) { LessonMark(isOpen, isPassed = path.isPassed(lesson)) }
                 }
             }
         }

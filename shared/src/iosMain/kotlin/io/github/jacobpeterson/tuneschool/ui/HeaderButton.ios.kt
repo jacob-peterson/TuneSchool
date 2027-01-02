@@ -7,27 +7,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
-import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.cValue
-import platform.Foundation.NSOperatingSystemVersion
-import platform.Foundation.NSProcessInfo
-import platform.UIKit.UIAction
-import platform.UIKit.UIButton
-import platform.UIKit.UIButtonConfiguration
-import platform.UIKit.UIButtonConfigurationCornerStyleCapsule
-import platform.UIKit.UIButtonTypeSystem
 import platform.UIKit.UIColor
-import platform.UIKit.UIControlEventTouchUpInside
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageRenderingMode
-import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.accessibilityLabel
-
-private const val FIRST_IOS_WITH_GLASS = 26L
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -42,9 +28,9 @@ internal actual fun HeaderButton(
     val currentOnClick by rememberUpdatedState(onClick)
     val color = if (isHighlighted) MaterialTheme.colorScheme.primary.toUIColor() else UIColor.whiteColor
     UIKitView(
-        factory = { UIButton.buttonWithType(UIButtonTypeSystem).apply { onTap { currentOnClick() } } },
+        factory = { glassButton { currentOnClick() } },
         update = {
-            it.configuration = glassStyle(action.symbol, color)
+            it.configuration = glassButtonStyle(action.image(color))
             it.accessibilityLabel = label
             it.alpha = opacity.toDouble()
         },
@@ -65,35 +51,7 @@ private val HeaderAction.symbol: String
             HeaderAction.Add -> "plus"
         }
 
-private fun UIButton.onTap(action: () -> Unit) {
-    overrideUserInterfaceStyle = UIUserInterfaceStyle.UIUserInterfaceStyleDark
-    addAction(UIAction.actionWithHandler { action() }, forControlEvents = UIControlEventTouchUpInside)
-}
-
-private fun glassStyle(
-    symbol: String,
-    color: UIColor,
-): UIButtonConfiguration {
-    val style =
-        if (hasGlass()) {
-            UIButtonConfiguration.glassButtonConfiguration()
-        } else {
-            UIButtonConfiguration
-                .grayButtonConfiguration()
-        }
-    style.image =
-        UIImage
-            .systemImageNamed(symbol)
-            ?.imageWithTintColor(color, UIImageRenderingMode.UIImageRenderingModeAlwaysOriginal)
-    style.cornerStyle = UIButtonConfigurationCornerStyleCapsule
-    return style
-}
-
-internal fun Color.toUIColor() =
-    UIColor(red = red.toDouble(), green = green.toDouble(), blue = blue.toDouble(), alpha = alpha.toDouble())
-
-@OptIn(ExperimentalForeignApi::class)
-private fun hasGlass(): Boolean =
-    NSProcessInfo.processInfo.isOperatingSystemAtLeastVersion(
-        cValue<NSOperatingSystemVersion> { majorVersion = FIRST_IOS_WITH_GLASS },
-    )
+private fun HeaderAction.image(color: UIColor): UIImage? =
+    UIImage
+        .systemImageNamed(symbol)
+        ?.imageWithTintColor(color, UIImageRenderingMode.UIImageRenderingModeAlwaysOriginal)
