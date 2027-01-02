@@ -3,18 +3,19 @@ package io.github.jacobpeterson.tuneschool.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -24,7 +25,10 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -32,6 +36,7 @@ import io.github.jacobpeterson.tuneschool.model.NoteView
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.difficulty
 import io.github.jacobpeterson.tuneschool.player.Speed
+import io.github.jacobpeterson.tuneschool.ui.stage.NoteViewPicture
 import io.github.jacobpeterson.tuneschool.ui.theme.color
 
 /** Slides up when a [song] is picked, to choose how to play it. */
@@ -70,9 +75,31 @@ internal fun PlayModePanel(
 private fun NoteViews(
     chosen: NoteView,
     onChoose: (NoteView) -> Unit,
-) = FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+) = Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
     NoteView.entries.forEach { view ->
-        FilterChip(selected = view == chosen, onClick = { onChoose(view) }, label = { Text(view.label) })
+        NoteViewButton(view, isChosen = view == chosen, Modifier.weight(1f)) { onChoose(view) }
+    }
+}
+
+@Composable
+private fun NoteViewButton(
+    view: NoteView,
+    isChosen: Boolean,
+    modifier: Modifier,
+    onChoose: () -> Unit,
+) {
+    val highlight = MaterialTheme.colorScheme.primary
+    Card(
+        modifier.clip(CardDefaults.shape).selectable(isChosen, role = Role.RadioButton, onClick = onChoose),
+        border = BorderStroke(3.dp, if (isChosen) highlight else Color.Transparent),
+    ) {
+        NoteViewPicture(view, Modifier.fillMaxWidth().padding(12.dp).height(84.dp))
+        Text(
+            view.label,
+            Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp),
+            color = if (isChosen) highlight else Color.Unspecified,
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }
 
@@ -80,9 +107,7 @@ private val NoteView.label: String
     get() =
         when (this) {
             NoteView.FallingBells -> "Falling bells"
-            NoteView.LetteredStaff -> "Staff with letters"
-            NoteView.ColoredStaff -> "Staff with colors"
-            NoteView.PlainStaff -> "Plain staff"
+            NoteView.Staff -> "Music staff"
         }
 
 @Composable

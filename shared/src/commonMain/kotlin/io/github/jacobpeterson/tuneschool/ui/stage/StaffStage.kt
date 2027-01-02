@@ -18,7 +18,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import io.github.jacobpeterson.tuneschool.model.Bell
-import io.github.jacobpeterson.tuneschool.model.NoteView
 import io.github.jacobpeterson.tuneschool.model.StaffNote
 import io.github.jacobpeterson.tuneschool.model.StaffRest
 import io.github.jacobpeterson.tuneschool.model.StaffSymbol
@@ -33,29 +32,21 @@ import io.github.jacobpeterson.tuneschool.ui.theme.BellColors
 import io.github.jacobpeterson.tuneschool.ui.theme.LocalBellColors
 import kotlin.time.Duration
 
-private const val LINE_ALPHA = 0.45f
+internal const val LINE_ALPHA = 0.45f
 private const val GLOW_ALPHA = 0.6f
 
 // Sizes are in gaps between staff lines.
-private const val LINE_WIDTH = 0.08f
+internal const val LINE_WIDTH = 0.08f
 private const val NOW_WIDTH = 0.2f
 private const val LETTER_HEIGHT = 0.72f
 
-/** The colors a staff is drawn in, and whether its notes have the help of their bell's color and letter. */
+/** The colors a staff is drawn in. */
 private class StaffStyle(
     val ink: Color,
     val background: Color,
     val now: Color,
-    private val bells: BellColors,
-    view: NoteView,
-) {
-    val hasLetters = view == NoteView.LetteredStaff
-    private val hasColors = view != NoteView.PlainStaff
-
-    fun colorOf(bell: Bell): Color = if (hasColors) bells[bell] else ink
-
-    fun letterOn(bell: Bell): Color = bells.letterOn(bell)
-}
+    val bells: BellColors,
+)
 
 /**
  * The song's notes move from right to left along a staff and are due when they reach the line near the clef.
@@ -66,7 +57,6 @@ private class StaffStyle(
 internal fun StaffStage(
     state: PlayerState,
     noteShare: NoteShare,
-    view: NoteView,
     modifier: Modifier = Modifier,
     strikes: List<Strike>? = null,
 ) {
@@ -86,8 +76,8 @@ internal fun StaffStage(
     val colors = MaterialTheme.colorScheme
     val bellColors = LocalBellColors.current
     val style =
-        remember(view, colors, bellColors) {
-            StaffStyle(colors.onSurface, colors.surface, colors.primary, bellColors, view)
+        remember(colors, bellColors) {
+            StaffStyle(colors.onSurface, colors.surface, colors.primary, bellColors)
         }
     val letters = rememberTextMeasurer(cacheSize = 2 * Bell.entries.size)
     Canvas(modifier.clipToBounds().semantics { contentDescription = "Notes on a staff in time with ${song.title}" }) {
@@ -98,7 +88,7 @@ internal fun StaffStage(
         Bell.entries.forEach { bell ->
             val glow = strikes?.strikeGlow(bell, now) ?: shown.glow(bell, now)
             val center = Offset(layout.nowX, layout.noteY(bell))
-            val color = style.colorOf(bell).copy(alpha = glow * GLOW_ALPHA)
+            val color = style.bells[bell].copy(alpha = glow * GLOW_ALPHA)
             if (glow > 0f) drawCircle(color, layout.gap * (2f - glow), center)
         }
         symbols.forEach { drawSymbol(it, now, layout, style, letters) }
@@ -155,7 +145,7 @@ private fun DrawScope.drawSymbol(
 
         is StaffNote -> {
             val center = Offset(x, layout.noteY(symbol.bell))
-            val pen = StaffPen(this, gap, style.colorOf(symbol.bell).copy(alpha = alpha))
+            val pen = StaffPen(this, gap, style.bells[symbol.bell].copy(alpha = alpha))
             if (symbol.bell == Bell.LowC) {
                 val reach = Offset(gap, 0f)
                 drawLine(style.ink.copy(alpha = alpha), center - reach, center + reach, gap * LINE_WIDTH)
@@ -165,15 +155,15 @@ private fun DrawScope.drawSymbol(
             symbol.tiedFrom?.let {
                 pen.tie(Offset(layout.xAt(it, now), center.y), center, isBelow = isStemUp)
             }
-            if (style.hasLetters && symbol.tiedFrom == null) {
-                val ink = if (symbol.value.isHollow) style.ink else style.letterOn(symbol.bell)
+            if (symbol.tiedFrom == null) {
+                val ink = if (symbol.value.isHollow) style.ink else style.bells.letterOn(symbol.bell)
                 drawNoteLetter(symbol.bell, center, gap, letters, ink.copy(alpha = alpha))
             }
         }
     }
 }
 
-private fun DrawScope.drawNoteLetter(
+internal fun DrawScope.drawNoteLetter(
     bell: Bell,
     center: Offset,
     gap: Float,

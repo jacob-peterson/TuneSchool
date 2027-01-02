@@ -26,7 +26,7 @@ internal val staffLessons: List<LessonGroup> =
                             F E D2 C4
                             """,
                         chords = "C.G7 C.G7 C.F G7.C F.G7 F.C G7 C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "The First Three",
@@ -40,7 +40,7 @@ internal val staffLessons: List<LessonGroup> =
                             E D C D C4
                             """,
                         chords = "C.G7 C.G7 C F C.G7 C.G7 C C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Up to G",
@@ -54,7 +54,7 @@ internal val staffLessons: List<LessonGroup> =
                             D E F D C4
                             """,
                         chords = "C C G7.C F C.G7 C G7 C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Over the Top",
@@ -68,12 +68,12 @@ internal val staffLessons: List<LessonGroup> =
                             F G A B c4
                             """,
                         chords = "C.F G7.C F C G7 F G7.F C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     songToPass(
                         title = "Fairest Lord Jesus",
                         goal = "Read the letters, and notice where each note sits.",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                 ),
         ),
@@ -94,7 +94,7 @@ internal val staffLessons: List<LessonGroup> =
                             E G B G E4
                             """,
                         chords = "C G7 G7 C C.G7 G7.Am C.G7 C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "The Bottom Line",
@@ -108,7 +108,7 @@ internal val staffLessons: List<LessonGroup> =
                             D E D E C4
                             """,
                         chords = "C G7.Am C Am C Am G7 C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "G Has a Curl",
@@ -122,7 +122,7 @@ internal val staffLessons: List<LessonGroup> =
                             B G A B c4
                             """,
                         chords = "C G7 C G7 F C G7.F C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Little Ledger",
@@ -136,12 +136,12 @@ internal val staffLessons: List<LessonGroup> =
                             C G E D C4
                             """,
                         chords = "C Am C F C F.G7 C C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     songToPass(
                         title = "Jingle Bells",
                         goal = "It starts on the bottom line. Jingle on E!",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                 ),
         ),
@@ -162,7 +162,7 @@ internal val staffLessons: List<LessonGroup> =
                             F A c A F4
                             """,
                         chords = "F C7 F Bb F F F F",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Line, Space, Line",
@@ -176,7 +176,7 @@ internal val staffLessons: List<LessonGroup> =
                             c A G D C4
                             """,
                         chords = "C G7.C G7 G7 C G7.C F.G7 C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Hanging D",
@@ -190,7 +190,7 @@ internal val staffLessons: List<LessonGroup> =
                             G D E D C4
                             """,
                         chords = "G7.C G7 Dm G7 C Dm G7.Am C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "The Top Space",
@@ -204,23 +204,23 @@ internal val staffLessons: List<LessonGroup> =
                             A B c B c4
                             """,
                         chords = "C Am F C F G7 F C",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                     songToPass(
                         title = "It's Raining, It's Pouring",
                         goal = "Lines and spaces, all mixed up like puddles.",
-                        view = NoteView.LetteredStaff,
+                        view = NoteView.Staff,
                     ),
                 ),
         ),
         LessonGroup(
-            name = "Colors Only",
-            idea = "The letters are gone, but the colors stay. Look at where each note sits.",
+            name = "Colors on the Staff",
+            idea = "Every bell keeps its color and its own place. Look at where each note sits.",
             lessons =
                 listOf(
                     exercise(
                         title = "Color Steps",
-                        goal = "No letters now. The notes still move in steps.",
+                        goal = "Most notes are right next door to the one before.",
                         beatsPerMinute = 76,
                         melody =
                             """
@@ -230,7 +230,7 @@ internal val staffLessons: List<LessonGroup> =
                             F E D G C4
                             """,
                         chords = "C G7 C G7 C C G7 C",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Two Cs",
@@ -244,7 +244,7 @@ internal val staffLessons: List<LessonGroup> =
                             c G E G c2 C2
                             """,
                         chords = "C Am F.G7 C F G7 C C",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Next-Door Colors",
@@ -258,11 +258,11 @@ internal val staffLessons: List<LessonGroup> =
                             F E D B c4
                             """,
                         chords = "C Am G7 F G7 C G7 C",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Rainbow Road",
-                        goal = "All eight colors, from the bottom to the top.",
+                        goal = "All eight bells, from the bottom to the top.",
                         beatsPerMinute = 84,
                         melody =
                             """
@@ -272,12 +272,12 @@ internal val staffLessons: List<LessonGroup> =
                             C E D G C4
                             """,
                         chords = "C G7.C G7.F G7 F G7 C.G7 C",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                     songToPass(
                         title = "Holy, Holy, Holy",
                         goal = "It climbs by skips: a line, another line, and another.",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                 ),
         ),
@@ -298,7 +298,7 @@ internal val staffLessons: List<LessonGroup> =
                             D E F D C2 C2
                             """,
                         chords = "C G7 C G7 F C G7 C",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Round and Open",
@@ -312,7 +312,7 @@ internal val staffLessons: List<LessonGroup> =
                             D2 G2 C4
                             """,
                         chords = "C C Am F G7 C G7 C",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "Little Flags",
@@ -326,7 +326,7 @@ internal val staffLessons: List<LessonGroup> =
                             E D C0.5 D0.5 G C4
                             """,
                         chords = "C G7 C F C G7 C C",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                     exercise(
                         title = "The Little Dot",
@@ -340,12 +340,12 @@ internal val staffLessons: List<LessonGroup> =
                             D1.5 E0.5 D G C4
                             """,
                         chords = "C G7 C G7 F C G7 C",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                     songToPass(
                         title = "London Bridge Is Falling Down",
                         goal = "Look for the dot on the very first note.",
-                        view = NoteView.ColoredStaff,
+                        view = NoteView.Staff,
                     ),
                 ),
         ),

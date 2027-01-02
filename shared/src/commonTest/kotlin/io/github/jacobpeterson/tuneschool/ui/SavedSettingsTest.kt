@@ -20,7 +20,7 @@ class SavedSettingsTest {
                 NoteShare.Half,
                 bellVolume = 0f,
                 backingVolume = 0.3f,
-                NoteView.ColoredStaff,
+                NoteView.Staff,
             )
 
         SavedSettings(storage).update { chosen }

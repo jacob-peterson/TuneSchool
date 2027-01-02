@@ -22,7 +22,7 @@ internal fun SongStage(
         BellStage(state, noteShare, hiddenBells, modifier, strikes = strikes)
     }
 
-    NoteView.LetteredStaff, NoteView.ColoredStaff, NoteView.PlainStaff -> {
-        StaffStage(state, noteShare, view, modifier, strikes)
+    NoteView.Staff -> {
+        StaffStage(state, noteShare, modifier, strikes)
     }
 }

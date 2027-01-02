@@ -18,6 +18,9 @@ private const val GAPS_ACROSS = 17
 private const val GAPS_DOWN = 13
 private const val GAPS_BEFORE_NOW = 5.5f
 
+/** E is on the bottom line, and each bell is half a gap above the one before it. */
+internal val Bell.gapsAboveBottomLine: Float get() = (ordinal - Bell.E.ordinal) / 2f
+
 /** The least warning a player gets of the notes to come, however quick they are. */
 private val shortestView = 2.seconds
 
@@ -45,8 +48,7 @@ internal class StaffLayout(
             needed.coerceIn(slowest, room / shortestView.inSeconds)
         }
 
-    /** E is on the bottom line, and each bell is half a gap above the one before it. */
-    fun noteY(bell: Bell): Float = lines.last() - (bell.ordinal - Bell.E.ordinal) * gap / 2
+    fun noteY(bell: Bell): Float = lines.last() - bell.gapsAboveBottomLine * gap
 
     fun xAt(
         time: Duration,
