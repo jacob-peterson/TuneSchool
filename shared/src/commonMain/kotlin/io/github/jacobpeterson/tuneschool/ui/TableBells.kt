@@ -45,6 +45,11 @@ internal class TableBells(
     /** The bells learned so far. */
     val sounds: StateFlow<Map<Bell, BellSound>> = mutableSounds.asStateFlow()
 
+    private val mutableIsListening = MutableStateFlow(false)
+
+    /** Whether the microphone is on. An iPhone plays everything more quietly until it is off. */
+    val isListening: StateFlow<Boolean> = mutableIsListening.asStateFlow()
+
     fun learn(sound: BellSound) {
         val bell = sounds.value.nextToLearn ?: return
         save(sounds.value + (bell to sound))
@@ -66,12 +71,17 @@ internal class TableBells(
         microphone: Flow<MicSamples>,
         onHear: (HeardBell, ago: Duration) -> Unit,
     ) = withContext(Dispatchers.Default) {
-        sounds
-            .map { learned -> learned.takeIf { it.nextToLearn == null } }
-            .distinctUntilChanged()
-            .collectLatest { learned ->
-                if (learned == null) learnFrom(microphone) else hearIn(microphone, learned, onHear)
-            }
+        mutableIsListening.value = true
+        try {
+            sounds
+                .map { learned -> learned.takeIf { it.nextToLearn == null } }
+                .distinctUntilChanged()
+                .collectLatest { learned ->
+                    if (learned == null) learnFrom(microphone) else hearIn(microphone, learned, onHear)
+                }
+        } finally {
+            mutableIsListening.value = false
+        }
     }
 
     private suspend fun learnFrom(microphone: Flow<MicSamples>) {

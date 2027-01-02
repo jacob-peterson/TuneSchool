@@ -32,6 +32,7 @@ kotlin {
             implementation(libs.multiplatform.settings)
         }
         commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
             implementation(libs.multiplatform.settings.test)
         }
         androidMain.dependencies {

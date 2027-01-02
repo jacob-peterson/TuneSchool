@@ -74,6 +74,7 @@ internal fun LessonScreen(
     val performance by lesson.scoredPlay.performance.collectAsStateWithLifecycle()
     val result by lesson.scoredPlay.result.collectAsStateWithLifecycle()
     val bestScores by profileData.scores.byTitle.collectAsStateWithLifecycle()
+    val isLessonPassed = (result as? LessonResult)?.isPassed == true
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lesson.pause() }
 
     val stage: @Composable (Modifier) -> Unit = { modifier ->
@@ -173,7 +174,7 @@ internal fun LessonScreen(
                 }
                 if (isOnTv) Text("Showing on your TV", style = MaterialTheme.typography.bodyMedium)
                 if (mode is PlayMode.Perform) {
-                    HearingBells(lesson.tableBells, lesson::hear) {
+                    HearingBells(lesson.tableBells, lesson::hear, isOn = !isLessonPassed) {
                         performance?.let { ScoreLine(it, state, mode, bestScores[state.song.title]) }
                         player(isLandscape)
                     }

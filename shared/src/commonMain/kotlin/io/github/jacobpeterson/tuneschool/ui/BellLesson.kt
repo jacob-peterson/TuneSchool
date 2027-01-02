@@ -34,15 +34,16 @@ import kotlin.time.Duration
 
 internal const val MIC_NEEDED = "TuneSchool needs the microphone to hear your bells. You can allow it in Settings."
 
-/** Listens to the [bells] on the table while it is shown. The [content] waits until each has been learned. */
+/** Listens to the [bells] on the table while it [isOn]. The [content] waits until each has been learned. */
 @Composable
 internal fun ColumnScope.HearingBells(
     bells: TableBells,
     onHear: (HeardBell, ago: Duration) -> Unit,
+    isOn: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sounds by bells.sounds.collectAsStateWithLifecycle()
-    val isAllowed = listenTo(bells, onHear)
+    val isAllowed = listenTo(bells, onHear, isOn)
     val next = sounds.nextToLearn
     when {
         isAllowed == false -> {
@@ -59,17 +60,18 @@ internal fun ColumnScope.HearingBells(
     }
 }
 
-/** Listens to the [bells] while it is shown. Returns whether it may, which is null until there is an answer. */
+/** Listens to the [bells] while it [isOn]. Returns whether it may, which is null until there is an answer. */
 @Composable
 internal fun listenTo(
     bells: TableBells,
     onHear: (HeardBell, ago: Duration) -> Unit,
+    isOn: Boolean = true,
 ): Boolean? {
     val isAllowed = rememberMicAccess()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentOnHear by rememberUpdatedState(onHear)
-    LaunchedEffect(bells, isAllowed) {
-        if (isAllowed == true) {
+    LaunchedEffect(bells, isAllowed, isOn) {
+        if (isAllowed == true && isOn) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 bells.listenTo(microphone()) { heard, ago -> currentOnHear(heard, ago) }
             }

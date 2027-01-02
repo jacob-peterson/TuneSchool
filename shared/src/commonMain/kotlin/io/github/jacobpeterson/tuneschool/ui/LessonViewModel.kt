@@ -29,13 +29,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,6 +46,8 @@ internal const val NEW_SONG = "New song"
 
 /** Enough for a late strike on the last note to be heard and counted. */
 private val timeToFinish = 1.seconds
+
+private val longestWaitForMic = 1.seconds
 
 private val SongRecorder.startOfTake: Duration
     get() =
@@ -115,7 +120,7 @@ internal class LessonViewModel : ViewModel() {
         }
         viewModelScope.launch { builtInSongs.value = (Songs.all + PrivateSongs.load()).easiestFirst() }
         viewModelScope.launch {
-            scoredPlay.result.collect { if (it is LessonResult && it.isPassed) sounds?.celebrate() }
+            scoredPlay.result.collectLatest { if (it is LessonResult && it.isPassed) celebrate() }
         }
         viewModelScope.launch { mutablePopularTitles.value = PrivateSongs.popularTitles() }
     }
@@ -153,6 +158,11 @@ internal class LessonViewModel : ViewModel() {
 
     /** Opens a [lesson], which is always performed at full speed. */
     fun openLesson(lesson: Song) = open(lesson, PlayMode.Perform(Level.Hard))
+
+    private suspend fun celebrate() {
+        withTimeoutOrNull(longestWaitForMic) { tableBells.isListening.first { !it } }
+        sounds?.celebrate()
+    }
 
     private fun startScoring() {
         val opened = player.value?.state?.value ?: return
