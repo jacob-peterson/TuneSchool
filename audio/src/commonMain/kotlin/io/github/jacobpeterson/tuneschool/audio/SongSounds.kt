@@ -7,22 +7,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * The bells, and every sound in the [backing] behind them.
+ * The bells, every sound in the [backing] behind them, and the [celebration], which is a mono 16-bit WAV file.
  *
  * Making one takes long enough to notice, so do that in the background. Playing never blocks: starting a sound can take
  * as long as drawing a frame, so the sounds start one after another on a queue of their own.
  */
 class SongSounds(
     backing: Set<BackingSound>,
+    celebration: ByteArray,
 ) : AutoCloseable {
     private val queue = CoroutineScope(Dispatchers.Default.limitedParallelism(1))
     private val bells = Bell.entries.associateWith { sampleOf(it.tone()) }
     private val backing = backing.associateWith { sampleOf(it.tone()) }
-    private val fanfare = sampleOf(fanfare())
+    private val celebration = sampleOf(samplesIn(celebration))
 
-    /** Plays a short fanfare. */
     fun celebrate() {
-        queue.launch { fanfare.play(1f) }
+        queue.launch { celebration.play(1f) }
     }
 
     fun strike(
@@ -40,6 +40,6 @@ class SongSounds(
     }
 
     override fun close() {
-        queue.launch { (bells.values + backing.values + fanfare).forEach { it.close() } }
+        queue.launch { (bells.values + backing.values + celebration).forEach { it.close() } }
     }
 }

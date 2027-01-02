@@ -21,6 +21,7 @@ import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.SongPlayer
 import io.github.jacobpeterson.tuneschool.player.SongRecorder
 import io.github.jacobpeterson.tuneschool.player.Speed
+import io.github.jacobpeterson.tuneschool.shared.resources.Res
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -108,7 +109,10 @@ internal class LessonViewModel : ViewModel() {
     init {
         val bundled = Lessons.all + Songs.all
         val backing = bundled.flatMap { song -> song.backing.map { it.sound } }.toSet() + customBackingSounds
-        viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(backing) } }
+        viewModelScope.launch {
+            val celebration = Res.readBytes("files/celebration.wav")
+            sounds = withContext(Dispatchers.Default) { SongSounds(backing, celebration) }
+        }
         viewModelScope.launch { builtInSongs.value = (Songs.all + PrivateSongs.load()).easiestFirst() }
         viewModelScope.launch {
             scoredPlay.result.collect { if (it is LessonResult && it.isPassed) sounds?.celebrate() }

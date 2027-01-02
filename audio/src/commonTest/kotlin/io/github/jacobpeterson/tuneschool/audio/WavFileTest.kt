@@ -16,4 +16,11 @@ class WavFileTest {
         assertContentEquals(byteArrayOf(4, 0, 0, 0), file.copyOfRange(40, 44))
         assertContentEquals(byteArrayOf(1, 0, -2, -1), file.copyOfRange(44, 48))
     }
+
+    @Test
+    fun samplesComeBackFromTheFile() {
+        val samples = shortArrayOf(0, 1, -1, 255, -256, Short.MAX_VALUE, Short.MIN_VALUE)
+
+        assertContentEquals(samples, samplesIn(wavFile(samples)))
+    }
 }

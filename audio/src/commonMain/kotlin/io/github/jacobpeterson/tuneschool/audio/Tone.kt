@@ -21,9 +21,6 @@ private const val RELEASE_SECONDS = 0.05
 private const val BELL_SECONDS = 1.6
 private const val BELL_PEAK = 0.7
 private const val BACKING_SECONDS = 1.2
-private const val FANFARE_SECONDS = 2.2
-private const val FANFARE_GAP = 0.11
-private const val FANFARE_PEAK = 1.1
 private const val STRINGS_PEAK = 0.4
 private const val STRUM_SECONDS = 0.012
 private const val KICK_PEAK = 0.22
@@ -66,17 +63,6 @@ internal fun frequencyOf(midiPitch: Int): Double =
 /** The ring of this bell. */
 internal fun Bell.tone(): ShortArray =
     render(BELL_SECONDS) { time -> BELL_PEAK * ring(bellPartials, frequencyOf(midiPitch), time) }
-
-/** Bells that run up a chord and then ring it all together, for a job well done. */
-internal fun fanfare(): ShortArray {
-    val chord = listOf(Bell.LowC, Bell.E, Bell.G, Bell.HighC).map { frequencyOf(it.midiPitch) }
-    val run = chord.mapIndexed { i, frequency -> frequency to i * FANFARE_GAP }
-    val finish = chord.map { it to (chord.size + 1) * FANFARE_GAP }
-    return render(FANFARE_SECONDS) { time ->
-        val rings = (run + finish).sumOf { (frequency, start) -> ring(bellPartials, frequency, time - start) }
-        FANFARE_PEAK * rings / chord.size
-    }
-}
 
 /** Strings strummed one just after another over a soft drum, mixed so that they always start together. */
 internal fun BackingSound.tone(): ShortArray {

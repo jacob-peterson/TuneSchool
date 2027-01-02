@@ -25,6 +25,13 @@ internal fun wavFile(samples: ShortArray): ByteArray {
     return file.bytes
 }
 
+/** The samples in a [file] like those [wavFile] makes. */
+internal fun samplesIn(file: ByteArray): ShortArray =
+    ShortArray((file.size - HEADER_SIZE) / Short.SIZE_BYTES) { i ->
+        val at = HEADER_SIZE + i * Short.SIZE_BYTES
+        (file[at].toUByte().toInt() or (file[at + 1].toInt() shl Byte.SIZE_BITS)).toShort()
+    }
+
 private class LittleEndianBytes(
     size: Int,
 ) {
