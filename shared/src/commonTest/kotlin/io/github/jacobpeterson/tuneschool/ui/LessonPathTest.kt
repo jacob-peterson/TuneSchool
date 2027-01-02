@@ -1,58 +1,68 @@
 package io.github.jacobpeterson.tuneschool.ui
 
-import io.github.jacobpeterson.tuneschool.model.Songs
+import com.russhwolf.settings.MapSettings
+import io.github.jacobpeterson.tuneschool.model.Lessons
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 class LessonPathTest {
-    private val lessons = Songs.lessons.take(3)
-    private val first = lessons[0]
-    private val second = lessons[1]
-    private val third = lessons[2]
+    private val lessons = Lessons.all
 
-    private fun path(vararg stars: Pair<Level, Int>) =
-        LessonPath(
-            lessons,
-            lessons.zip(stars).associate { (lesson, earned) ->
-                lesson.title to mapOf(earned.first to BestScore(points = 100, stars = earned.second))
-            },
-        )
+    private fun pathAfter(count: Int) = LessonPath(lessons.take(count).map { it.title }.toSet())
 
     @Test
     fun onlyTheFirstLessonIsOpenAtFirst() {
-        val path = path()
+        val path = pathAfter(0)
 
-        assertEquals(listOf(first), lessons.filter(path::isOpen))
-        assertEquals(first, path.current)
+        assertEquals(lessons.take(1), lessons.filter(path::isOpen))
+        assertEquals(lessons.first(), path.current)
+        assertEquals(0, path.currentItem)
     }
 
     @Test
-    fun oneStarIsNotEnoughToMoveOn() {
-        val path = path(Level.Hard to 1)
+    fun passingALessonOpensOnlyTheNextOne() {
+        val path = pathAfter(7)
 
-        assertFalse(path.isOpen(second))
-        assertEquals("Earn 2 stars to move on", path.outlookAfter(first))
+        assertEquals(lessons.take(8), lessons.filter(path::isOpen))
+        assertEquals(lessons[7], path.current)
+        assertEquals(lessons[8], path.after(path.current))
     }
 
     @Test
-    fun twoStarsAtAnyLevelOpenOnlyTheNextLesson() {
-        for (level in Level.entries) {
-            val path = path(level to 2)
+    fun aGroupOpensOnceTheSongBeforeItIsPassed() {
+        val (first, second) = Lessons.groups
 
-            assertTrue(path.isOpen(second))
-            assertFalse(path.isOpen(third))
-            assertEquals(second, path.current)
-            assertEquals("The next lesson is open!", path.outlookAfter(first))
-        }
+        assertEquals(first.song, pathAfter(4).current)
+        assertEquals(second.lessons.first(), pathAfter(5).current)
+        assertEquals(6, pathAfter(5).currentItem)
     }
 
     @Test
     fun theLastLessonHasNoneAfterIt() {
-        val path = path(Level.Easy to 3, Level.Easy to 2, Level.Easy to 2)
+        val path = pathAfter(lessons.size)
 
-        assertEquals(third, path.current)
-        assertEquals("You finished every lesson!", path.outlookAfter(third))
+        assertEquals(lessons.last(), path.current)
+        assertNull(path.after(path.current))
+    }
+
+    @Test
+    fun passedLessonsAreKeptForEachProfile() {
+        val storage = MapSettings()
+        val profiles = Profiles(storage)
+        profiles.data.value.passedLessons
+            .add(lessons.first())
+        profiles.add("Kid", Animal.Fox)
+
+        assertEquals(
+            setOf(lessons.first().title),
+            Profiles(storage)
+                .data.value.passedLessons.titles.value,
+        )
+        profiles.choose(profiles.all.value.last())
+        assertEquals(
+            emptySet(),
+            profiles.data.value.passedLessons.titles.value,
+        )
     }
 }

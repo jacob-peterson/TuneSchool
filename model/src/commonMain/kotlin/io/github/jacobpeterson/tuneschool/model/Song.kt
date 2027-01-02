@@ -17,7 +17,7 @@ enum class Genre { Classical, Hymn, Christmas }
 /**
  * A melody for the bells, with [backing] to play along behind it. Both are in the order they are played.
  *
- * A song can have the file name of a [recording] to play behind it instead. Only lessons have a [goal].
+ * A song can have the file name of a [recording] to play behind it instead. Only a lesson has a [goal].
  */
 data class Song(
     val title: String,

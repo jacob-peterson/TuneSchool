@@ -28,11 +28,13 @@ internal class ProfileData(
     val settings = SavedSettings(storage, prefix)
     val songs = SavedSongs(storage, prefix)
     val scores = BestScores(storage, prefix)
+    val passedLessons = PassedLessons(storage, prefix)
 
     fun erase() {
         settings.erase()
         songs.erase()
         scores.erase()
+        passedLessons.erase()
     }
 }
 

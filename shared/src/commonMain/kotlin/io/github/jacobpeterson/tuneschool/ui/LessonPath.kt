@@ -1,37 +1,31 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import io.github.jacobpeterson.tuneschool.model.LessonGroup
+import io.github.jacobpeterson.tuneschool.model.Lessons
 import io.github.jacobpeterson.tuneschool.model.Song
-import io.github.jacobpeterson.tuneschool.model.Songs
+import io.github.jacobpeterson.tuneschool.player.Score
 
-internal const val STARS_TO_MOVE_ON = 2
+internal const val PERCENT_TO_PASS = 75
 
-/** How far a player with these [bests] has come through the [lessons], which open one after another. */
+internal val Score.passesLesson: Boolean get() = percentHit >= PERCENT_TO_PASS
+
+/** How far a player who [passed] some lessons has come through the [groups]. Lessons open one after another. */
 internal class LessonPath(
-    private val lessons: List<Song>,
-    private val bests: Map<String, SongBests>,
+    private val passed: Set<String>,
+    val groups: List<LessonGroup> = Lessons.groups,
 ) {
-    /** The first lesson that still needs stars, or the last one when none do. */
-    val current: Song = lessons.firstOrNull { !isPassed(it) } ?: lessons.last()
+    val lessons: List<Song> = groups.flatMap { it.lessons }
 
-    fun isPassed(lesson: Song): Boolean = (bests[lesson.title]?.topStars?.count ?: 0) >= STARS_TO_MOVE_ON
+    /** The first lesson still to pass, or the last one when there are none. */
+    val current: Song = lessons.firstOrNull { !isPassed(it) } ?: lessons.last()
+    val passedCount: Int = lessons.count(::isPassed)
+
+    fun isPassed(lesson: Song): Boolean = lesson.title in passed
 
     /** The first lesson is always open. Every other one opens when the one before it is passed. */
-    fun isOpen(lesson: Song): Boolean {
-        val before = lessons.getOrNull(lessons.indexOf(lesson) - 1)
-        return before == null || isPassed(before)
-    }
+    fun isOpen(lesson: Song): Boolean = lesson == lessons.first() || isPassed(lessons[lessons.indexOf(lesson) - 1])
 
-    /** What the stars for this [lesson] lead to. */
-    fun outlookAfter(lesson: Song): String =
-        when {
-            !isPassed(lesson) -> "Earn $STARS_TO_MOVE_ON stars to move on"
-            lesson == lessons.last() -> "You finished every lesson!"
-            else -> "The next lesson is open!"
-        }
+    fun numberOf(lesson: Song): Int = lessons.indexOf(lesson) + 1
+
+    fun after(lesson: Song): Song? = lessons.getOrNull(lessons.indexOf(lesson) + 1)
 }
-
-/** What the stars for [song] lead to, which is nothing unless it is a lesson. */
-internal fun outlookAfter(
-    song: Song,
-    bests: Map<String, SongBests>,
-): String? = if (song.isLesson) LessonPath(Songs.lessons, bests).outlookAfter(song) else null

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.player.NoteShare
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.Speed
@@ -63,6 +64,7 @@ internal fun LessonScreen(
     state: PlayerState,
     lesson: LessonViewModel,
     isOnTv: Boolean,
+    onNextLesson: (Song) -> Unit,
 ) {
     var showsSettings by rememberSaveable { mutableStateOf(false) }
     val settings by lesson.settings.collectAsStateWithLifecycle()
@@ -87,7 +89,11 @@ internal fun LessonScreen(
             if (mode == PlayMode.Practice) {
                 BellToggles(state.song.bells, hiddenBells, onToggle = lesson::toggleBell, Modifier.fillMaxSize())
             }
-            result?.let { ResultCard(it, outlookAfter(state.song, bestScores)) }
+            result?.let { shown ->
+                ResultCard(shown) {
+                    if (shown is LessonResult) LessonButtons(shown, onRetry = lesson::togglePlaying, onNextLesson)
+                }
+            }
         }
     }
     val controls: @Composable () -> Unit = {
@@ -120,6 +126,7 @@ internal fun LessonScreen(
                         settings,
                         lesson,
                         mode,
+                        state.song.isLesson,
                         Modifier.width(340.dp).verticalScroll(rememberScrollState()),
                     )
                 }
@@ -138,7 +145,7 @@ internal fun LessonScreen(
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) { controls() }
-            AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson, mode) }
+            AnimatedVisibility(showsSettings) { SettingSliders(settings, lesson, mode, state.song.isLesson) }
         }
     }
 
@@ -211,10 +218,11 @@ private fun SettingSliders(
     settings: LessonSettings,
     lesson: LessonViewModel,
     mode: PlayMode,
+    isLesson: Boolean,
     modifier: Modifier = Modifier,
 ) = Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
     val isPractice = mode == PlayMode.Practice
-    if (!isPractice) {
+    if (!isPractice && !isLesson) {
         Text(
             "Available in Practice mode",
             Modifier.padding(top = 4.dp),
@@ -222,9 +230,11 @@ private fun SettingSliders(
             style = MaterialTheme.typography.labelLarge,
         )
     }
-    SpeedSlider(settings.speed, isPractice, onChange = lesson::setSpeed)
-    NoteShareSlider(settings.noteShare, isPractice, onChange = lesson::setNoteShare)
-    VolumeSlider("Bell volume", settings.bellVolume, isPractice, onChange = lesson::setBellVolume)
+    if (!isLesson) {
+        SpeedSlider(settings.speed, isPractice, onChange = lesson::setSpeed)
+        NoteShareSlider(settings.noteShare, isPractice, onChange = lesson::setNoteShare)
+        VolumeSlider("Bell volume", settings.bellVolume, isPractice, onChange = lesson::setBellVolume)
+    }
     VolumeSlider("Backing volume", settings.backingVolume, isEnabled = true, onChange = lesson::setBackingVolume)
 }
 

@@ -3,6 +3,7 @@ package io.github.jacobpeterson.tuneschool.ui
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -14,7 +15,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import io.github.jacobpeterson.tuneschool.model.Songs
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.SongRecorder
 import io.github.jacobpeterson.tuneschool.ui.theme.TuneSchoolTheme
@@ -67,8 +67,11 @@ private fun SongScreens(
     val search = rememberTextFieldState()
     val songListState = rememberLazyListState()
     var tab by rememberSaveable { mutableStateOf(HomeTab.Songs) }
-    val path = remember(bestScores) { LessonPath(Songs.lessons, bestScores) }
-    val lessonListState = rememberLazyListState(Songs.lessons.indexOf(path.current))
+    val passedLessons by saved.passedLessons.titles.collectAsStateWithLifecycle()
+    val path = remember(passedLessons) { LessonPath(passedLessons) }
+    val lessonListState = rememberLazyListState(path.currentItem)
+    var pickedLesson by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(path.current) { lessonListState.scrollToItem(path.currentItem) }
     var choices by remember { mutableStateOf(SongChoices()) }
     var isLeavingRecording by rememberSaveable { mutableStateOf(false) }
     val goBack = {
@@ -103,9 +106,9 @@ private fun SongScreens(
                     HomeTab.Lessons -> {
                         LessonPathScreen(
                             profile,
-                            Songs.lessons,
-                            bestScores,
                             path,
+                            pickedLesson,
+                            onPickLesson = { pickedLesson = it?.title },
                             onPlay = lesson::open,
                             onSwitchProfile,
                             lessonListState,
@@ -116,9 +119,25 @@ private fun SongScreens(
         },
         detail = {
             when (val shown = lastOf(micTest ?: recorder ?: state)) {
-                is MicTest -> MicTestScreen(shown, lesson, goBack)
-                is SongRecorder -> CreatorScreen(shown, lesson, goBack)
-                is PlayerState -> LessonScreen(shown, lesson, isOnTv)
+                is MicTest -> {
+                    MicTestScreen(shown, lesson, goBack)
+                }
+
+                is SongRecorder -> {
+                    CreatorScreen(shown, lesson, goBack)
+                }
+
+                is PlayerState -> {
+                    LessonScreen(
+                        shown,
+                        lesson,
+                        isOnTv,
+                        onNextLesson = {
+                            pickedLesson = it.title
+                            lesson.close()
+                        },
+                    )
+                }
             }
         },
     )

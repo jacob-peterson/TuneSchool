@@ -7,14 +7,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -23,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.player.Performance
 import io.github.jacobpeterson.tuneschool.player.PlayerState
 import io.github.jacobpeterson.tuneschool.player.Stars
@@ -43,7 +49,8 @@ internal fun ScoreLine(
     bests: SongBests?,
 ) {
     val level = (mode as? PlayMode.Perform)?.level ?: return
-    val best = bests?.get(level)
+    val isLesson = performance.song.isLesson
+    val best = bests?.get(level).takeUnless { isLesson }
     val score by
         produceState(performance.scoreAt(playing.position()), performance, playing) {
             do {
@@ -53,11 +60,12 @@ internal fun ScoreLine(
         }
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), Arrangement.SpaceBetween) {
         val style = MaterialTheme.typography.titleMedium
-        Text(score.points.grouped(), Modifier.weight(1f), fontWeight = FontWeight.Bold, style = style)
+        val soFar = if (isLesson) "${score.percentHit}% hit" else score.points.grouped()
+        Text(soFar, Modifier.weight(1f), fontWeight = FontWeight.Bold, style = style)
         val lastTiming = score.timings.lastOrNull()
         Text(
-            lastTiming?.label ?: level.name,
-            color = if (lastTiming == null) level.color else MaterialTheme.colorScheme.primary,
+            lastTiming?.label ?: if (isLesson) "$PERCENT_TO_PASS% to pass" else level.name,
+            color = if (lastTiming == null && !isLesson) level.color else MaterialTheme.colorScheme.primary,
             style = style,
         )
         Text(
@@ -69,35 +77,85 @@ internal fun ScoreLine(
     }
 }
 
-/** How a finished song went, and its [outlook] if it leads on to something. */
+/** How a finished song or lesson went, with any [buttons] for what to do next. */
 @Composable
 internal fun ResultCard(
-    result: SongResult,
-    outlook: String?,
+    result: PlayResult,
     modifier: Modifier = Modifier,
+    buttons: @Composable () -> Unit = {},
 ) = Surface(
     modifier.padding(16.dp).widthIn(max = 400.dp),
     shape = RoundedCornerShape(24.dp),
     color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ) {
     Column(
-        Modifier.padding(24.dp),
+        Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        when (result) {
+            is SongResult -> SongSummary(result)
+            is LessonResult -> LessonSummary(result)
+        }
         val score = result.score
-        StarRow(EarnedStars(score.stars, result.level), starSize = 64.dp)
-        Text(result.level.name, color = result.level.color, style = MaterialTheme.typography.titleMedium)
-        Text(score.points.grouped(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-        if (result.isNewBest) {
-            Text("New best!", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge)
-        }
-        if (outlook != null) {
-            Text(outlook, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
-        }
         Text("${score.count(Timing.Perfect)} perfect, ${score.count(Timing.Good)} good")
         Text("${score.count(Timing.Missed)} missed")
         Text("Longest streak ${score.longestStreak}")
+        buttons()
+    }
+}
+
+@Composable
+private fun SongSummary(result: SongResult) {
+    StarRow(EarnedStars(result.score.stars, result.level), starSize = 64.dp)
+    Text(result.level.name, color = result.level.color, style = MaterialTheme.typography.titleMedium)
+    Text(
+        result.score.points.grouped(),
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.Bold,
+    )
+    if (result.isNewBest) {
+        Text("New best!", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+@Composable
+private fun LessonSummary(result: LessonResult) {
+    Text(
+        if (result.isPassed) "You passed!" else "Not yet. Try again!",
+        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.headlineSmall,
+    )
+    Text(
+        "${result.score.percentHit}%",
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.Bold,
+    )
+    if (!result.isPassed) Text("Hit $PERCENT_TO_PASS% of the notes to pass")
+}
+
+/** Goes on to the next lesson after passing, or back to the start of this one. */
+@Composable
+internal fun LessonButtons(
+    result: LessonResult,
+    onRetry: () -> Unit,
+    onNextLesson: (Song) -> Unit,
+) {
+    val next = remember(result) { LessonPath(emptySet()).after(result.lesson) }
+    when {
+        !result.isPassed -> {
+            Button(onRetry) { Text("Try again") }
+        }
+
+        next == null -> {
+            Text("You finished every lesson!", textAlign = TextAlign.Center)
+            TextButton(onRetry) { Text("Play again") }
+        }
+
+        else -> {
+            Button(onClick = { onNextLesson(next) }) { Text("Next lesson") }
+            TextButton(onRetry) { Text("Play again") }
+        }
     }
 }
 

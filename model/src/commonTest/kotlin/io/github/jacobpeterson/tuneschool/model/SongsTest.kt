@@ -2,7 +2,6 @@ package io.github.jacobpeterson.tuneschool.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class SongsTest {
@@ -44,26 +43,8 @@ class SongsTest {
     }
 
     @Test
-    fun lessonsStayInOrderAndEachHasAGoal() {
-        val lessons = Songs.lessons
-
-        assertEquals((1..25).toList(), lessons.map { it.title.substringBefore('.').toInt() })
-        assertTrue(lessons.none { it.goal.isNullOrBlank() })
-    }
-
-    @Test
-    fun lessonsAddOneBellAtATimeUntilAllAreKnown() {
-        val known = Songs.lessons.runningFold(emptySet<Bell>()) { bells, lesson -> bells + lesson.bells }
-
-        assertTrue(known.zipWithNext().all { (before, after) -> after.size - before.size <= 1 })
-        assertEquals(Bell.entries.toSet(), known.last())
-    }
-
-    @Test
     fun noTwoSongsShareATitle() {
-        val songs = Songs.lessons + Songs.all
-
-        assertEquals(songs.size, songs.distinctBy { it.title }.size)
+        assertEquals(Songs.all.size, Songs.all.distinctBy { it.title }.size)
     }
 
     @Test

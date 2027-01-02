@@ -8,6 +8,7 @@ import io.github.jacobpeterson.tuneschool.audio.SongSounds
 import io.github.jacobpeterson.tuneschool.audio.recordingOf
 import io.github.jacobpeterson.tuneschool.model.BackingHit
 import io.github.jacobpeterson.tuneschool.model.Bell
+import io.github.jacobpeterson.tuneschool.model.Lessons
 import io.github.jacobpeterson.tuneschool.model.Note
 import io.github.jacobpeterson.tuneschool.model.Song
 import io.github.jacobpeterson.tuneschool.model.Songs
@@ -52,7 +53,7 @@ internal class LessonViewModel : ViewModel() {
     private val storage = Settings()
     val profiles = Profiles(storage)
     val tableBells = TableBells(storage)
-    val scoredPlay = ScoredPlay { profiles.data.value.scores }
+    val scoredPlay = ScoredPlay({ profiles.data.value.scores }, { profiles.data.value.passedLessons })
     private var sounds: SongSounds? = null
     private val player = MutableStateFlow<SongPlayer?>(null)
     private var recording: Job? = null
@@ -105,7 +106,7 @@ internal class LessonViewModel : ViewModel() {
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
-        val bundled = Songs.lessons + Songs.all
+        val bundled = Lessons.all + Songs.all
         val backing = bundled.flatMap { song -> song.backing.map { it.sound } }.toSet() + customBackingSounds
         viewModelScope.launch { sounds = withContext(Dispatchers.Default) { SongSounds(backing) } }
         viewModelScope.launch { builtInSongs.value = (Songs.all + PrivateSongs.load()).easiestFirst() }
@@ -252,7 +253,7 @@ internal class LessonViewModel : ViewModel() {
     }
 
     fun isTitleTaken(title: String): Boolean =
-        (Songs.lessons + songs.value).any { it.title.equals(title, ignoreCase = true) }
+        (Lessons.all + songs.value).any { it.title.equals(title, ignoreCase = true) }
 
     /** Gives a custom [song] a new title and opens it again under that. */
     fun rename(

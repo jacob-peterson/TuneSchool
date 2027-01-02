@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.tuneschool.audio
 
 import io.github.jacobpeterson.tuneschool.model.Bell
+import io.github.jacobpeterson.tuneschool.model.Lessons
 import io.github.jacobpeterson.tuneschool.model.Songs
 import kotlin.math.abs
 import kotlin.math.pow
@@ -12,7 +13,7 @@ import kotlin.time.Duration.Companion.seconds
 
 class ToneTest {
     private val backing =
-        (Songs.lessons + Songs.all)
+        (Lessons.all + Songs.all)
             .flatMap { song -> song.backing.map { it.sound } }
             .distinct()
             .map { it.tone() }
@@ -52,7 +53,7 @@ class ToneTest {
 
     @Test
     fun theBackingOfAWholeSongDoesNotDistort() {
-        for (song in Songs.lessons + Songs.all) {
+        for (song in Lessons.all + Songs.all) {
             val mix = FloatArray(((song.backing.maxOf { it.start } + 2.seconds) / 1.seconds * SAMPLE_RATE).toInt())
             val tones =
                 song.backing

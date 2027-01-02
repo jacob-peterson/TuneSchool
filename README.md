@@ -15,8 +15,8 @@ An early prototype. It has a home feed of 11 classical pieces,
 16 hymns, 5 Christmas songs and 64 traditional songs grouped by scale, all searchable, and
 plays each at half to full speed with a small band behind the bells. The feed
 starts with recent and favorite songs.
-The Lessons tab has 25 lessons that start with a single bell and add one bell or one idea at
-a time, up to all eight bells. Two stars at any level open the next lesson.
+The Lessons tab has 100 lessons in 20 groups, from a single bell up to all eight. Each group teaches one idea
+and ends with a song. Lessons are at full speed, and hitting 75% of the notes passes one and opens the next.
 An animal on each card shows how hard the song is: frog, elephant, chick, fox or
 dragon, from easiest to hardest.
 A button beside the search sorts and filters the songs.
@@ -29,7 +29,7 @@ Everyone who plays can have a profile with a name and an animal. Each keeps its 
 stars, scores, favorites, recent songs and settings, all on the device. The songs under
 My Songs and the sound of the bells are shared.
 
-Picking a song asks how to play it. In Practice the app plays the bells, and
+Picking a song outside the lessons asks how to play it. In Practice the app plays the bells, and
 a slider and 5-second buttons go to any point in the song. In Perform the app's
 bells are silent, and it listens to yours through the microphone. It learns the
 sound of each bell the first time. Good timing and long streaks earn more points,
@@ -98,7 +98,8 @@ this appears only in apps you build yourself.
 
 ## Where the songs come from
 
-The lessons are short exercises written for this app. They bring in rhythms in roughly the order of the
+Most lessons are short exercises written for this app, and the rest are songs from the
+collections below. They bring in rhythms in roughly the order of the
 [Kodály sequence](https://dynamicmusicroom.com/kodaly-sequence).
 
 Many melodies come from song books that are in the public domain in the United

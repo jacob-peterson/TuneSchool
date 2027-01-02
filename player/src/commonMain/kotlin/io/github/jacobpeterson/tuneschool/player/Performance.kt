@@ -166,6 +166,9 @@ data class Score(
     val timings: List<Timing>,
 ) {
     fun count(timing: Timing): Int = timings.count { it == timing }
+
+    /** The share of notes played in time. It rounds down, so that just missing a goal never looks like reaching it. */
+    val percentHit: Int get() = if (timings.isEmpty()) 0 else (timings.size - count(Timing.Missed)) * 100 / timings.size
 }
 
 object Stars {

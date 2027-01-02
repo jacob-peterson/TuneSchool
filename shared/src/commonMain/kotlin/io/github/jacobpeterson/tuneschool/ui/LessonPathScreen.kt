@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,29 +19,32 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tuneschool.model.LessonGroup
 import io.github.jacobpeterson.tuneschool.model.Song
 
-/** The [lessons] in order, each locked until the one before it is passed. */
+/** Where the lesson to do next is in the list, with the heading of its group or the lesson before it on top. */
+internal val LessonPath.currentItem: Int
+    get() {
+        val headingsBefore = groups.indexOfFirst { current in it.lessons }
+        return lessons.indexOf(current) + headingsBefore
+    }
+
+/** The lessons on the [path] in their groups, each locked until the one before it is passed. */
 @Composable
 internal fun LessonPathScreen(
     profile: Profile,
-    lessons: List<Song>,
-    bestScores: Map<String, SongBests>,
     path: LessonPath,
+    pickedTitle: String?,
+    onPickLesson: (Song?) -> Unit,
     onPlay: (Song, PlayMode) -> Unit,
     onSwitchProfile: () -> Unit,
     listState: LazyListState,
 ) {
-    var pickedTitle by rememberSaveable { mutableStateOf<String?>(null) }
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding()) {
             Row(
@@ -50,7 +54,7 @@ internal fun LessonPathScreen(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text("Lessons", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
-                    Text("Perform a lesson and earn $STARS_TO_MOVE_ON stars to open the next one.")
+                    Text("${path.passedCount} of ${path.lessons.size} passed")
                 }
                 ProfileButton(profile, onSwitchProfile)
             }
@@ -59,31 +63,49 @@ internal fun LessonPathScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(lessons, key = { it.title }) { lesson ->
-                    val isOpen = path.isOpen(lesson)
-                    SongCard(
-                        lesson,
-                        stars = bestScores[lesson.title]?.topStars,
-                        onClick = { pickedTitle = lesson.title },
-                        Modifier.fillMaxWidth(),
-                        isLocked = !isOpen,
-                    ) { LessonMark(isOpen, isPassed = path.isPassed(lesson)) }
+                path.groups.forEach { group ->
+                    item(key = "Group: ${group.name}") { GroupHeading(group) }
+                    items(group.lessons, key = { it.title }) { lesson ->
+                        val isOpen = path.isOpen(lesson)
+                        SongCard(
+                            lesson,
+                            stars = null,
+                            onClick = { onPickLesson(lesson) },
+                            Modifier.fillMaxWidth(),
+                            title = "${path.numberOf(lesson)}. ${lesson.title}",
+                            isLocked = !isOpen,
+                            border =
+                                BorderStroke(2.dp, MaterialTheme.colorScheme.primary).takeIf { lesson == group.song },
+                        ) { LessonMark(isOpen, isPassed = path.isPassed(lesson)) }
+                    }
                 }
             }
         }
     }
-    lessons.find { it.title == pickedTitle }?.let { lesson ->
+    path.lessons.find { it.title == pickedTitle }?.let { lesson ->
         PlayModePanel(
             lesson,
-            bestScores[lesson.title].orEmpty(),
+            bests = emptyMap(),
             onPick = { mode ->
-                pickedTitle = null
+                onPickLesson(null)
                 onPlay(lesson, mode)
             },
-            onClose = { pickedTitle = null },
+            onClose = { onPickLesson(null) },
         )
     }
 }
+
+@Composable
+private fun GroupHeading(group: LessonGroup) =
+    Column(Modifier.padding(top = 20.dp)) {
+        Text(
+            group.name,
+            Modifier.semantics { heading() },
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(group.idea)
+    }
 
 @Composable
 private fun LessonMark(

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.tuneschool.player
 
 import io.github.jacobpeterson.tuneschool.model.Bell
+import io.github.jacobpeterson.tuneschool.model.Lessons
 import io.github.jacobpeterson.tuneschool.model.Songs
 import io.github.jacobpeterson.tuneschool.model.Strike
 import io.github.jacobpeterson.tuneschool.model.difficulty
@@ -182,7 +183,7 @@ class PerformanceTest {
 
     @Test
     fun everySongCanEarnThreeStars() =
-        (Songs.lessons + Songs.all).forEach { song ->
+        (Lessons.all + Songs.all).forEach { song ->
             val performance =
                 song.notes.fold(Performance(song, song.notes, Speed.Full)) { soFar, note ->
                     soFar.strike(Strike(note.bell, note.start))

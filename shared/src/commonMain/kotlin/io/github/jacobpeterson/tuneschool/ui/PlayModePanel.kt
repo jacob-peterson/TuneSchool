@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,29 +56,46 @@ internal fun PlayModePanel(
                 )
             }
             song.goal?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-            Card(onClick = { onPick(PlayMode.Practice) }, Modifier.fillMaxWidth()) {
-                ModeSummary(
-                    "Practice",
-                    "The app plays the bells with you. Slow it down or start with fewer notes.",
-                    Icons.Play,
-                )
-            }
-            Card(Modifier.fillMaxWidth()) {
-                ModeSummary(
-                    "Perform",
-                    "Ring your own bells while the app listens, and earn up to three stars.",
-                    Icons.Star,
-                )
-                Row(
-                    Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Level.entries.forEach { level ->
-                        LevelButton(level, bests[level], Modifier.weight(1f)) { onPick(PlayMode.Perform(level)) }
-                    }
-                }
+            if (song.isLesson) LessonStart(onPick) else SongModes(bests, onPick)
+        }
+    }
+}
+
+@Composable
+private fun SongModes(
+    bests: SongBests,
+    onPick: (PlayMode) -> Unit,
+) {
+    Card(onClick = { onPick(PlayMode.Practice) }, Modifier.fillMaxWidth()) {
+        ModeSummary(
+            "Practice",
+            "The app plays the bells with you. Slow it down or start with fewer notes.",
+            Icons.Play,
+        )
+    }
+    Card(Modifier.fillMaxWidth()) {
+        ModeSummary(
+            "Perform",
+            "Ring your own bells while the app listens, and earn up to three stars.",
+            Icons.Star,
+        )
+        Row(
+            Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Level.entries.forEach { level ->
+                LevelButton(level, bests[level], Modifier.weight(1f)) { onPick(PlayMode.Perform(level)) }
             }
         }
+    }
+}
+
+/** A lesson is always performed at full speed, so there is only one way to play it. */
+@Composable
+private fun LessonStart(onPick: (PlayMode) -> Unit) {
+    Text("Hit $PERCENT_TO_PASS% of the notes on your own bells to pass.")
+    Button(onClick = { onPick(PlayMode.Perform(Level.Hard)) }, Modifier.fillMaxWidth()) {
+        Text("Start", style = MaterialTheme.typography.titleLarge)
     }
 }
 

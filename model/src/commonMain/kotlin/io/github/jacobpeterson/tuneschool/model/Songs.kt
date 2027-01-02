@@ -1,6 +1,5 @@
 package io.github.jacobpeterson.tuneschool.model
 
-import io.github.jacobpeterson.tuneschool.model.songs.allLessons
 import io.github.jacobpeterson.tuneschool.model.songs.christmasSongs
 import io.github.jacobpeterson.tuneschool.model.songs.classicalPieces
 import io.github.jacobpeterson.tuneschool.model.songs.famousTunes
@@ -325,9 +324,6 @@ object Songs {
     private val allHymns = (listOf(amazingGrace) + hymns).map { it.copy(genre = Genre.Hymn) }
     private val christmas =
         (listOf(jingleBells, joyToTheWorld) + christmasSongs).map { it.copy(genre = Genre.Christmas) }
-
-    /** The lessons in the order to learn them, which are not among the other songs. */
-    val lessons: List<Song> = allLessons
 
     val all: List<Song> =
         (

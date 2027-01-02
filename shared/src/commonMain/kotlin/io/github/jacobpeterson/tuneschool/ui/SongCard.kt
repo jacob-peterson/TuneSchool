@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.tuneschool.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,7 +37,9 @@ internal fun SongCard(
     stars: EarnedStars?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String = song.title,
     isLocked: Boolean = false,
+    border: BorderStroke? = null,
     action: @Composable () -> Unit,
 ) {
     val difficulty = remember(song) { song.difficulty }
@@ -50,6 +53,7 @@ internal fun SongCard(
                 disabledContainerColor = colors.containerColor,
                 disabledContentColor = colors.contentColor,
             ),
+        border = border,
     ) {
         Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -59,7 +63,7 @@ internal fun SongCard(
             Column(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 16.dp)) {
                 Row(Modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        song.title,
+                        title,
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
