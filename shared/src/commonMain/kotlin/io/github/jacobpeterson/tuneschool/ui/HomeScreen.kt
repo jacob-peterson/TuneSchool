@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldState
@@ -33,7 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -70,7 +69,7 @@ internal fun HomeScreen(
     search: TextFieldState,
     choices: SongChoices,
     onChoicesChange: (SongChoices) -> Unit,
-    listState: LazyListState,
+    title: CollapsingTitle,
     barHeight: Dp,
 ) {
     val saved by savedSongs.titles.collectAsStateWithLifecycle()
@@ -89,7 +88,7 @@ internal fun HomeScreen(
     val scope = rememberCoroutineScope()
     val changeChoices = { changed: SongChoices ->
         onChoicesChange(changed)
-        scope.launch { listState.scrollToItem(0) }
+        scope.launch { title.list.scrollToItem(0) }
         Unit
     }
     val songsByTitle = remember(songs) { songs.associateBy { it.title } }
@@ -102,11 +101,7 @@ internal fun HomeScreen(
         ) { FavoriteButton(song, song.title in saved.favorites, onToggle = { savedSongs.toggleFavorite(song) }) }
     }
     val titleHeight = titleRowHeight()
-    val titlePixels = with(LocalDensity.current) { titleHeight.roundToPx() }
     val songsLayer = rememberGraphicsLayer()
-    val collapsedBy = {
-        if (listState.firstVisibleItemIndex > 0) titlePixels else listState.firstVisibleItemScrollOffset
-    }
     Scaffold(
         topBar = {
             HomeToolbar(
@@ -118,7 +113,7 @@ internal fun HomeScreen(
                 onOpenSettings,
                 onSwitchProfile,
                 songsLayer,
-                collapsedBy,
+                collapsedBy = title::collapsedBy,
             )
         },
         contentWindowInsets =
@@ -127,9 +122,10 @@ internal fun HomeScreen(
         LazyColumn(
             Modifier
                 .fillMaxSize()
+                .nestedScroll(title)
                 .shownBehindToolbar(songsLayer)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-            state = listState,
+            state = title.list,
             contentPadding =
                 PaddingValues(
                     top = padding.calculateTopPadding() - titleHeight,

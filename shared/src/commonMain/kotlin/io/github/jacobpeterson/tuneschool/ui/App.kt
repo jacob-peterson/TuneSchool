@@ -75,7 +75,7 @@ private fun SongScreens(
     val bestScores by saved.scores.byTitle.collectAsStateWithLifecycle()
     val popularTitles by lesson.popularTitles.collectAsStateWithLifecycle()
     val search = rememberTextFieldState()
-    val songListState = rememberLazyListState()
+    val songsTitle = rememberCollapsingTitle()
     var tab by rememberSaveable { mutableStateOf(HomeTab.Songs) }
     val passedLessons by saved.passedLessons.titles.collectAsStateWithLifecycle()
     val opensAllLessons by lesson.deviceSettings.opensAllLessons.collectAsStateWithLifecycle()
@@ -113,7 +113,7 @@ private fun SongScreens(
                             search,
                             choices,
                             onChoicesChange = { choices = it },
-                            songListState,
+                            songsTitle,
                             barHeight,
                         )
                     }
