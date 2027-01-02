@@ -82,8 +82,8 @@ private fun SongScreens(
     SlidingScreens(
         isDetailOpen = state != null || recorder != null || micTest != null,
         onCloseDetail = goBack,
-        list = {
-            HomeTabs(tab, onSelect = { tab = it }) { shown ->
+        list = { listShown ->
+            HomeTabs(tab, onSelect = { tab = it }, barOpacity = listShown) { shown, barHeight ->
                 when (shown) {
                     HomeTab.Songs -> {
                         HomeScreen(
@@ -100,6 +100,7 @@ private fun SongScreens(
                             choices,
                             onChoicesChange = { choices = it },
                             songListState,
+                            barHeight,
                         )
                     }
 
@@ -112,6 +113,7 @@ private fun SongScreens(
                             onPlay = lesson::open,
                             onSwitchProfile,
                             lessonListState,
+                            barHeight,
                         )
                     }
                 }

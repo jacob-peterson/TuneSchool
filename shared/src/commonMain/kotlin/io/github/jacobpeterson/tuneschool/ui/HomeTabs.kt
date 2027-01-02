@@ -1,19 +1,10 @@
 package io.github.jacobpeterson.tuneschool.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 
 internal enum class HomeTab(
     val icon: ImageVector,
@@ -22,32 +13,14 @@ internal enum class HomeTab(
     Lessons(Icons.School),
 }
 
-/** The [content] of the [selected] tab, above a bar to switch between them. */
+/** The [content] of the [selected] tab, which goes on behind a bar at the bottom of the height it is given. */
 @Composable
 internal fun HomeTabs(
     selected: HomeTab,
     onSelect: (HomeTab) -> Unit,
-    content: @Composable (HomeTab) -> Unit,
+    barOpacity: () -> Float,
+    content: @Composable (HomeTab, barHeight: Dp) -> Unit,
 ) = Scaffold(
-    bottomBar = {
-        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest) {
-            HomeTab.entries.forEach { tab ->
-                NavigationBarItem(
-                    selected = tab == selected,
-                    onClick = { onSelect(tab) },
-                    icon = { Icon(tab.icon, contentDescription = null) },
-                    label = { Text(tab.name) },
-                    colors =
-                        NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.primary,
-                        ),
-                )
-            }
-        }
-    },
+    bottomBar = { HomeTabBar(selected, onSelect, barOpacity) },
     contentWindowInsets = WindowInsets(0),
-) { padding ->
-    Box(Modifier.padding(padding).consumeWindowInsets(padding)) { content(selected) }
-}
+) { padding -> content(selected, padding.calculateBottomPadding()) }

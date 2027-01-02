@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tuneschool.model.Genre
@@ -66,6 +68,7 @@ internal fun HomeScreen(
     choices: SongChoices,
     onChoicesChange: (SongChoices) -> Unit,
     listState: LazyListState,
+    barHeight: Dp,
 ) {
     val saved by savedSongs.titles.collectAsStateWithLifecycle()
     val kinds = remember(saved.favorites, popularTitles) { SongKinds(saved.favorites, popularTitles) }
@@ -115,7 +118,8 @@ internal fun HomeScreen(
                 collapsedBy,
             )
         },
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
+        contentWindowInsets =
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).union(WindowInsets(bottom = barHeight)),
     ) { padding ->
         LazyColumn(
             Modifier

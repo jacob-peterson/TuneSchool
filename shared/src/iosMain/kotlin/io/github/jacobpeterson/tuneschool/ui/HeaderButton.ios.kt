@@ -89,7 +89,7 @@ private fun glassStyle(
     return style
 }
 
-private fun Color.toUIColor() =
+internal fun Color.toUIColor() =
     UIColor(red = red.toDouble(), green = green.toDouble(), blue = blue.toDouble(), alpha = alpha.toDouble())
 
 @OptIn(ExperimentalForeignApi::class)

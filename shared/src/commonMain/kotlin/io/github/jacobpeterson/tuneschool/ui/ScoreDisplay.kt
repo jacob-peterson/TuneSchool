@@ -84,7 +84,7 @@ internal fun ResultCard(
     modifier: Modifier = Modifier,
     buttons: @Composable () -> Unit = {},
 ) = Surface(
-    modifier.padding(16.dp).widthIn(max = 400.dp),
+    modifier.padding(16.dp).widthIn(max = 400.dp).fillMaxWidth(),
     shape = RoundedCornerShape(24.dp),
     color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ) {

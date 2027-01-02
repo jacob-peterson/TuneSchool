@@ -2,11 +2,13 @@ package io.github.jacobpeterson.tuneschool.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
@@ -29,12 +31,16 @@ import kotlinx.coroutines.launch
 private const val SLIDE_MILLIS = 350
 private const val DRIFT = 4
 
-/** Slides the [detail] in from the right over the [list]. Swiping back drags it out again under the finger. */
+/**
+ * Slides the [detail] in from the right over the [list]. Swiping back drags it out again under the finger.
+ *
+ * The list is told how much of it is showing, from 0 to 1.
+ */
 @Composable
 internal fun SlidingScreens(
     isDetailOpen: Boolean,
     onCloseDetail: () -> Unit,
-    list: @Composable () -> Unit,
+    list: @Composable (shown: () -> Float) -> Unit,
     detail: @Composable () -> Unit,
 ) {
     val back = rememberNavigationEventState(NavigationEventInfo.None)
@@ -55,7 +61,23 @@ internal fun SlidingScreens(
             val easing = if (isSwiping) LinearEasing else FastOutSlowInEasing
             if (targetState) slideForward(easing) else slideBack(easing)
         },
-    ) { showsDetail -> if (showsDetail) detail() else list() }
+    ) { showsDetail ->
+        if (showsDetail) {
+            detail()
+        } else {
+            val shown =
+                transition.animateFloat({ tween(SLIDE_MILLIS) }) {
+                    if (it ==
+                        EnterExitState.Visible
+                    ) {
+                        1f
+                    } else {
+                        0f
+                    }
+                }
+            list { shown.value }
+        }
+    }
 }
 
 private val NavigationEventState<*>.swipeProgress: Float?
